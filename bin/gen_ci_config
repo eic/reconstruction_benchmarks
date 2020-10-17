@@ -61,7 +61,6 @@ ifile=0
 
 cat <<EOF 
 stages:
-  #- simulate
   - benchmarks
 EOF
 
@@ -72,6 +71,7 @@ do
   ifile=$((ifile+1))
   cat <<EOF 
 ${CI_JOB_PREFIX}${ifile}_${filename_noext}:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
   tags:
     - ${CI_TAG}
   stage: benchmarks
@@ -89,6 +89,7 @@ do
   ifile=$((ifile+1))
   cat <<EOF 
 ${CI_JOB_PREFIX}${ifile}_${filename_noext}:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
   tags:
     - ${CI_TAG}
   stage: benchmarks

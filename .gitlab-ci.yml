@@ -1,4 +1,4 @@
-image: eicweb.phy.anl.gov:4567/containers/eic_container/eic:latest
+image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
 
 default:
   artifacts:
@@ -7,15 +7,14 @@ default:
       - config/
       - results/
       - sim_output/
-      - data
         #    exclude:
         #      - .git/
         #      - datasets/.git/
-  before_script:
-    - git clone --depth 1 https://eicweb.phy.anl.gov/EIC/NPDet.git && mkdir NPDet/build && cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    - git clone --depth 1 https://eicweb.phy.anl.gov/EIC/detectors/topside.git && mkdir topside/build && cd topside/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    - git clone --depth 1 https://eicweb.phy.anl.gov/EIC/eicd.git && mkdir eicd/build && cd eicd/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    - git clone --depth 1 https://eicweb.phy.anl.gov/EIC/juggler.git && mkdir juggler/build && cd juggler/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
+        # before_script:
+    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/NPDet.git && mkdir NPDet/build && cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
+    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/eicd.git && mkdir eicd/build && cd eicd/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
+    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/juggler.git && mkdir juggler/build && cd juggler/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
+    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/detectors/topside.git && mkdir topside/build && cd topside/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
         #    - cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j10 && make install
 
         #before_script:
@@ -35,8 +34,6 @@ get_data:
   tags:
     - sodium
   script:
-    - git clone https://eicweb.phy.anl.gov/EIC/datasets.git datasets
-    - mkdir -p data
     - mkdir -p results
     - mkdir -p sim_output
 
@@ -66,6 +63,21 @@ clustering-pipeline:
       - artifact: config/clustering_config.yml
         job: generate_config
     strategy: depend
+
+    #crystal_electron_simulation:
+    #  stage: run
+    #  needs: ["get_data"]
+    #  tags:
+    #    - sodium
+    #  script:
+    #    - git clone https://eicweb.phy.anl.gov/EIC/datasets.git datasets
+    #    - ln -s datasets/data
+    #    - ls -lrth
+    #    - root -b -q "datasets/emcal_electrons.cxx(1e7, \"emcal_uniform_electrons.hepmc\")"
+    #    - cd topside && ls -l
+    #    - npsim --runType batch --numberOfEvents 100000 --compactFile topside.xml --inputFiles ../emcal_uniform_electrons.hepmc --outputFile  ../sim_output/sim_electron_0GeVto30GeV_100k_input.root
+    #    - run gaudirun.py ./options/example_crystal.py
+    #    - root -b -q ./scripts/makeplot.C 
 
 final_report:
   stage: finish
