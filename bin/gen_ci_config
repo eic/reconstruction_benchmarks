@@ -60,6 +60,12 @@ ifile=0
 
 
 cat <<EOF 
+default:
+  timeout: 12 hours 30 minutes
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
 stages:
   - benchmarks
 EOF
