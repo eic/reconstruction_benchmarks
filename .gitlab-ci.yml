@@ -2,7 +2,7 @@ image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
 
 default:
   artifacts:
-    expire_in: 10 mins
+    expire_in: 60 mins
     paths:
       - config/
       - results/
@@ -45,7 +45,6 @@ generate_config:
   script:
     - mkdir -p config && ./bin/gen_ci_config -p test_ -i dummy > config/dummy_config.yml
     - mkdir -p config && ./bin/gen_ci_config -p clustering_ -i clustering > config/clustering_config.yml
-    - mkdir -p config && ./bin/gen_ci_config -p ecal_ -i ecal > config/ecal_config.yml
 
 dummy-pipeline:
   stage: run
@@ -65,14 +64,17 @@ clustering-pipeline:
         job: generate_config
     strategy: depend
 
-ecal-pipeline:
-  stage: run
-  needs: ["generate_config"]
-  trigger:
-    include:
-      - artifact: config/ecal_config.yml
-        job: generate_config
-    strategy: depend
+include: 
+  - local: 'ecal/ecal_config.yml'
+
+    #ecal-pipeline:
+    #  stage: run
+    #  needs: ["get_data"]
+    #  trigger:
+    #    include:
+    #      - artifact: config/ecal_config.yml
+    #        job: generate_config
+    #    strategy: depend
 
     #crystal_electron_simulation:
     #  stage: run
