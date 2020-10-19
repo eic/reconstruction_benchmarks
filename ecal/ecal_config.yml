@@ -7,7 +7,6 @@ ecal_1_emcal_electrons:
     expire_in: 20 weeks
     paths:
       - results/
-      - sim_output/
   stage: run
   script:
     - bash ecal/emcal_electrons.sh

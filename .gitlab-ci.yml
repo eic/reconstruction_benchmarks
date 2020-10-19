@@ -6,7 +6,7 @@ default:
     paths:
       - config/
       - results/
-      - sim_output/
+        # - sim_output/
         #    exclude:
         #      - .git/
         #      - datasets/.git/
