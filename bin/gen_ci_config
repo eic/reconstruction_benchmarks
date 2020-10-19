@@ -3,7 +3,7 @@ set -o nounset
 set -o errexit
 
 BENCHMARK_SCRIPT_DIR=./dummy
-CI_TAG=sodium
+CI_TAG=silicon
 CI_JOB_PREFIX=test_
 CI_FAILURE="true"
 
