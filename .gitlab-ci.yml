@@ -1,8 +1,10 @@
 image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
 
 default:
+  tags:
+    - silicon
   artifacts:
-    expire_in: 60 mins
+    expire_in: 3 days
     paths:
       - config/
       - results/
@@ -27,75 +29,52 @@ stages:
   - data_init
   - config
   - run
+  - benchmarks1
+  - benchmarks2
   - finish
 
 get_data:
   stage: data_init
-  tags:
-    - silicon
   script:
     - mkdir -p results
-    - mkdir -p sim_output
+    - mkdir -p config
 
-generate_config:
-  stage: config
-  needs: ["get_data"]
-  tags:
-    - silicon
-  script:
-    - mkdir -p config && ./bin/gen_ci_config -p test_ -i dummy > config/dummy_config.yml
-    - mkdir -p config && ./bin/gen_ci_config -p clustering_ -i clustering > config/clustering_config.yml
-
-dummy-pipeline:
-  stage: run
-  needs: ["generate_config"]
-  trigger:
-    include:
-      - artifact: config/dummy_config.yml
-        job: generate_config
-    strategy: depend
-
-clustering-pipeline:
-  stage: run
-  needs: ["generate_config"]
-  trigger:
-    include:
-      - artifact: config/clustering_config.yml
-        job: generate_config
-    strategy: depend
+      #generate_config:
+      #  stage: config
+      #  needs: ["get_data"]
+      #  tags:
+      #    - silicon
+      #  script:
+      #    - mkdir -p config && ./bin/gen_ci_config -p test_ -i dummy > config/dummy_config.yml
+      #    - mkdir -p config && ./bin/gen_ci_config -p clustering_ -i clustering > config/clustering_config.yml
+      #
+      #dummy-pipeline:
+      #  stage: run
+      #  needs: ["generate_config"]
+      #  trigger:
+      #    include:
+      #      - artifact: config/dummy_config.yml
+      #        job: generate_config
+      #    strategy: depend
+      #
+      #clustering-pipeline:
+      #  stage: run
+      #  needs: ["generate_config"]
+      #  trigger:
+      #    include:
+      #      - artifact: config/clustering_config.yml
+      #        job: generate_config
+      #    strategy: depend
 
 include: 
   - local: 'ecal/ecal_config.yml'
 
-    #ecal-pipeline:
-    #  stage: run
-    #  needs: ["get_data"]
-    #  trigger:
-    #    include:
-    #      - artifact: config/ecal_config.yml
-    #        job: generate_config
-    #    strategy: depend
-
-    #crystal_electron_simulation:
-    #  stage: run
-    #  needs: ["get_data"]
-    #  tags:
-    #    - sodium
-    #  script:
-    #    - git clone https://eicweb.phy.anl.gov/EIC/datasets.git datasets
-    #    - ln -s datasets/data
-    #    - ls -lrth
-    #    - root -b -q "datasets/emcal_electrons.cxx(1e7, \"emcal_uniform_electrons.hepmc\")"
-    #    - cd topside && ls -l
-    #    - npsim --runType batch --numberOfEvents 100000 --compactFile topside.xml --inputFiles ../emcal_uniform_electrons.hepmc --outputFile  ../sim_output/sim_electron_0GeVto30GeV_100k_input.root
-    #    - run gaudirun.py ./options/example_crystal.py
-    #    - root -b -q ./scripts/makeplot.C 
 
 final_report:
   stage: finish
   tags:
     - silicon
-  needs: ["clustering-pipeline","dummy-pipeline"]
+  needs: ["ecal_1_emcal_electrons"]
   script:
     - echo "It was a success!"
 
