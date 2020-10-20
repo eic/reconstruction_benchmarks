@@ -12,3 +12,15 @@ ecal_1_emcal_electrons:
   script:
     - bash ecal/emcal_electrons.sh
 
+ecal_1_emcal_pi0s:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
+  tags:
+    - silicon
+  timeout: 12 hours 30 minutes
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
+  stage: run
+  script:
+    - bash ecal/emcal_pi0s.sh
