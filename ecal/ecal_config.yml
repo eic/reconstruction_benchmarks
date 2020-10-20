@@ -3,7 +3,7 @@ ecal_1_emcal_electrons:
   tags:
     - silicon
   needs: ["get_data"]
-  timeout: 12 hours 30 minutes
+  timeout: 24 hours
   artifacts:
     expire_in: 20 weeks
     paths:

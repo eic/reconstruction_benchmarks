@@ -2,7 +2,7 @@
 // Read reconstruction ROOT output file
 // Plot variables
 ////////////////////////////////////////
-int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.root")
+int makeplot(double e_start = 1.0, double e_end = 1.0, const char* input_fname = "sim_output/sim_emcal_electrons_output.root", const char *fout = "results/rec_1000k_info_1GeV.txt")
 {
   // Setting figures
   gROOT->SetStyle("Plain");
@@ -14,6 +14,11 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   gStyle->SetPadGridY(1);
   gStyle->SetPadLeftMargin(0.14);
   gStyle->SetPadRightMargin(0.14);
+
+  // Output ASCII file
+  FILE *fp = fopen(fout,"a");
+  if(!fp)
+        fprintf(stderr,"error: can't open %s\n", fout);
 
   // Input ROOT file
   TFile *f = new TFile(input_fname,"READ");
@@ -66,12 +71,12 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   TCanvas *c7  = new TCanvas("c7", "c7",  500, 500);
   TCanvas *c8  = new TCanvas("c8", "c8",  500, 500);
   TCanvas *c9  = new TCanvas("c9", "c9",  500, 500);
-
+  
   // Declare histograms
   TH1D *h1 = new TH1D("h1","Scattering Angle(#theta)",          100,130.0,180.0);
   TH1D *h2 = new TH1D("h2","Pseudo-rapidity(#eta)",             100,-5.0,0.0);
-  TH2D *h3 = new TH2D("h3","Cluster E vs Pseudo-rapidity",      100,-0.5,30.5,100,-5.0,0.0);
-  TH1D *h4 = new TH1D("h4","Reconstructed energy per event",    100,-0.5,30.5);
+  TH2D *h3 = new TH2D("h3","Cluster E vs Pseudo-rapidity",      100,e_start-0.5,e_end+0.5,100,-5.0,0.0);
+  TH1D *h4 = new TH1D("h4","Reconstructed energy per event",    100,e_start-0.5,e_end+0.5);
   TH1D *h5 = new TH1D("h5","Number of Clusters per event",      5,-0.5,4.5);
   TH1D *h6 = new TH1D("h6","Scattering Angle(#theta) with CUT", 100,130.0,180.0);
   TH1D *h7 = new TH1D("h7","Pseudo-rapidity(#eta) with CUT",    100,-5.0,0.0);
@@ -100,7 +105,7 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   for (int ievent = 0; ievent < nentries; ievent++)
   {
 	t->GetEntry(ievent);
-
+	
 	Int_t ncluster   = EcalClusters_;
 	Int_t nreconhits = RecoEcalHits_;
 
@@ -120,6 +125,8 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
 		cluster_e = cluster_energy[icluster] / 1.e+3;
 		total_cluster_e += cluster_e;
 	}
+	// Writing into ASCII file
+	fprintf(fp,"%d\t%d\t%2.4f\n",ievent,ncluster,total_cluster_e);
 
 	// Select events with one cluster
         if(ncluster == 1)
@@ -141,12 +148,12 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
         for(int ireconhit=0; ireconhit < nreconhits; ireconhit++)
 		h9->Fill(rec_x_pos[ireconhit],rec_y_pos[ireconhit], 1.0);
   }
-
+  
   // Drawing and Saving figures
   c1->cd();
   h1->SetLineColor(kBlue);
   h1->SetLineWidth(2);
-  h1->GetYaxis()->SetRangeUser(0.0,h1->GetMaximum()+10.0);
+  h1->GetYaxis()->SetRangeUser(0.0,h1->GetMaximum()+50.0);
   h1->GetXaxis()->SetTitle("#theta [degree]");
   h1->GetYaxis()->SetTitle("events");
   h1->GetYaxis()->SetTitleOffset(1.4);
@@ -157,7 +164,7 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   c2->cd();
   h2->SetLineColor(kBlue);
   h2->SetLineWidth(2);
-  h2->GetYaxis()->SetRangeUser(0.0,h2->GetMaximum()+10.0);
+  h2->GetYaxis()->SetRangeUser(0.0,h2->GetMaximum()+50.0);
   h2->GetXaxis()->SetTitle("#eta");
   h2->GetYaxis()->SetTitle("events");
   h2->GetYaxis()->SetTitleOffset(1.4);
@@ -198,7 +205,7 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   c6->cd();
   h6->SetLineColor(kBlue);
   h6->SetLineWidth(2);
-  h6->GetYaxis()->SetRangeUser(0.0,h1->GetMaximum()+10.0);
+  h6->GetYaxis()->SetRangeUser(0.0,h1->GetMaximum()+50.0);
   h6->GetXaxis()->SetTitle("#theta [degree]");
   h6->GetYaxis()->SetTitle("events");
   h6->GetYaxis()->SetTitleOffset(1.4);
@@ -209,7 +216,7 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   c7->cd();
   h7->SetLineColor(kBlue);
   h7->SetLineWidth(2);
-  h7->GetYaxis()->SetRangeUser(0.0,h2->GetMaximum()+10.0);
+  h7->GetYaxis()->SetRangeUser(0.0,h2->GetMaximum()+50.0);
   h7->GetXaxis()->SetTitle("#eta");
   h7->GetYaxis()->SetTitle("events");
   h7->GetYaxis()->SetTitleOffset(1.4);
@@ -237,5 +244,6 @@ int makeplot(const char* input_fname = "sim_output/sim_emcal_electrons_output.ro
   c9->SaveAs("results/electron_hit_pos_all_0GeVto30GeV.png");
   c9->SaveAs("results/electron_hit_pos_all_0GeVto30GeV.pdf");
 
+  fclose(fp);
   return 0;
 }
