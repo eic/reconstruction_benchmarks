@@ -22,6 +22,7 @@ from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollectio
 from Configurables import Jug__Base__InputCopier_dd4pod__CalorimeterHitCollection_dd4pod__CalorimeterHitCollection_ as CalCopier
 
 
+
 from Configurables import Jug__Digi__CrystalEndcapsDigi as CrystalEndcapsDigi
 from Configurables import Jug__Reco__CrystalEndcapsReco as CrystalEndcapsReco
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
@@ -45,7 +46,8 @@ out = PodioOutput("out", filename=output_rec_file)
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
-    TopAlg = [podioinput, emcaldigi, emcalreco, emcalcluster, clusterreco, out],
+    TopAlg = [podioinput, copier, calcopier,
+              emcaldigi, emcalreco, emcalcluster, clusterreco, out],
     EvtSel = 'NONE',
     EvtMax   = n_events,
     ExtSvc = [podioevent],
