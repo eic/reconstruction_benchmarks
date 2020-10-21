@@ -6,23 +6,7 @@ default:
   artifacts:
     expire_in: 3 days
     paths:
-      - config/
       - results/
-        # - sim_output/
-        #    exclude:
-        #      - .git/
-        #      - datasets/.git/
-        # before_script:
-    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/NPDet.git && mkdir NPDet/build && cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/eicd.git && mkdir eicd/build && cd eicd/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/juggler.git && mkdir juggler/build && cd juggler/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-    #- git clone --depth 1 https://eicweb.phy.anl.gov/EIC/detectors/topside.git && mkdir topside/build && cd topside/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j20 install && cd ../..
-        #    - cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j10 && make install
-
-        #before_script:
-        #  - git clone https://eicweb.phy.anl.gov/EIC/NPDet.git
-        #      #    - cd NPDet/build && cmake ../. -DCMAKE_INSTALL_PREFIX=/usr/local && make -j10 && make install
-        #      #    - cd ../.. 
 
 stages:
   - build
@@ -39,35 +23,10 @@ get_data:
     - mkdir -p results
     - mkdir -p config
 
-      #generate_config:
-      #  stage: config
-      #  needs: ["get_data"]
-      #  tags:
-      #    - silicon
-      #  script:
-      #    - mkdir -p config && ./bin/gen_ci_config -p test_ -i dummy > config/dummy_config.yml
-      #    - mkdir -p config && ./bin/gen_ci_config -p clustering_ -i clustering > config/clustering_config.yml
-      #
-      #dummy-pipeline:
-      #  stage: run
-      #  needs: ["generate_config"]
-      #  trigger:
-      #    include:
-      #      - artifact: config/dummy_config.yml
-      #        job: generate_config
-      #    strategy: depend
-      #
-      #clustering-pipeline:
-      #  stage: run
-      #  needs: ["generate_config"]
-      #  trigger:
-      #    include:
-      #      - artifact: config/clustering_config.yml
-      #        job: generate_config
-      #    strategy: depend
 
 include: 
   - local: 'ecal/ecal_config.yml'
+  - local: 'tracking/tracking_config.yml'
 
 
 final_report:
