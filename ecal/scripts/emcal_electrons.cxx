@@ -19,8 +19,12 @@
 
 using namespace HepMC3;
 
-void emcal_electrons(int n_events = 1e3, double e_start = 1.0, double e_end = 1.0, const char* out_fname = "./data/emcal_electron_0GeVto30GeV_100kEvt.hepmc")
+void emcal_electrons(int n_events = 1e2, double e_start = 1.0, double e_end = 1.0,
+                     const char* out_fname = "./data/emcal_electron_0GeVto30GeV_100kEvt.hepmc")
 {
+  double cos_theta_min = std::cos(M_PI * (120.0 / 180.0));
+  double cos_theta_max = std::cos(M_PI);
+
   WriterAscii hepmc_output(out_fname);
   int events_parsed = 0;
   GenEvent evt(Units::GEV, Units::MM);
@@ -40,13 +44,16 @@ void emcal_electrons(int n_events = 1e3, double e_start = 1.0, double e_end = 1.
         FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
 
     // Define momentum
-    Double_t p = r1->Uniform(e_start, e_end);
-    Double_t px;
-    Double_t py;
-    Double_t pz;
+    Double_t p     = r1->Uniform(0.0, 30.0);
+    Double_t phi   = r1->Uniform(0.0, 2.0 * M_PI);
+    Double_t costh = r1->Uniform(cos_theta_min, cos_theta_max);
+    Double_t th    = std::acos(costh);
+    Double_t px    = p * std::cos(phi) * std::sin(th);
+    Double_t py    = p * std::sin(phi) * std::sin(th);
+    Double_t pz    = p * std::cos(th);
     // Generates random vectors, uniformly distributed over the surface of a
     // sphere of given radius, in this case momentum.
-    r1->Sphere(px, py, pz, p);
+    // r1->Sphere(px, py, pz, p);
 
     //std::cout << std::sqrt(px*px + py*py + pz*pz) - p << " is zero? \n";
 
