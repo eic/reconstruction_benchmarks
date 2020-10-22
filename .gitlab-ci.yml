@@ -27,6 +27,7 @@ get_data:
 include: 
   - local: 'ecal/ecal_config.yml'
   - local: 'tracking/tracking_config.yml'
+  - local: 'clustering/clustering_config.yml'
 
 
 final_report:
