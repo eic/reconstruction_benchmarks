@@ -33,7 +33,8 @@ final_report:
   stage: finish
   tags:
     - silicon
-  needs: ["ecal_1_emcal_electrons"]
+  needs: ["ecal_1_emcal_electrons", "tracking_central_electrons"]
   script:
+    - mkdir -p results/views && cd results/views && bash ../../bin/download_views
     - echo "It was a success!"
 
