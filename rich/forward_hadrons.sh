@@ -8,23 +8,7 @@ if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
   export JUGGLER_N_EVENTS=100
 fi
 
-if [[ ! -n  "${P_start}" ]] ; then
-  export P_start=5.0
-fi
-
-if [[ ! -n  "${P_end}" ]] ; then
-  export P_end=100.0
-fi
-
-if [[ ! -n  "${Angle_start}" ]] ; then
-  export Angle_start=3.0
-fi
-
-if [[ ! -n  "${Angle_end}" ]] ; then
-  export Angle_end=8.0
-fi
-
-export JUGGLER_FILE_NAME_TAG="emcal_uniform_electrons"
+export JUGGLER_FILE_NAME_TAG="rich_forward_hadrons"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
 
 export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.root"
@@ -47,17 +31,17 @@ popd
 python rich/scripts/rich_data_gen.py \
        ${JUGGLER_FILE_NAME_TAG}.hepmc \
        -n ${JUGGLER_N_EVENTS} \
-       --pmin ${P_start} \
-       --pmax ${P_end} \
-       --angmin ${Angle_start} \
-       --angmax ${Angle_end}
+       --pmin 5.0 \
+       --pmax 100.0 \
+       --angmin 3.0 \
+       --angmax 8.0
 
 pushd ${JUGGLER_DETECTOR}
 ls -l
 # run geant4 simulations
 python options/ForwardRICH/simu.py \
        --compact=${JUGGLER_DETECTOR}.xml \
-       -i ../${JUGGLER_FILE_NAME_TAG} \
+       -i ../${JUGGLER_FILE_NAME_TAG}.hepmc \
        -o ${JUGGLER_SIM_FILE}
        -n ${JUGGLER_N_EVENTS}
 
