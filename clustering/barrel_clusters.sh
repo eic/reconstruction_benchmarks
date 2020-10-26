@@ -52,5 +52,5 @@ mkdir -p results/clustering
 
 root -b -q "clustering/scripts/barrel_clusters.cxx(\"${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE}\")"
 
-#cp topside/${JUGGLER_REC_FILE} results/.
+cp topside/${JUGGLER_REC_FILE} results/clustering/.
 
