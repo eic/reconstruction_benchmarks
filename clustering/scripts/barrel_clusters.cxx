@@ -49,6 +49,20 @@ auto eta = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
   return result;
 };
 
+auto delta_E_over_E = [](std::vector<ROOT::Math::PxPyPzMVector> const& thrown, const std::vector<eic::ClusterData>& clusters) {
+  std::vector<double> result;
+  double best = 1000000.0;
+  for (const auto& p : thrown) {
+    for (const auto& c : clusters) {
+      double dE = (p.E() - c.energy)/p.E();
+      result.push_back(dE );
+      if( dE < best) {
+        best = dE;
+      }
+    }
+  }
+  return result;
+};
 auto delta_E = [](std::vector<ROOT::Math::PxPyPzMVector> const& thrown, const std::vector<eic::ClusterData>& clusters) {
   std::vector<double> result;
   double best = 1000000.0;
@@ -77,6 +91,7 @@ void barrel_clusters(const char* in_fname = "topside/rec_barrel_clusters.root")
                 .Define("thrownTheta", theta, {"thrownP"})
                 .Define("thrownMomentum", momentum, {"thrownP"})
                 .Define("delta_E", delta_E, {"thrownP","SimpleClusters"})
+                .Define("delta_E_over_E", delta_E_over_E, {"thrownP","SimpleClusters"})
                 .Define("nclusters", "SimpleClusters.size()")
                 .Define("Ecluster",
                         [](const std::vector<eic::ClusterData>& in) {
@@ -99,7 +114,9 @@ void barrel_clusters(const char* in_fname = "topside/rec_barrel_clusters.root")
   auto h_Ecluster1        = d1.Histo1D({"h_Ecluster1", "One cluster events;  cluster E [GeV]", 100, 0, 30}, "Ecluster");
   auto h_momentum_thrown1 = d1.Histo1D({"h_momentum_thrown", "; E [GeV]", 100, 0.0, 30.0},"thrownMomentum");
 
-  auto h_delta_E        = d0.Histo1D({"h_delta_E", ";  #Delta E [GeV]", 100, -10, 10}, "delta_E");
+  auto h_delta_E = d0.Histo1D({"h_delta_E", ";  #Delta E [GeV]", 100, -3, 3}, "delta_E");
+  auto h_delta_E_over_E =
+      d0.Histo1D({"h_delta_E_over_E", ";  #frac{E_{thrown}-E_{cluster}}{E_{thrown}} ", 100, -1, 1}, "delta_E_over_E");
 
   //auto h_Ecluster2 = d1.Filter("thrownMomentum > 4").Histo1D({"h_Ecluster1", "One cluster events;  cluster E [GeV]",100, 0,30},"Ecluster");
   //auto h_momentum_thrown2 = d1.Filter("thrownMomentum > 4").Histo1D({"h_momentum_thrown", "; E [GeV]", 100, 0.0, 30.0},"thrownMomentum");
@@ -127,6 +144,9 @@ void barrel_clusters(const char* in_fname = "topside/rec_barrel_clusters.root")
 
   h_delta_E->DrawCopy();
   c->SaveAs("results/clustering/barrel_clusters_delta_E.png");
+
+  h_delta_E_over_E->DrawCopy();
+  c->SaveAs("results/clustering/barrel_clusters_delta_E_over_E.png");
 
   std::cout <<  (*c_nclusters1) << " / " << (*c_thrown) << " = single cluster events/all \n";
 
