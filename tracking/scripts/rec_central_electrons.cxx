@@ -6,6 +6,9 @@
 #include "eicd/ClusterCollection.h"
 #include "eicd/ClusterData.h"
 
+using ROOT::RDataFrame;
+using namespace ROOT::VecOps;
+
 //namespace edm4hep {
 //
 //std::vector<float> pt (std::vector<MCParticleData> const& in){
@@ -54,9 +57,6 @@ std::vector<float> pt (std::vector<dd4pod::Geant4ParticleData> const& in){
   return result;
 }
 
-using ROOT::RDataFrame;
-using namespace ROOT::VecOps;
-
 auto momentum = [](std::vector<ROOT::Math::PxPyPzMVector> const& in) {
   std::vector<double> result;
   for (size_t i = 0; i < in.size(); ++i) {
@@ -81,8 +81,8 @@ auto fourvec = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
   return result;
 };
 
-
-int rec_central_electrons(const char* fname = "topside/rec_central_electrons.root") {
+int rec_central_electrons(const char* fname = "topside/rec_central_electrons.root")
+{
 
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", fname);
@@ -94,8 +94,8 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                  .Define("nTracks", "outputTrackParameters.size()")
                  .Define("p_track", p_track, {"outputTrackParameters"})
                  .Define("delta_p",
-                         [](const std::vector<double> &tracks,
-                            const std::vector<double> &thrown) {
+                         [](const std::vector<double>& tracks,
+                            const std::vector<double>& thrown) {
                            std::vector<double> res;
                            for (const auto &p1 : thrown) {
                              for (const auto &p2 : tracks) {
@@ -113,13 +113,16 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
   auto c = new TCanvas();
 
   h_nTracks->DrawCopy();
-  c->SaveAs("results/rec_central_electrons_nTracks.png");
+  c->SaveAs("results/tracking/rec_central_electrons_nTracks.png");
+  c->SaveAs("results/tracking/rec_central_electrons_nTracks.pdf");
 
   h_pTracks->DrawCopy();
-  c->SaveAs("results/rec_central_electrons_pTracks.png");
+  c->SaveAs("results/tracking/rec_central_electrons_pTracks.png");
+  c->SaveAs("results/tracking/rec_central_electrons_pTracks.pdf");
 
   h_delta_p->DrawCopy();
-  c->SaveAs("results/rec_central_electrons_delta_p.png");
+  c->SaveAs("results/tracking/rec_central_electrons_delta_p.png");
+  c->SaveAs("results/tracking/rec_central_electrons_delta_p.pdf");
 
   return 0;
 }

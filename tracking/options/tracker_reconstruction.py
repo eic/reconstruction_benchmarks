@@ -91,6 +91,12 @@ trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         outputTrajectories="trajectories",
         OutputLevel=DEBUG)
 
+trk_find_alg1 = TrackFindingAlgorithm("trk_find_alg1",
+        inputSourceLinks="BarrelTrackSourceLinks",
+        inputInitialTrackParameters= "InitTrackParamsFromClusters", 
+        outputTrajectories="trajectories1",
+        OutputLevel=DEBUG)
+
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         inputTrajectories="trajectories",
         outputParticles="ReconstructedParticles",
@@ -120,18 +126,21 @@ out.outputCommands = ["keep *",
         "drop InitTrackParams",
         "drop trajectories",
         "drop outputSourceLinks",
-        "drop outputInitialTrackParameters"
+        "drop outputInitialTrackParameters",
+        "drop mcparticles"
         ]
 
 ApplicationMgr(
     TopAlg = [podioinput, 
-              #copier, trkcopier,
+              copier, trkcopier,
               ecal_digi,ecal_reco, 
               simple_cluster,
               ufsd_digi, trackerhit, 
               sourcelinker, 
               cluster_init, trackpartruth, 
-              trk_find_alg, parts_from_fit,
+              trk_find_alg, 
+              #trk_find_alg1,
+              parts_from_fit,
               out
               ],
     EvtSel = 'NONE',
