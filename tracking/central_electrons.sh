@@ -22,7 +22,7 @@ echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
 echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 
 
-## Build the detector constructors.
+### Build the detector constructors.
 git clone https://eicweb.phy.anl.gov/EIC/detectors/${JUGGLER_DETECTOR}.git
 mkdir ${JUGGLER_DETECTOR}/build
 pushd ${JUGGLER_DETECTOR}/build
@@ -52,7 +52,6 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
-
 # Need to figure out how to pass file name to juggler from the commandline
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ../tracking/options/tracker_reconstruction.py
 
@@ -67,6 +66,10 @@ pwd
 mkdir -p results/tracking
 
 root -b -q "tracking/scripts/rec_central_electrons.cxx(\"${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE}\")"
+if [[ "$?" -ne "0" ]] ; then
+  echo "ERROR running juggler"
+  exit 1
+fi
 
 if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then 
 cp ${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE} results/.

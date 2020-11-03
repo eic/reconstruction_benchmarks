@@ -100,6 +100,13 @@ trk_find_alg1 = TrackFindingAlgorithm("trk_find_alg1",
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         inputTrajectories="trajectories",
         outputParticles="ReconstructedParticles",
+        outputTrackParameters="outputTrackParameters",
+        OutputLevel=DEBUG)
+
+parts_from_fit1 = ParticlesFromTrackFit("parts_from_fit1",
+        inputTrajectories="trajectories1",
+        outputParticles="ReconstructedParticles1",
+        outputTrackParameters="outputTrackParameters1",
         OutputLevel=DEBUG)
 
 #types = []
@@ -139,8 +146,9 @@ ApplicationMgr(
               sourcelinker, 
               cluster_init, trackpartruth, 
               trk_find_alg, 
-              #trk_find_alg1,
+              trk_find_alg1,
               parts_from_fit,
+              parts_from_fit1,
               out
               ],
     EvtSel = 'NONE',

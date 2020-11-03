@@ -93,6 +93,7 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                  .Define("p_thrown", momentum, {"thrownP"})
                  .Define("nTracks", "outputTrackParameters.size()")
                  .Define("p_track", p_track, {"outputTrackParameters"})
+                 .Define("p_track1", p_track, {"outputTrackParameters1"})
                  .Define("delta_p",
                          [](const std::vector<double>& tracks,
                             const std::vector<double>& thrown) {
@@ -104,11 +105,24 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                            }
                            return res;
                          },
-                         {"p_track", "p_thrown"});
+                         {"p_track", "p_thrown"})
+                 .Define("delta_p1",
+                         [](const std::vector<double>& tracks,
+                            const std::vector<double>& thrown) {
+                           std::vector<double> res;
+                           for (const auto &p1 : thrown) {
+                             for (const auto &p2 : tracks) {
+                               res.push_back(p1 - p2);
+                             }
+                           }
+                           return res;
+                         },
+                         {"p_track1", "p_thrown"});
 
   auto h_nTracks = df0.Histo1D({"h_nTracks", "; N tracks ", 10, 0, 10}, "nTracks");
   auto h_pTracks = df0.Histo1D({"h_pTracks", "; GeV/c ", 100, 0, 10}, "p_track");
   auto h_delta_p = df0.Histo1D({"h_delta_p", "; GeV/c ", 100, -10, 10}, "delta_p");
+  auto h_delta_p1 = df0.Histo1D({"h_delta_p1", "; GeV/c ", 100, -10, 10}, "delta_p1");
 
   auto c = new TCanvas();
 
@@ -121,6 +135,8 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
   c->SaveAs("results/tracking/rec_central_electrons_pTracks.pdf");
 
   h_delta_p->DrawCopy();
+  h_delta_p1->SetLineColor(2);
+  h_delta_p1->DrawCopy("same");
   c->SaveAs("results/tracking/rec_central_electrons_delta_p.png");
   c->SaveAs("results/tracking/rec_central_electrons_delta_p.pdf");
 
