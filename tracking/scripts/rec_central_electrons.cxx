@@ -111,8 +111,10 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
 
   auto h_nTracks = df0.Histo1D({"h_nTracks", "; N tracks ", 10, 0, 10}, "nTracks");
   auto h_pTracks = df0.Histo1D({"h_pTracks", "; GeV/c ", 100, 0, 10}, "p_track");
-  auto h_delta_p = df0.Histo1D({"h_delta_p", "; GeV/c ", 100, -10, 10}, "delta_p");
+
+  auto h_delta_p  = df0.Histo1D({"h_delta_p", "; GeV/c ",  100, -10, 10}, "delta_p");
   auto h_delta_p1 = df0.Histo1D({"h_delta_p1", "; GeV/c ", 100, -10, 10}, "delta_p1");
+  auto h_delta_p2 = df0.Histo1D({"h_delta_p2", "; GeV/c ", 100, -10, 10}, "delta_p2");
 
   auto c = new TCanvas();
 
@@ -129,6 +131,11 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
   hs->Add(h1);
   h1 = (TH1D*) h_delta_p1->Clone();
   h1->SetLineColor(2);
+  hs->Add(h1);
+  h1 = (TH1D*) h_delta_p2->Clone();
+  h1->SetLineColor(4);
+  h1->SetFillStyle(3001);
+  h1->SetFillColor(4);
   hs->Add(h1);
   hs->Draw("nostack");
   c->SaveAs("results/tracking/rec_central_electrons_delta_p.png");
