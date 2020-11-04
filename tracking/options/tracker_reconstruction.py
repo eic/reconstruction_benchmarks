@@ -114,6 +114,7 @@ vtxcluster_trk_init = TrackParamVertexClusterInit("vtxcluster_trk_init",
         inputVertexHits="VertexBarrelRecHits",
         inputClusters="SimpleClusters",
         outputInitialTrackParameters="InitTrackParamsFromVtxClusters",
+        maxHitRadius=40.0*units.mm,
         OutputLevel=DEBUG)
 
 # Tracking algorithms
