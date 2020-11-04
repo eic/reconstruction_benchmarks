@@ -81,6 +81,16 @@ auto fourvec = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
   return result;
 };
 
+auto delta_p = [](const std::vector<double>& tracks, const std::vector<double>& thrown) {
+  std::vector<double> res;
+  for (const auto& p1 : thrown) {
+    for (const auto& p2 : tracks) {
+      res.push_back(p1 - p2);
+    }
+  }
+  return res;
+};
+
 int rec_central_electrons(const char* fname = "topside/rec_central_electrons.root")
 {
 
@@ -94,30 +104,10 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                  .Define("nTracks", "outputTrackParameters.size()")
                  .Define("p_track", p_track, {"outputTrackParameters"})
                  .Define("p_track1", p_track, {"outputTrackParameters1"})
-                 .Define("delta_p",
-                         [](const std::vector<double>& tracks,
-                            const std::vector<double>& thrown) {
-                           std::vector<double> res;
-                           for (const auto &p1 : thrown) {
-                             for (const auto &p2 : tracks) {
-                               res.push_back(p1 - p2);
-                             }
-                           }
-                           return res;
-                         },
-                         {"p_track", "p_thrown"})
-                 .Define("delta_p1",
-                         [](const std::vector<double>& tracks,
-                            const std::vector<double>& thrown) {
-                           std::vector<double> res;
-                           for (const auto &p1 : thrown) {
-                             for (const auto &p2 : tracks) {
-                               res.push_back(p1 - p2);
-                             }
-                           }
-                           return res;
-                         },
-                         {"p_track1", "p_thrown"});
+                 .Define("p_track2", p_track, {"outputTrackParameters2"})
+                 .Define("delta_p",delta_p, {"p_track", "p_thrown"})
+                 .Define("delta_p1",delta_p, {"p_track1", "p_thrown"})
+                 .Define("delta_p2",delta_p, {"p_track2", "p_thrown"});
 
   auto h_nTracks = df0.Histo1D({"h_nTracks", "; N tracks ", 10, 0, 10}, "nTracks");
   auto h_pTracks = df0.Histo1D({"h_pTracks", "; GeV/c ", 100, 0, 10}, "p_track");
