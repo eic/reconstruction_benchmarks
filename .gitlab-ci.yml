@@ -10,15 +10,14 @@ default:
 
 stages:
   - build
-  - data_init
   - config
   - run
   - benchmarks1
   - benchmarks2
   - finish
 
-get_data:
-  stage: data_init
+configure:
+  stage: config
   script:
     - mkdir -p results
     - mkdir -p config
