@@ -101,7 +101,7 @@ fi
 #root -b -q "ecal/scripts/read_eng.C(\"results/eng_${JUGGLER_FILE_NAME_TAG}.root\", \"results/eng_${JUGGLER_FILE_NAME_TAG}.txt\")"
 #root -b -q "ecal/scripts/cal_eng_res.C(\"results/eng_${JUGGLER_FILE_NAME_TAG}.root\")"
 
-#mkdir -p sim_output
-#cp "${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE}" sim_output/.
-#cp "${JUGGLER_DETECTOR}/${JUGGLER_SIM_FILE}" sim_output/.
+if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then 
+cp ${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE} results/.
+fi
 
