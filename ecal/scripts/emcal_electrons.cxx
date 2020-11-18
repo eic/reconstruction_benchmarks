@@ -22,7 +22,7 @@ using namespace HepMC3;
 void emcal_electrons(int n_events = 1e2, double e_start = 1.0, double e_end = 1.0,
                      const char* out_fname = "./data/emcal_electron_0GeVto30GeV_100kEvt.hepmc")
 {
-  double cos_theta_min = std::cos(M_PI * (120.0 / 180.0));
+  double cos_theta_min = std::cos(M_PI * (155.0 / 180.0));
   double cos_theta_max = std::cos(M_PI);
 
   WriterAscii hepmc_output(out_fname);
