@@ -14,7 +14,7 @@
 
 using namespace HepMC3;
 
-void emcal_electrons_reader(double e_start = 1.0, double e_end = 1.0, const char* in_fname = "./data/emcal_electron_0GeVto30GeV_100kEvt.hepmc"){
+void emcal_electrons_reader(double e_start = 0.0, double e_end = 30.0, const char* in_fname = "./data/emcal_electron_1000kEvt.hepmc"){
 
       	// Setting for graphs
   	gROOT->SetStyle("Plain");
@@ -25,20 +25,20 @@ void emcal_electrons_reader(double e_start = 1.0, double e_end = 1.0, const char
   	gStyle->SetPadGridX(1);
   	gStyle->SetPadGridY(1);
   	gStyle->SetPadLeftMargin(0.14);
-	gStyle->SetPadRightMargin(0.14);
+	gStyle->SetPadRightMargin(0.17);
 
 	ReaderAscii hepmc_input(in_fname);
 	int         events_parsed = 0;
 	GenEvent    evt(Units::GEV, Units::MM);
 
 	// Histograms
-	TH1F* h_electrons_energy = new TH1F("h_electron_energy",  "electron energy;E [GeV];Events",         100,e_start-0.5,e_end+0.5);
+	TH1F* h_electrons_energy = new TH1F("h_electron_energy",  "electron energy;E [GeV];Events",         100,-0.5,30.5);
 	TH1F* h_electrons_eta    = new TH1F("h_electron_eta",     "electron #eta;#eta;Events",              100,-10.0,10.0);
 	TH1F* h_electrons_theta  = new TH1F("h_electron_theta",   "electron #theta;#theta [degree];Events", 100,-0.5,180.5);
 	TH1F* h_electrons_phi    = new TH1F("h_electron_phi",     "electron #phi;#phi [degree];Events",     100,-180.5,180.5);
-	TH2F* h_electrons_pzpt   = new TH2F("h_electrons_pzpt",   "electron pt vs pz;pt [GeV];pz [GeV]",    100,e_start-0.5,e_end+0.5,100,-e_end-0.5,e_end+0.5);
-	TH2F* h_electrons_pxpy   = new TH2F("h_electrons_pxpy",   "electron px vs py;px [GeV];py [GeV]",    100,-e_end-0.5,e_end+0.5,100,-e_end-0.5,e_end+0.5);
-	TH3F* h_electrons_p      = new TH3F("h_electron_p",       "electron p;px [GeV];py [GeV];pz [GeV]",  100,-e_end-0.5,e_end+0.5,100,-e_end-0.5,e_end+0.5,100,-e_end-0.5,e_end+0.5);
+	TH2F* h_electrons_pzpt   = new TH2F("h_electrons_pzpt",   "electron pt vs pz;pt [GeV];pz [GeV]",    100,-0.5,30.5,100,-30.5,30.5);
+	TH2F* h_electrons_pxpy   = new TH2F("h_electrons_pxpy",   "electron px vs py;px [GeV];py [GeV]",    100,-30.5,30.5,100,-30.5,30.5);
+	TH3F* h_electrons_p      = new TH3F("h_electron_p",       "electron p;px [GeV];py [GeV];pz [GeV]",  100,-30.5,30.5,100,-30.5,30.5,100,-30.5,30.5);
 
 	while(!hepmc_input.failed()) {
 		// Read event from input file
@@ -69,49 +69,49 @@ void emcal_electrons_reader(double e_start = 1.0, double e_end = 1.0, const char
 	h_electrons_energy->SetLineWidth(2);
 	h_electrons_energy->SetLineColor(kBlue);
   	h_electrons_energy->DrawClone();
-  	c->SaveAs("results/input_electrons_energy_0GeVto30GeV.png");
-  	c->SaveAs("results/input_electrons_energy_0GeVto30GeV.pdf");
+  	c->SaveAs("results/input_emcal_electrons_energy.png");
+  	c->SaveAs("results/input_emcal_electrons_energy.pdf");
 
         TCanvas* c1 = new TCanvas("c1","c1", 500, 500);
 	h_electrons_eta->GetYaxis()->SetTitleOffset(1.9);
 	h_electrons_eta->SetLineWidth(2);
 	h_electrons_eta->SetLineColor(kBlue);
         h_electrons_eta->DrawClone();
-        c1->SaveAs("results/input_electrons_eta_0GeVto30GeV.png");
-        c1->SaveAs("results/input_electrons_eta_0GeVto30GeV.pdf");
+        c1->SaveAs("results/input_emcal_electrons_eta.png");
+        c1->SaveAs("results/input_emcal_electrons_eta.pdf");
 
         TCanvas* c2 = new TCanvas("c2","c2", 500, 500);
 	h_electrons_theta->GetYaxis()->SetTitleOffset(1.8);
 	h_electrons_theta->SetLineWidth(2);
 	h_electrons_theta->SetLineColor(kBlue);
         h_electrons_theta->DrawClone();
-	c2->SaveAs("results/input_electrons_theta_0GeVto30GeV.png");
-	c2->SaveAs("results/input_electrons_theta_0GeVto30GeV.pdf");
+	c2->SaveAs("results/input_emcal_electrons_theta.png");
+	c2->SaveAs("results/input_emcal_electrons_theta.pdf");
 
         TCanvas* c3 = new TCanvas("c3","c3", 500, 500);
 	h_electrons_phi->GetYaxis()->SetTitleOffset(1.8);
 	h_electrons_phi->SetLineWidth(2);
-	h_electrons_phi->GetYaxis()->SetRangeUser(0.0,h_electrons_phi->GetMaximum()+100.0);
+	h_electrons_phi->GetYaxis()->SetRangeUser(0.0,h_electrons_phi->GetMaximum()+300.0);
 	h_electrons_phi->SetLineColor(kBlue);
         h_electrons_phi->DrawClone();
-	c3->SaveAs("results/input_electrons_phi_0GeVto30GeV.png");
-	c3->SaveAs("results/input_electrons_phi_0GeVto30GeV.pdf");
+	c3->SaveAs("results/input_emcal_electrons_phi.png");
+	c3->SaveAs("results/input_emcal_electrons_phi.pdf");
 
 	TCanvas* c4 = new TCanvas("c4","c4", 500, 500);
 	h_electrons_pzpt->GetYaxis()->SetTitleOffset(1.4);
 	h_electrons_pzpt->SetLineWidth(2);
 	h_electrons_pzpt->SetLineColor(kBlue);
 	h_electrons_pzpt->DrawClone("COLZ");
-	c4->SaveAs("results/input_electrons_pzpt_0GeVto30GeV.png");
-	c4->SaveAs("results/input_electrons_pzpt_0GeVto30GeV.pdf");
+	c4->SaveAs("results/input_emcal_electrons_pzpt.png");
+	c4->SaveAs("results/input_emcal_electrons_pzpt.pdf");
 
 	TCanvas* c5 = new TCanvas("c5","c5", 500, 500);
 	h_electrons_pxpy->GetYaxis()->SetTitleOffset(1.4);
 	h_electrons_pxpy->SetLineWidth(2);
 	h_electrons_pxpy->SetLineColor(kBlue);
 	h_electrons_pxpy->DrawClone("COLZ");
-	c5->SaveAs("results/input_electrons_pxpy_0GeVto30GeV.png");
-	c5->SaveAs("results/input_electrons_pxpy_0GeVto30GeV.pdf");
+	c5->SaveAs("results/input_emcal_electrons_pxpy.png");
+	c5->SaveAs("results/input_emcal_electrons_pxpy.pdf");
 
  	TCanvas* c6 = new TCanvas("c6","c6", 500, 500);
 	h_electrons_p->GetYaxis()->SetTitleOffset(1.8);
@@ -120,7 +120,7 @@ void emcal_electrons_reader(double e_start = 1.0, double e_end = 1.0, const char
 	h_electrons_p->SetLineWidth(2);
 	h_electrons_p->SetLineColor(kBlue);
         h_electrons_p->DrawClone();
-	c6->SaveAs("results/input_electrons_p_0GeVto30GeV.png");
-	c6->SaveAs("results/input_electrons_p_0GeVto30GeV.pdf");
+	c6->SaveAs("results/input_emcal_electrons_p.png");
+	c6->SaveAs("results/input_emcal_electrons_p.pdf");
 
 }
