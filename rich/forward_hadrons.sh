@@ -51,4 +51,11 @@ ls -l
 popd
 
 # @TODO add analysis scripts
+#root_filesize=$(stat --format=%s "${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE}")
+#if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then 
+#  # file must be less than 10 MB to upload
+#  if [[ "${root_filesize}" -lt "10000000" ]] ; then 
+#    cp ${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE} results/.
+#  fi
+#fi
 
