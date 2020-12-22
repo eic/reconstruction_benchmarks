@@ -110,7 +110,7 @@ sourcelinker = TrackerSourceLinker("trk_srclinker",
 #        outputSourceLinks="TrackingSourceLinks",
 #        OutputLevel=DEBUG)
 
-trk_hits_srclnkr2 = TrackerSourcesLinker("trk_hits_srclnkr",
+trk_hits_srclnkr = TrackerSourcesLinker("trk_hits_srclnkr",
         #trackerHitCollections=["TrackerEndcapRecHits","TrackerBarrelRecHits","VertexBarrelRecHits"],
         trackerHitCollections = [trk_endcap_reco.outputHitCollection, 
                                    trk_barrel_reco.outputHitCollection], #vtx_barrel_reco.outputHitCollection],
