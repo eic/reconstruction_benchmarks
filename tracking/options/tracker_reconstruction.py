@@ -104,18 +104,18 @@ sourcelinker = TrackerSourceLinker("trk_srclinker",
         outputSourceLinks="BarrelTrackSourceLinks",
         OutputLevel=DEBUG)
 
-trk_hits_srclnkr = TrackingHitsSourceLinker("trk_hits_srclnkr",
-        inputTrackerCollections = [trk_endcap_reco.outputHitCollection, 
+#trk_hits_srclnkr = TrackingHitsSourceLinker("trk_hits_srclnkr",
+#        inputTrackerCollections = [trk_endcap_reco.outputHitCollection, 
+#                                   trk_barrel_reco.outputHitCollection], #vtx_barrel_reco.outputHitCollection],
+#        outputSourceLinks="TrackingSourceLinks",
+#        OutputLevel=DEBUG)
+
+trk_hits_srclnkr2 = TrackerSourcesLinker("trk_hits_srclnkr",
+        #trackerHitCollections=["TrackerEndcapRecHits","TrackerBarrelRecHits","VertexBarrelRecHits"],
+        trackerHitCollections = [trk_endcap_reco.outputHitCollection, 
                                    trk_barrel_reco.outputHitCollection], #vtx_barrel_reco.outputHitCollection],
         outputSourceLinks="TrackingSourceLinks",
         OutputLevel=DEBUG)
-
-
-
-#trk_hits_srclnkr2 = TrtackerSourcesLinker("trk_srcslnkr2",
-#        trackerHitCollections=["TrackerEndcapRecHits","TrackerBarrelRecHits","VertexBarrelRecHits"],
-#        outputSourceLinks="AllTrackerSourceLinks",
-#        OutputLevel=DEBUG)
 
 # Track param init
 truth_trk_init = TrackParamTruthInit("truth_trk_init",
