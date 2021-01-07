@@ -71,7 +71,7 @@ mkdir -p results/tracking
 
 root -b -q "tracking/scripts/rec_central_electrons.cxx(\"${JUGGLER_DETECTOR}/${JUGGLER_REC_FILE}\")"
 if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running juggler"
+  echo "ERROR running root script"
   exit 1
 fi
 
