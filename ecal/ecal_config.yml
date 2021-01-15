@@ -1,5 +1,5 @@
 ecal_1_emcal_electrons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   tags:
     - silicon
   needs: ["configure"]
@@ -13,7 +13,7 @@ ecal_1_emcal_electrons:
     - bash ecal/emcal_electrons.sh
 
 ecal_1_emcal_pi0s:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:latest
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   tags:
     - silicon
   needs: ["configure"]
