@@ -39,3 +39,15 @@ final_report:
     - mkdir -p results/views && cd results/views && bash ../../bin/download_views
     - echo "It was a success!"
 
+pages:
+  cache:
+    paths:
+      - node_modules/
+  image: node:latest
+  script:
+    - mkdir public && cp doc/main.html public/index.html
+  artifacts:
+    paths:
+      - public
+
+
