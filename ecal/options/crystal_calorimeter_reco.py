@@ -59,7 +59,7 @@ emcalreco = CrystalEndcapsReco("ecal_reco",
 emcalcluster = IslandCluster("emcal_cluster", 
         inputHitCollection="RecoEcalHits", 
         outputClusterCollection="EcalClusters",
-        minClusterCenterEdep=0.00001*units.MeV, 
+        minClusterCenterEdep=50.0*units.MeV, 
         groupRange=2.0)
 
 clusterreco = RecoCoG("cluster_reco", 
