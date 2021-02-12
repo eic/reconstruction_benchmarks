@@ -33,15 +33,13 @@ from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollectio
 from Configurables import Jug__Base__InputCopier_dd4pod__CalorimeterHitCollection_dd4pod__CalorimeterHitCollection_ as CalCopier
 
 from Configurables import Jug__Digi__CrystalEndcapsDigi as CrystalEndcapsDigi
-from Configurables import Jug__Digi__EMCalorimeterDigi as EMCalorimeterDigi
+from Configurables import Jug__Digi__EcalTungstenSamplingDigi as EcalTungstenSamplingDigi
 
 from Configurables import Jug__Reco__CrystalEndcapsReco as CrystalEndcapsReco
-from Configurables import Jug__Reco__EMCalReconstruction as EMCalReconstruction
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
-from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
-podioinput = PodioInput("PodioReader", collections=["mcparticles","CrystalEcalHits","EcalBarrelHits"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["mcparticles","CrystalEcalHits","EcalBarrelHits","EcalEndcapHits"], OutputLevel=DEBUG)
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 copier = MCCopier("MCCopier", 
@@ -54,9 +52,16 @@ calcopier = CalCopier("CalCopier",
         outputCollection="CrystalEcalHits2",
         OutputLevel=DEBUG)
 
-embarreldigi = EMCalorimeterDigi("ec_barrel_digi", 
+embarreldigi = EcalTungstenSamplingDigi("ec_barrel_digi", 
         inputHitCollection="EcalBarrelHits", 
         outputHitCollection="RawEcalBarrelHits",
+        energyResolution=0.11,
+        OutputLevel=DEBUG)
+
+emendcapdigi = EcalTungstenSamplingDigi("ec_endcap_digi", 
+        inputHitCollection="EcalEndcapHits", 
+        outputHitCollection="RawEcalEndcapHits",
+        energyResolution=0.07,
         OutputLevel=DEBUG)
 
 emcaldigi = CrystalEndcapsDigi("ecal_digi", 
@@ -66,11 +71,6 @@ emcaldigi = CrystalEndcapsDigi("ecal_digi",
 emcalreco = CrystalEndcapsReco("ecal_reco", 
         inputHitCollection="RawDigiEcalHits", 
         outputHitCollection="RecoEcalHits",
-        minModuleEdep=0.00001*units.MeV)
-
-embarrelreco = EMCalReconstruction("ecal_reco", 
-        inputHitCollection="RawEcalBarrelHits", 
-        outputHitCollection="RecEcalBarrelHits",
         minModuleEdep=0.00001*units.MeV)
 
 emcalcluster = IslandCluster("emcal_cluster", 
@@ -90,7 +90,7 @@ out.outputCommands = ["keep *"]
 
 ApplicationMgr(
     TopAlg = [podioinput, copier, calcopier,
-              embarreldigi, emcaldigi, emcalreco, embarrelreco, emcalcluster, clusterreco, out],
+              embarreldigi, emendcapdigi, emcaldigi, emcalreco, emcalcluster, clusterreco, out],
     EvtSel = 'NONE',
     EvtMax   = n_events,
     ExtSvc = [podioevent],
