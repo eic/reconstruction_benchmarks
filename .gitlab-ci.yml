@@ -1,39 +1,54 @@
 image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
 
 default:
-  tags:
-    - silicon
   artifacts:
     expire_in: 3 days
     paths:
       - results/
 
 stages:
-  - build
-  - config
+  - initialize
   - run
   - benchmarks1
   - benchmarks2
+  - process
+  - collect
   - finish
 
-configure:
-  stage: config
+detector:
+  stage: initialize
+  needs: []
+  timeout: 1 hours
+  cache:
+    key:
+      files:
+        - config/env.sh
+        - util/build_detector.sh
+      prefix: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .local/detector
+      - .local/lib
+  artifacts:
+    paths:
+      - .local/detector
+      - .local/lib
+      - results
+      - config
   script:
+    - ./util/print_env.sh
+    - ./util/build_detector.sh
     - mkdir -p results
     - mkdir -p config
 
-
 include: 
-  - local: 'ecal/ecal_config.yml'
-  - local: 'tracking/tracking_config.yml'
-  - local: 'clustering/clustering_config.yml'
-  - local: 'rich/rich_config.yml'
+  - local: 'benchmarks/ecal/config.yml'
+  - local: 'benchmarks/tracking/config.yml'
+  - local: 'benchmarks/clustering/config.yml'
+  - local: 'benchmarks/rich/config.yml'
 
 
 final_report:
   stage: finish
-  tags:
-    - silicon
   needs: ["ecal_1_emcal_electrons", "tracking_central_electrons"]
   script:
     - mkdir -p results/views && cd results/views && bash ../../bin/download_views

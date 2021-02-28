@@ -1,8 +1,6 @@
-tracking_central_electrons:
+rich_job_x:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  tags:
-    - silicon
-  needs: ["configure"]
+  needs: ["detector"]
   timeout: 24 hours
   artifacts:
     expire_in: 20 weeks
@@ -10,5 +8,7 @@ tracking_central_electrons:
       - results/
   stage: run
   script:
-    - bash tracking/central_electrons.sh
+    - bash benchmarks/rich/forward_hadrons.sh
+  allow_failure: true
+
 

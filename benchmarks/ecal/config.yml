@@ -1,27 +1,23 @@
 ecal_1_emcal_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  tags:
-    - silicon
-  needs: ["configure"]
-  timeout: 48 hours
+  stage: process
+  needs: ["detector"]
+  timeout: 8 hours
   artifacts:
     expire_in: 20 weeks
     paths:
       - results/
-  stage: run
   script:
-    - bash ecal/emcal_electrons.sh
+    - bash benchmarks/ecal/emcal_electrons.sh
 
 ecal_1_emcal_pi0s:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  tags:
-    - silicon
-  needs: ["configure"]
-  timeout: 12 hours 30 minutes
+  needs: ["detector"]
+  timeout: 12 hours
   artifacts:
     expire_in: 20 weeks
     paths:
       - results/
   stage: run
   script:
-    - bash ecal/emcal_pi0s.sh
+    - bash benchmarks/ecal/emcal_pi0s.sh

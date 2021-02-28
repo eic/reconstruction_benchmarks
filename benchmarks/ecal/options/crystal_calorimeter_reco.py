@@ -9,6 +9,9 @@ detector_name = "topside"
 if "JUGGLER_DETECTOR" in os.environ :
   detector_name = str(os.environ["JUGGLER_DETECTOR"])
 
+if "JUGGLER_DETECTOR_PATH" in os.environ :
+  detector_name = str(os.environ["JUGGLER_DETECTOR_PATH"])+"/"+detector_name 
+
 # todo add checks
 input_sim_file = "jug_input.root"
 if "JUGGLER_SIM_FILE" in os.environ :

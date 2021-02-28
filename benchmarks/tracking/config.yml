@@ -1,8 +1,6 @@
-clustering_barrel_electrons:
+tracking_central_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  tags:
-    - silicon
-  needs: ["configure"]
+  needs: ["detector"]
   timeout: 24 hours
   artifacts:
     expire_in: 20 weeks
@@ -10,5 +8,5 @@ clustering_barrel_electrons:
       - results/
   stage: run
   script:
-    - bash clustering/barrel_clusters.sh
+    - bash benchmarks/tracking/central_electrons.sh
 
