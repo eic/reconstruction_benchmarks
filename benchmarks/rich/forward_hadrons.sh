@@ -54,6 +54,10 @@ fi
 #  exit 1
 #fi
 
+#### skipping 
+return 
+
+
 npsim --runType batch \
       --part.minimalKineticEnergy 1000*GeV  \
       -v WARNING \
