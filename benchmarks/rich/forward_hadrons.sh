@@ -55,7 +55,7 @@ fi
 #fi
 
 #### skipping 
-return 
+exit 0 
 
 
 npsim --runType batch \

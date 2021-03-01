@@ -9,6 +9,6 @@ rich_job_x:
   stage: run
   script:
     - bash benchmarks/rich/forward_hadrons.sh
-  allow_failure: true
+      #allow_failure: true
 
 
