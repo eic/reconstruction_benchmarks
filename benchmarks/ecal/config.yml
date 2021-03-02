@@ -21,3 +21,15 @@ ecal_1_emcal_pi0s:
   stage: run
   script:
     - bash benchmarks/ecal/emcal_pi0s.sh
+
+emcal_barrel_electrons:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+  needs: ["detector"]
+  timeout: 48 hours
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
+  stage: run
+  script:
+    - bash benchmarks/ecal/full_emcal_electrons.sh
