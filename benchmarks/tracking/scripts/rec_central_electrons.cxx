@@ -103,6 +103,8 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                  //.Define("N_VtxBarrelHits",[](std::vector<eic::TrackerHitData> hits) { return hits.size();},{"VertexBarrelRecHits"})
                  .Define("N_SiBarrelHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerBarrelRecHits"})
                  .Define("N_SiEndcapHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerEndcapRecHits"})
+                 .Define("barrel_hit_x", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.x); }; return res;}, {"TrackerBarrelRecHits"})
+                 .Define("barrel_hit_y", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.x); }; return res;}, {"TrackerBarrelRecHits"})
                  ;
 
   auto h_nTracks = df0.Histo1D({"h_nTracks", "; N tracks ", 10, 0, 10}, "nTracks");
@@ -119,6 +121,8 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
   auto hSiBarrel_N_vs_theta = df0.Histo1D({"hSiBarrel_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_SiBarrelHits");
   auto hSiEndcap_N_vs_theta = df0.Histo1D({"hSiEndcap_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_SiEndcapHits");
   //auto hVtxBarrel_N_vs_theta = df0.Histo1D({"hVtxBarrel_N_vs_theta", "; #theta [deg.]", 20, 0, 180 }, "theta0", "N_VtxBarrelHits");
+  //
+  auto hSiBarrel_hits_XY  = df0.Histo2D({"hSiBarrel_hits_XY", "; x; y",   1000, -1000, 1000,   1000, -1000, 1000 }, "barrel_hit_x","barrel_hit_y");
 
   auto hSiBarrel_Nhits  = df0.Histo1D({"hSiBarrel_Nhits", "; #theta [deg.]",   20, 0, 20 }, "N_SiBarrelHits");
   auto hSiEndcap_Nhits  = df0.Histo1D({"hSiEndcap_Nhits", "; #theta [deg.]",   20, 0, 20 }, "N_SiEndcapHits");
@@ -129,6 +133,9 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
   //auto hVtxBarrel_Ntheta = df0.Histo1D({"hVtxBarrel_Ntheta", "; #theta [deg.]", 20, 0, 180 }, "theta0");
 
   auto c = new TCanvas();
+  hSiBarrel_hits_XY->DrawCopy("colz");
+  c->SaveAs("results/tracking/barrel_hits_xy.png");
+  c->SaveAs("results/tracking/barrel_hits_xy.pdf");
 
   h_nTracks->DrawCopy();
   c->SaveAs("results/tracking/rec_central_electrons_nTracks.png");
