@@ -103,8 +103,8 @@ int rec_central_electrons(const char* fname = "topside/rec_central_electrons.roo
                  //.Define("N_VtxBarrelHits",[](std::vector<eic::TrackerHitData> hits) { return hits.size();},{"VertexBarrelRecHits"})
                  .Define("N_SiBarrelHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerBarrelRecHits"})
                  .Define("N_SiEndcapHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerEndcapRecHits"})
-                 .Define("barrel_hit_x", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.x); }; return res;}, {"TrackerBarrelRecHits"})
-                 .Define("barrel_hit_y", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.x); }; return res;}, {"TrackerBarrelRecHits"})
+                 .Define("barrel_hit_x", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.position.x); }; return res;}, {"TrackerBarrelRecHits"})
+                 .Define("barrel_hit_y", [](std::vector<eic::TrackerHitData> hits) { std::vector<double> res; for(const auto& ahit: hits) { res.push_back(ahit.position.y); }; return res;}, {"TrackerBarrelRecHits"})
                  ;
 
   auto h_nTracks = df0.Histo1D({"h_nTracks", "; N tracks ", 10, 0, 10}, "nTracks");
