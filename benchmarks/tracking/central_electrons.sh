@@ -64,6 +64,8 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
+rootls -t "${JUGGLER_REC_FILE}"
+
 root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
 if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then 
   # file must be less than 10 MB to upload
