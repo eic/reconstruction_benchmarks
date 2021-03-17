@@ -73,11 +73,13 @@ ecal_digi = EMCalorimeterDigi("ecal_digi",
 ufsd_digi = UFSDTrackerDigi("ufsd_digi", 
         inputHitCollection="SiTrackerBarrelHits",
         outputHitCollection="SiTrackerBarrelRawHits",
-        timeResolution=8)
+        timeResolution=8,
+        OutputLevel=DEBUG)
 ufsd_digi2 = UFSDTrackerDigi("ufsd_digi2", 
         inputHitCollection="SiTrackerEndcapHits",
         outputHitCollection="SiTrackerEndcapRawHits",
-        timeResolution=8)
+        timeResolution=8,
+        OutputLevel=DEBUG)
 
 #vtx_digi = UFSDTrackerDigi("vtx_digi", 
 #        inputHitCollection="SiVertexBarrelHits",
@@ -88,15 +90,15 @@ ufsd_digi2 = UFSDTrackerDigi("ufsd_digi2",
 ecal_reco = EMCalReconstruction("ecal_reco", 
         inputHitCollection="RawEcalBarrelHits", 
         outputHitCollection="RecEcalBarrelHits",
-        minModuleEdep=0.0*units.MeV,
-        OutputLevel=DEBUG)
+        minModuleEdep=0.0*units.MeV)
+        #OutputLevel=DEBUG)
 
 simple_cluster = SimpleClustering("simple_cluster", 
         inputHitCollection="RecEcalBarrelHits", 
         outputClusters="SimpleClusters",
         minModuleEdep=1.0*units.MeV,
-        maxDistance=50.0*units.cm,
-        OutputLevel=DEBUG)
+        maxDistance=50.0*units.cm)
+        #OutputLevel=DEBUG)
 
 trk_barrel_reco = TrackerHitReconstruction("trk_barrel_reco",
         inputHitCollection="SiTrackerBarrelRawHits",
@@ -113,27 +115,26 @@ trk_endcap_reco = TrackerHitReconstruction("trk_endcap_reco",
 # Source linker 
 sourcelinker = TrackerSourceLinker("trk_srclinker",
         inputHitCollection="TrackerBarrelRecHits",
-        outputSourceLinks="BarrelTrackSourceLinks",
-        OutputLevel=DEBUG)
+        outputSourceLinks="BarrelTrackSourceLinks")
 
 trk_hits_srclnkr = Tracker2SourceLinker("trk_hits_srclnkr",
         TrackerBarrelHits="TrackerBarrelRecHits",
         TrackerEndcapHits="TrackerEndcapRecHits",
         outputMeasurements="lnker2Measurements",
         outputSourceLinks="lnker2Links",
-        allTrackerHits="linker2AllHits",
-        OutputLevel=DEBUG)
+        allTrackerHits="linker2AllHits")
+        #OutputLevel=DEBUG)
 
 ## Track param init
 truth_trk_init = TrackParamTruthInit("truth_trk_init",
         inputMCParticles="mcparticles",
-        outputInitialTrackParameters="InitTrackParams",
-        OutputLevel=DEBUG)
+        outputInitialTrackParameters="InitTrackParams")
+        #OutputLevel=DEBUG)
 
 clust_trk_init = TrackParamClusterInit("clust_trk_init",
         inputClusters="SimpleClusters",
-        outputInitialTrackParameters="InitTrackParamsFromClusters",
-        OutputLevel=DEBUG)
+        outputInitialTrackParameters="InitTrackParamsFromClusters")
+        #OutputLevel=DEBUG)
 
 #vtxcluster_trk_init = TrackParamVertexClusterInit("vtxcluster_trk_init",
 #        inputVertexHits="VertexBarrelRecHits",
@@ -147,38 +148,38 @@ trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         inputSourceLinks = sourcelinker.outputSourceLinks,
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
-        outputTrajectories="trajectories",
-        OutputLevel=DEBUG)
+        outputTrajectories="trajectories")
+        #OutputLevel=DEBUG)
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         inputTrajectories="trajectories",
         outputParticles="ReconstructedParticles",
-        outputTrackParameters="outputTrackParameters",
-        OutputLevel=DEBUG)
+        outputTrackParameters="outputTrackParameters")
+        #OutputLevel=DEBUG)
 
 trk_find_alg1 = TrackFindingAlgorithm("trk_find_alg1",
         inputSourceLinks = trk_hits_srclnkr.outputSourceLinks,
         inputMeasurements = trk_hits_srclnkr.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParamsFromClusters", 
-        outputTrajectories="trajectories1",
-        OutputLevel=DEBUG)
+        outputTrajectories="trajectories1")
+        #OutputLevel=DEBUG)
 parts_from_fit1 = ParticlesFromTrackFit("parts_from_fit1",
         inputTrajectories="trajectories1",
         outputParticles="ReconstructedParticles1",
-        outputTrackParameters="outputTrackParameters1",
-        OutputLevel=DEBUG)
+        outputTrackParameters="outputTrackParameters1")
+        #OutputLevel=DEBUG)
 
 trk_find_alg2 = TrackFindingAlgorithm("trk_find_alg2",
         inputSourceLinks = trk_hits_srclnkr.outputSourceLinks,
         inputMeasurements = trk_hits_srclnkr.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
         #inputInitialTrackParameters= "InitTrackParamsFromVtxClusters", 
-        outputTrajectories="trajectories2",
-        OutputLevel=DEBUG)
+        outputTrajectories="trajectories2")
+        #OutputLevel=DEBUG)
 parts_from_fit2 = ParticlesFromTrackFit("parts_from_fit2",
         inputTrajectories="trajectories2",
         outputParticles="ReconstructedParticles2",
-        outputTrackParameters="outputTrackParameters2",
-        OutputLevel=DEBUG)
+        outputTrackParameters="outputTrackParameters2")
+        #OutputLevel=DEBUG)
 
 
 #types = []
