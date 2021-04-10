@@ -1,4 +1,4 @@
-ecal_1_emcal_electrons:
+ecal_1_emcal_crystal_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   stage: process
   needs: ["detector"]
@@ -10,7 +10,7 @@ ecal_1_emcal_electrons:
   script:
     - bash benchmarks/ecal/emcal_electrons.sh
 
-ecal_1_emcal_pi0s:
+ecal_2_emcal_crystal_pi0s:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   needs: ["detector"]
   timeout: 12 hours
@@ -22,7 +22,32 @@ ecal_1_emcal_pi0s:
   script:
     - bash benchmarks/ecal/emcal_pi0s.sh
 
-emcal_barrel_electrons:
+ecal_3_emcal_barrel_electrons:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+  needs: ["detector"]
+  timeout: 48 hours
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
+  stage: run
+  script:
+    - bash benchmarks/ecal/run_emcal_barrel_electrons.sh
+
+ecal_4_emcal_barrel_pions:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+  needs: ["detector"]
+  timeout: 48 hours
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
+  stage: run
+  script:
+    - bash benchmarks/ecal/run_emcal_barrel_pions.sh
+
+## Not fully yet...
+full_emcal_barrel_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   needs: ["detector"]
   timeout: 48 hours
