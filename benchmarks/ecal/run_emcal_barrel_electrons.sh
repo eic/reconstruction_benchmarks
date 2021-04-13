@@ -61,6 +61,9 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
+
+rootls -t "${JUGGLER_SIM_FILE}"
+
 # Run Juggler
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
 	gaudirun.py benchmarks/ecal/options/emcal_barrel_reco.py
