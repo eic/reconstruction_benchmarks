@@ -42,7 +42,7 @@ from Configurables import Jug__Reco__CrystalEndcapsReco as CrystalEndcapsReco
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 
-podioinput = PodioInput("PodioReader", collections=["mcparticles","CrystalEcalHits","EcalBarrelAstroPixHits","EcalEndcapHits"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["mcparticles","CrystalEcalHits","EcalBarrelHits","EcalEndcapHits"], OutputLevel=DEBUG)
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 copier = MCCopier("MCCopier", 
@@ -56,13 +56,13 @@ calcopier = CalCopier("CalCopier",
         OutputLevel=DEBUG)
 
 embarrelcopier = CalCopier("CalBarrelCopier", 
-        inputCollection="EcalBarrelAstroPixHits", 
-        outputCollection="EcalBarrelAstroPixHits2",
+        inputCollection="EcalBarrelHits", 
+        outputCollection="EcalBarrelHits2",
         OutputLevel=DEBUG)
 
 embarreldigi = EcalTungstenSamplingDigi("ecal_barrel_digi", 
-        inputHitCollection="EcalBarrelAstroPixHits", 
-        outputHitCollection="RawEcalBarrelAstroPixHits",
+        inputHitCollection="EcalBarrelHits", 
+        outputHitCollection="RawEcalBarrelHits",
         inputEnergyUnit=units.GeV,
         inputTimeUnit=units.ns,
         dynamicRangeADC=700*units.keV, 

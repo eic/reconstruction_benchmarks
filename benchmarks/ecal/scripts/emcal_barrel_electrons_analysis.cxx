@@ -91,10 +91,10 @@ void emcal_barrel_electrons_analysis(const char* input_fname = "rec_emcal_barrel
 
   // Define variables
   auto d1 = d0.Define("Ethr",      Ethr,       {"mcparticles2"})
-	      .Define("ErecXY",    ErecXY,     {"RecoEcalBarrelAstroPixHitsXY"})
-	      .Define("ErecZ",     ErecZ,      {"RecoEcalBarrelAstroPixHitsZ"})
-	      .Define("ncluster",  ncluster,   {"EcalBarrelAstroPixClusters"})
-	      .Define("Ecluster",  Ecluster,   {"EcalBarrelAstroPixClusters"})
+	      .Define("ErecXY",    ErecXY,     {"RecoEcalBarrelHitsXY"})
+	      .Define("ErecZ",     ErecZ,      {"RecoEcalBarrelHitsZ"})
+	      .Define("ncluster",  ncluster,   {"EcalBarrelClusters"})
+	      .Define("Ecluster",  Ecluster,   {"EcalBarrelClusters"})
 	      .Define("fsam",      fsam,       {"Ecluster","Ethr"})
 	      ;
 

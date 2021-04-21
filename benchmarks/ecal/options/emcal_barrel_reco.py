@@ -47,7 +47,7 @@ from Configurables import Jug__Reco__SamplingECalHitsMerger as SamplingECalHitsM
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 
-podioinput = PodioInput("PodioReader", collections=["mcparticles","EcalBarrelAstroPixHits"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["mcparticles","EcalBarrelHits"], OutputLevel=DEBUG)
 
 # Thrown Information
 copier = MCCopier("MCCopier", 
@@ -56,13 +56,13 @@ copier = MCCopier("MCCopier",
         OutputLevel=DEBUG) 
 # Geant4 Information
 embarrelcopier = CalCopier("CalBarrelCopier", 
-        inputCollection="EcalBarrelAstroPixHits", 
-        outputCollection="EcalBarrelAstroPixHits2",
+        inputCollection="EcalBarrelHits", 
+        outputCollection="EcalBarrelHits2",
         OutputLevel=DEBUG)
 # Digitization
 embarreldigi = EcalTungstenSamplingDigi("ecal_barrel_digi", 
-        inputHitCollection="EcalBarrelAstroPixHits", 
-        outputHitCollection="RawEcalBarrelAstroPixHits",
+        inputHitCollection="EcalBarrelHits", 
+        outputHitCollection="RawEcalBarrelHits",
         inputEnergyUnit=units.GeV,
         inputTimeUnit=units.ns,
         dynamicRangeADC=700*units.keV, 
@@ -71,8 +71,8 @@ embarreldigi = EcalTungstenSamplingDigi("ecal_barrel_digi",
         OutputLevel=DEBUG)
 # Reconstruction
 embarrelreco = EcalTungstenSamplingReco("ecal_barrel_reco", 
-        inputHitCollection="RawEcalBarrelAstroPixHits", 
-        outputHitCollection="RecoEcalBarrelAstroPixHits",
+        inputHitCollection="RawEcalBarrelHits", 
+        outputHitCollection="RecoEcalBarrelHits",
         dynamicRangeADC=700*units.keV, 
         pedestalSigma=40,
         OutputLevel=DEBUG)
@@ -82,23 +82,23 @@ embarrelreco = EcalTungstenSamplingReco("ecal_barrel_reco",
 # xy_merger sum layers/slices, masking (8+3+4, 8+3+4+5+10-1)
 embarrelxymerger = SamplingECalHitsMerger("ecal_barrel_xy_merger",
         cellIDMaskRanges=[(15, 29)],
-        inputHitCollection="RecoEcalBarrelAstroPixHits",
-        outputHitCollection="RecoEcalBarrelAstroPixHitsXY")
+        inputHitCollection="RecoEcalBarrelHits",
+        outputHitCollection="RecoEcalBarrelHitsXY")
 # xy_merger sum modules, masking (8+3+4+5+10, 8+3+4+5+10+32-1)
 embarrelzmerger = SamplingECalHitsMerger("ecal_barrel_z_merger",
         cellIDMaskRanges=[(30, 61)],
-        inputHitCollection="RecoEcalBarrelAstroPixHits",
-        outputHitCollection="RecoEcalBarrelAstroPixHitsZ")
+        inputHitCollection="RecoEcalBarrelHits",
+        outputHitCollection="RecoEcalBarrelHitsZ")
 # Clustering
 embarrelcluster = IslandCluster("ecal_barrel_cluster",
-        inputHitCollection="RecoEcalBarrelAstroPixHitsXY",
-        outputClusterCollection="EcalBarrelAstroPixClusters",
+        inputHitCollection="RecoEcalBarrelHitsXY",
+        outputClusterCollection="EcalBarrelClusters",
         minClusterCenterEdep=0.5*units.MeV,
         splitCluster=False,
         groupRanges=[2.0*units.cm, 2.0*units.cm, 2.0*units.cm])
 # Reconstruct the cluster with Center of Gravity method
 embarrelclusterreco = RecoCoG("ecal_barrel_clusterreco",
-        clusterCollection="EcalBarrelAstroPixClusters", 
+        clusterCollection="EcalBarrelClusters", 
         logWeightBase=6.2) 
 
 out = PodioOutput("out", filename=output_rec_file)
