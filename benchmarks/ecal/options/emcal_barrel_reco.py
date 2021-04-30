@@ -33,6 +33,11 @@ n_events = 100
 if "JUGGLER_N_EVENTS" in os.environ :
   n_events = str(os.environ["JUGGLER_N_EVENTS"])
 
+# get sampling fraction from system environment variable, 1.0 by default
+sf = 1.0
+if "CB_EMCAL_SAMP_FRAC" in os.environ :
+  sf = str(os.environ["CB_EMCAL_SAMP_FRAC"])
+
 geo_service  = GeoSvc("GeoSvc", detectors=["{}.xml".format(detector_name)])
 podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=DEBUG)
 
@@ -99,7 +104,8 @@ embarrelcluster = IslandCluster("ecal_barrel_cluster",
 # Reconstruct the cluster with Center of Gravity method
 embarrelclusterreco = RecoCoG("ecal_barrel_clusterreco",
         clusterCollection="EcalBarrelClusters", 
-        logWeightBase=6.2) 
+        logWeightBase=6.2,
+        samplingFraction=sf) 
 
 out = PodioOutput("out", filename=output_rec_file)
 
