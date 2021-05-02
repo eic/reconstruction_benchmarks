@@ -1,7 +1,7 @@
 #!/bin/bash
 # Based on emcal_electrons.sh script
 
-./util/print_env.sh
+print_env.sh
 
 ## To run the reconstruction, we need the following global variables:
 ## - JUGGLER_INSTALL_PREFIX:   Install prefix for Juggler (simu/recon)
@@ -9,10 +9,8 @@
 ## - JUGGLER_DETECTOR_VERSION: the detector package we want to use for this benchmark
 ## - DETECTOR_PATH:            full path to the detector definitions
 ##
-## You can ready options/env.sh for more in-depth explanations of the variables
+## You can read .local/bin/env.sh for more in-depth explanations of the variables
 ## and how they can be controlled.
-source options/env.sh
-export JUGGLER_DETECTOR_PATH=${DETECTOR_PATH}
 
 if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then 
   export JUGGLER_N_EVENTS=100
@@ -42,10 +40,10 @@ fi
 
 echo "CHECK POINT FOR GEANT4 SIMULATION"
 
-echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
-echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
+echo "JUGGLER_N_EVENTS      = ${JUGGLER_N_EVENTS}"
+echo "JUGGLER_DETECTOR      = ${JUGGLER_DETECTOR}"
 echo "JUGGLER_FILE_NAME_TAG = ${JUGGLER_FILE_NAME_TAG}"
-echo "JUGGLER_SIM_FILE = ${JUGGLER_SIM_FILE}"
+echo "JUGGLER_SIM_FILE      = ${JUGGLER_SIM_FILE}"
 # run geant4 simulations
 npsim --runType batch \
       --part.minimalKineticEnergy 1000*GeV  \

@@ -1,7 +1,7 @@
 ecal_1_emcal_crystal_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   stage: process
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 8 hours
   artifacts:
     expire_in: 20 weeks
@@ -12,7 +12,7 @@ ecal_1_emcal_crystal_electrons:
 
 ecal_2_emcal_crystal_pi0s:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 12 hours
   artifacts:
     expire_in: 20 weeks
@@ -24,7 +24,7 @@ ecal_2_emcal_crystal_pi0s:
 
 ecal_3_emcal_barrel_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 48 hours
   artifacts:
     expire_in: 20 weeks
@@ -36,7 +36,7 @@ ecal_3_emcal_barrel_electrons:
 
 ecal_4_emcal_barrel_pions:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 48 hours
   artifacts:
     expire_in: 20 weeks
@@ -49,7 +49,7 @@ ecal_4_emcal_barrel_pions:
 ## Not fully yet...
 full_emcal_barrel_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 48 hours
   artifacts:
     expire_in: 20 weeks

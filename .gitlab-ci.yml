@@ -1,12 +1,21 @@
 image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
 
 default:
+  before_script:
+    - source .local/bin/env.sh
   artifacts:
     expire_in: 3 days
     paths:
-      - results/
+      - .local/detector
+      - .local/lib
+      - .local/bin
+      - .local/include
+      - .local/share
+      - results
+      - config
 
 stages:
+  - config
   - initialize
   - run
   - benchmarks1
@@ -15,30 +24,22 @@ stages:
   - collect
   - finish
 
-detector:
-  stage: initialize
-  needs: []
-  timeout: 1 hours
-  cache:
-    key:
-      files:
-        - config/env.sh
-        - util/build_detector.sh
-      prefix: "$CI_COMMIT_REF_SLUG"
-    paths:
-      - .local/detector
-      - .local/lib
-  artifacts:
-    paths:
-      - .local/detector
-      - .local/lib
-      - results
-      - config
+common:setup:
+  stage: config
+  before_script:
+    - git clone https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
   script:
-    - ./util/print_env.sh
-    - ./util/build_detector.sh
+    - source setup/bin/env.sh && ./setup/bin/install_common.sh
+
+common:detector:
+  stage: initialize
+  needs: ["common:setup"]
+  script:
+    - source .local/bin/env.sh && build_detector.sh
+    - mkdir_local_data_link sim_output
     - mkdir -p results
     - mkdir -p config
+    - print_env.sh
 
 include: 
   - local: 'benchmarks/ecal/config.yml'
@@ -49,7 +50,7 @@ include:
 
 final_report:
   stage: finish
-  needs: ["ecal_1_emcal_crystal_electrons", "tracking_central_electrons"]
+  needs: ["ecal_1_emcal_crystal_electrons", "tracking_central_electrons","clustering:results"]
   script:
     - mkdir -p results/views && cd results/views && bash ../../bin/download_views
     - echo "It was a success!"

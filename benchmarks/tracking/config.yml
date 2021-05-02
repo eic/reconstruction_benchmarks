@@ -1,6 +1,6 @@
 tracking_central_electrons:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["detector"]
+  needs: ["common:detector"]
   timeout: 24 hours
   artifacts:
     expire_in: 20 weeks

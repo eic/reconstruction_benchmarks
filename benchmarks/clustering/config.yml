@@ -1,11 +1,7 @@
 clustering:process :
   stage: process
   timeout: 8 hour
-  needs: ["detector"]
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
+  needs: ["common:detector"]
   script:
     - bash benchmarks/clustering/barrel_clusters.sh
 
@@ -15,8 +11,4 @@ clustering:results:
   script:
     - ls -lrth
       #- python dvcs/scripts/merge_results.py
-  artifacts:
-    paths:
-      - results
-        #  reports:
 
