@@ -31,7 +31,7 @@ if __name__ == '__main__':
     parser.add_argument('file', type=str, help='path to root file (electrons)')
     parser.add_argument('--fmin', default=0., type=float, help='lower limit of fraction')
     parser.add_argument('--fmax', default=5., type=float, help='upper limit of fraction')
-    parser.add_argument('--nbins', default=200, type=int, help='number of bins')
+    parser.add_argument('--nbins', default=100, type=int, help='number of bins')
     parser.add_argument('--save', type=str, default='eres_fit_{energy:d}.csv', help='path to save resolution fit')
     parser.add_argument('--plot-dir', type=str, default='./plots', dest='outdir', help='output directory')
     parser.add_argument('-b', '--branch-name', type=str, default='EcalBarrelClustersReco', dest='branch',
