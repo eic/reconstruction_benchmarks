@@ -1,12 +1,17 @@
 #!/bin/bash
 
-while getopts n:p: flag
+while getopts n:p:e: flag
 do
     case "${flag}" in
         n) nametag=${OPTARG};;
         p) particle=${OPTARG};;
+        e) export CB_EMCAL_NUMEV=${OPTARG};;
     esac
 done
+
+if [[ ! -n  "${CB_EMCAL_NUMEV}" ]] ; then
+    export CB_EMCAL_NUMEV=1000
+fi
 
 if [[ ! -n  "${CB_EMCAL_TEST_DETECTOR}" ]] ; then
     export CB_EMCAL_TEST_DETECTOR="barrel_ecal_test"
@@ -38,7 +43,7 @@ IFS=',' read -ra ENES <<< "${CB_EMCAL_ENES}"
 for i in "${ENES[@]}"; do
     # Generate the input events
     python benchmarks/sampling_ecal/scripts/gen_particles.py ${CB_EMCAL_GEN_FILE} \
-        --angmin 70 --angmax 110 --pmin $i --pmax $i --particles="${particle}"
+        --angmin 70 --angmax 110 --pmin $i --pmax $i --particles="${particle}" -n ${CB_EMCAL_NUMEV}
     if [[ "$?" -ne "0" ]] ; then
         echo "ERROR running script: generating input events"
         exit 1
