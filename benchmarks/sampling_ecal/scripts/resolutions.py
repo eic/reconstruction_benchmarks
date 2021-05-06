@@ -70,7 +70,7 @@ if __name__ == '__main__':
             transform=ax.transAxes, fontsize=26, va='top', ha='center', bbox=bprops)
     x = np.linspace(0, 5, 100)
     ax.plot(x, gaus(x, *popt), 'r--')
-    fig.savefig(os.path.join(args.outdir, 'energy_resolution.png'))
+    fig.savefig(os.path.join(args.outdir, 'eres_fit_{energy:d}.png'.format(energy=int(df['p'].mean()))))
 
     tmp = pd.Series(index=['energy', 'mean', 'sigma'], data=[df['p'].mean()/1000., popt[0], popt[1]])
     tmp.to_csv(args.save.format(energy=int(df['p'].mean())))
