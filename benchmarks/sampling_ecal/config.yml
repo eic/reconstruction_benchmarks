@@ -44,5 +44,5 @@ sampling_ecal_resolutions:
       - results/
   stage: run
   script:
-    - bash benchmarks/sampling_ecal/run_emcal_barrel_res.sh -p "electron" -n emcal_barrel_res_em
+    - bash benchmarks/sampling_ecal/run_emcal_barrel_res.sh -p "electron" -n emcal_barrel_res_em -e 3000
 

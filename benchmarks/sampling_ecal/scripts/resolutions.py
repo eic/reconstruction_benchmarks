@@ -54,11 +54,11 @@ if __name__ == '__main__':
     df = df.groupby('event')['edep'].max().to_frame()
     # df = df.groupby('event')['edep'].sum().to_frame()
     df = df.merge(dfmcp['p'], on='event')
-    df.loc[:, 'frac'] = df['edep']/df['p']
+    df.loc[:, 'frac'] = df['edep']/df['p']*100.
 
     fig, ax = plt.subplots(figsize=(12, 8), dpi=160)
     bins = np.linspace(args.fmin, args.fmax, args.nbins)
-    vals, bins, _ = ax.hist(df['frac'].values*100., weights=[1./float(len(df))]*len(df), bins=bins)
+    vals, bins, _ = ax.hist(df['frac'].values, weights=[1./float(len(df))]*len(df), bins=bins, edgecolor='k')
     idx = (bins[:-1] + bins[1:])/2.
     ax.tick_params(labelsize=26)
     ax.set_ylabel('Normalized Counts', fontsize=26)
