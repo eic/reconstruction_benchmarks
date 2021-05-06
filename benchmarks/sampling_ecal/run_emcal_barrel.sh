@@ -87,7 +87,7 @@ python -m pip install -r benchmarks/sampling_ecal/requirements.txt
 # Run analysis script
 
 # draw events
-IFS=';' read -ra IEVS <<< "${CB_EMCAL_IEVS}"
+IFS=',' read -ra IEVS <<< "${CB_EMCAL_IEVS}"
 for i in "${IEVS[@]}"; do
     python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster_layers.py \
         ${CB_EMCAL_REC_FILE} -e $i --topo-size=1.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
