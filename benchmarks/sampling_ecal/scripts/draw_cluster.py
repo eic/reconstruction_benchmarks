@@ -131,7 +131,11 @@ if __name__ == '__main__':
     load_root_macros(args.macros)
     df = get_hits_data(args.file, args.iev, branch=args.branch)
     dfmcp = get_mcp_data(args.file, args.iev, 'mcparticles2')
-    vec = dfmcp.loc[dfmcp['status'] == 24578, ['px', 'py', 'pz']].iloc[0].values
+    vec = dfmcp.loc[dfmcp['status'] == 24578, ['px', 'py', 'pz']]
+    if not len(vec):
+        print("skip event {} because no truth captured".format(args.iev))
+        exit(0)
+    vec = vec.iloc[0].values
     vec = vec/np.linalg.norm(vec)
     df = df[df['cluster'] == args.icl]
     if not len(df):
@@ -167,8 +171,8 @@ if __name__ == '__main__':
     ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
     # draw hits
     draw_hits3d(ax, df[['x', 'y', 'z', 'edep']].values, cmap, s=20.0)
-    draw_track_fit(ax, df, stop_layer=args.stop,
-                   scat_kw=dict(color='k', s=50.0), line_kw=dict(linestyle=':', color='k', lw=3))
+    # draw_track_fit(ax, df, stop_layer=args.stop,
+    #                scat_kw=dict(color='k', s=50.0), line_kw=dict(linestyle=':', color='k', lw=3))
     # view range
     center = (length + thickness/2.)*vec
     ranges = np.vstack([center - thickness/4., center + thickness/4.]).T

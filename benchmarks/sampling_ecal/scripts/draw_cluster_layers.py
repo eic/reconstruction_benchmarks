@@ -87,7 +87,11 @@ if __name__ == '__main__':
     load_root_macros(args.macros)
     df = get_hits_data(args.file, args.iev, args.branch)
     dfmcp = get_mcp_data(args.file, args.iev, 'mcparticles2')
-    vec = dfmcp.loc[dfmcp['status'] == 24578, ['px', 'py', 'pz']].iloc[0].values
+    vec = dfmcp.loc[dfmcp['status'] == 24578, ['px', 'py', 'pz']]
+    if not len(vec):
+        print("skip event {} because no truth captured".format(args.iev))
+        exit(0)
+    vec = vec.iloc[0].values
     vec = vec/np.linalg.norm(vec)
     df = df[df['cluster'] == args.icl]
     # convert to polar coordinates (mrad), and stack all r values
