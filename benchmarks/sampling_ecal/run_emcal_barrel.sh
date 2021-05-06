@@ -24,8 +24,12 @@ if [[ ! -n "${CB_EMCAL_IEVS}" ]] ; then
     export CB_EMCAL_IEVS="0,5,10,15,20"
 fi
 
-if [[ ! -n  "${CB_EMCAL_ENERGY}" ]] ; then
-    export CB_EMCAL_ENERGY=5.0
+if [[ ! -n  "${CB_EMCAL_PMIN}" ]] ; then
+    export CB_EMCAL_PMIN=5.0
+fi
+
+if [[ ! -n  "${CB_EMCAL_PMAX}" ]] ; then
+    export CB_EMCAL_PMAX=5.0
 fi
 
 if [[ ! -n "${CB_EMCAL_SAMP_FRAC}" ]] ; then
@@ -43,7 +47,7 @@ echo "CB_EMCAL_COMPACT_PATH = ${CB_EMCAL_COMPACT_PATH}"
 
 # Generate the input events
 python benchmarks/sampling_ecal/scripts/gen_particles.py ${CB_EMCAL_GEN_FILE} \
-    --angmin 90 --angmax 90 --parray ${CB_EMCAL_ENERGY} --particles="${particle}"
+    --angmin 70 --angmax 110 --pmin ${CB_EMCAL_PMIN} --pmax ${CB_EMCAL_PMAX} --particles="${particle}"
 if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running script: generating input events"
     exit 1
@@ -105,8 +109,8 @@ for i in "${IEVS[@]}"; do
 done
 
 python ${CB_EMCAL_SCRIPT_DIR}/energy_profile.py \
-    ${CB_EMCAL_REC_FILE} --type=EM --energy=${CB_EMCAL_ENERGY} -o results/${particle} \
-    --save=results/profile.csv --color=royalblue
+    ${CB_EMCAL_REC_FILE} --type=${particle} --energy=${CB_EMCAL_PMAX} -o results/${particle} \
+    --save="results/prof_${particle}_${CB_EMCAL_PMIN}_${CB_EMCAL_PMAX}.csv" --color=royalblue
 if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running analysis script: energy_profile"
     exit 1
