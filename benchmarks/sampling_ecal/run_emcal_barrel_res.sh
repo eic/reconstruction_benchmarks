@@ -35,7 +35,7 @@ CB_EMCAL_SCRIPT_DIR=benchmarks/sampling_ecal/scripts
 
 # run simulation for different energies
 IFS=',' read -ra ENES <<< "${CB_EMCAL_ENES}"
-for i in "${IEVS[@]}"; do
+for i in "${ENES[@]}"; do
     # Generate the input events
     python benchmarks/sampling_ecal/scripts/gen_particles.py ${CB_EMCAL_GEN_FILE} \
         --angmin 70 --angmax 110 --pmin $i --pmax $i --particles="${particle}"
