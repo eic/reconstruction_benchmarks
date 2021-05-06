@@ -12,7 +12,7 @@ if [[ ! -n  "${CB_EMCAL_TEST_DETECTOR}" ]] ; then
     export CB_EMCAL_TEST_DETECTOR="barrel_ecal_test"
 fi
 # copy the compact files to detector path
-cp "benchmarks/sampling_ecal/compact/*" ${DETECTOR_PATH}
+cp benchmarks/sampling_ecal/compact/* ${DETECTOR_PATH}
 export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${CB_EMCAL_TEST_DETECTOR}.xml
 
 
