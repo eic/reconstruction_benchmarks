@@ -17,6 +17,7 @@ DEBUG*/*
 BUILD*/*
 RELEASE*/*
 TEST*/*
+.local/*
 
 # cmake
 CMakeCache.txt
