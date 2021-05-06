@@ -64,8 +64,7 @@ clusterreco = ImagingReco(inputClusterCollection="EcalBarrelClusters",
                           outputClusterCollection="EcalBarrelClustersReco",
                           outputLayerCollection="EcalBarrelClustersLayers",
                           samplingFraction=sf,
-                          layerIDMaskRange=[15, 24],
-                          OutputLevel=DEBUG)
+                          layerIDMaskRange=[15, 24])
 
 out.outputCommands = ["keep *"]
 

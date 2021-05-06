@@ -1,11 +1,12 @@
 #!/bin/bash
 
-while getopts n:p:e: flag
+while getopts n:p:e:m: flag
 do
     case "${flag}" in
         n) nametag=${OPTARG};;
         p) particle=${OPTARG};;
         e) export CB_EMCAL_NUMEV=${OPTARG};;
+        m) export CB_EMCAL_ENES=${OPTARG};;
     esac
 done
 
@@ -19,10 +20,6 @@ fi
 # copy the compact files to detector path
 cp benchmarks/sampling_ecal/compact/* ${DETECTOR_PATH}
 export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${CB_EMCAL_TEST_DETECTOR}.xml
-
-if [[ ! -n "${CB_EMCAL_ENES}" ]] ; then
-    export CB_EMCAL_ENES="0.1, 0.5, 1, 5, 10, 20"
-fi
 
 export CB_EMCAL_NAME_TAG="${nametag}"
 export CB_EMCAL_GEN_FILE="${CB_EMCAL_NAME_TAG}.hepmc"
