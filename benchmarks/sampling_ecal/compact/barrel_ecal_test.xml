@@ -111,7 +111,7 @@
   <include ref="topside/beampipe.xml"/>
   <include ref="topside/silicon_tracker.xml"/>
   <!--<include ref="topside/ecal.xml"/>-->        <comment> old version of em barrel - SiW sampling design </comment> 
-  <include ref="topside/ecal_wAstroPixSiW.xml"/>  <comment> new version of em barrel - SiW AstroPix sampling design </comment>
+  <include ref="barrel_wAstroPixSiW.xml"/>  <comment> new version of em barrel - SiW AstroPix sampling design </comment>
   <!--
   <include ref="topside/hcal.xml"/>
   <include ref="topside/forward_rich.xml"/>
