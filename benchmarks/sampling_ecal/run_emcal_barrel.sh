@@ -1,6 +1,6 @@
 #!/bin/bash
 
-while getopts n:p:f: flag
+while getopts n:p: flag
 do
     case "${flag}" in
         n) nametag=${OPTARG};;

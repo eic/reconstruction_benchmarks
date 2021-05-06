@@ -34,3 +34,15 @@ sampling_ecal_pions:
   script:
     - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -n emcal_barrel_pions -p "pion-"
 
+sampling_ecal_resolutions:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+  needs: ["common:detector"]
+  timeout: 48 hours
+  artifacts:
+    expire_in: 20 weeks
+    paths:
+      - results/
+  stage: run
+  script:
+    - bash benchmarks/sampling_ecal/run_emcal_barrel_res.sh -p "electron" -n emcal_barrel_res_em
+
