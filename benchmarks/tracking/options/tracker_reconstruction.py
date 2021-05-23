@@ -125,7 +125,7 @@ truth_trk_init = TrackParamTruthInit("truth_trk_init",
 clust_trk_init = TrackParamClusterInit("clust_trk_init",
         inputClusters="SimpleClusters",
         outputInitialTrackParameters="InitTrackParamsFromClusters",
-        OutputLevel=WARNING)
+        OutputLevel=DEBUG)
 
 #vtxcluster_trk_init = TrackParamVertexClusterInit("vtxcluster_trk_init",
 #        inputVertexHits="VertexBarrelRecHits",
@@ -153,13 +153,13 @@ trk_find_alg1 = TrackFindingAlgorithm("trk_find_alg1",
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParamsFromClusters", 
         outputTrajectories="trajectories1",
-        OutputLevel=WARNING)
+        OutputLevel=DEBUG)
 
 parts_from_fit1 = ParticlesFromTrackFit("parts_from_fit1",
         inputTrajectories="trajectories1",
         outputParticles="ReconstructedParticles1",
         outputTrackParameters="outputTrackParameters1",
-        OutputLevel=WARNING)
+        OutputLevel=DEBUG)
 
 #trk_find_alg2 = TrackFindingAlgorithm("trk_find_alg2",
 #        inputSourceLinks = trk_hits_srclnkr.outputSourceLinks,
