@@ -32,13 +32,6 @@ common:setup:
   before_script:
     - git clone https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
   script:
-    - |
-      if [[ "x${CI_PIPELINE_SOURCE}" == "xmerge_request_event"  || "$CI_COMMIT_BRANCH" == "master" ]]; then
-        echo "JUGGLER_DETECTOR         = ${JUGGLER_DETECTOR}"
-        echo "JUGGLER_DETECTOR_VERSION = ${CI_COMMIT_REF_NAME}"
-        echo "JUGGLER_DETECTOR_VERSION=$CI_COMMIT_REF_NAME" >> juggler.env
-        echo "JUGGLER_DETECTOR=$JUGGLER_DETECTOR" >> juggler.env
-      fi
     - source setup/bin/env.sh && ./setup/bin/install_common.sh
 
 common:detector:
@@ -50,6 +43,17 @@ common:detector:
     - mkdir -p results
     - mkdir -p config
     - print_env.sh
+
+.rec_benchmark:
+  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+  needs:
+    - ["common:detector"]
+  before_script:
+    - source .local/bin/env.sh
+    - ls -lrtha 
+    - ln -s "${LOCAL_DATA_PATH}/sim_output" sim_output
+    - ln -s "${LOCAL_DATA_PATH}/datasets/data" data
+    - ls -lrtha
 
 include: 
   - local: 'benchmarks/ecal/config.yml'
