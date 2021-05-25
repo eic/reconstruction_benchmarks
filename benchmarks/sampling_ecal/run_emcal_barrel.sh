@@ -8,13 +8,7 @@ do
     esac
 done
 
-if [[ ! -n  "${CB_EMCAL_TEST_DETECTOR}" ]] ; then
-  export CB_EMCAL_TEST_DETECTOR="barrel_ecal_test"
-fi
-# copy the compact file to detector path
-cp benchmarks/sampling_ecal/compact/${CB_EMCAL_TEST_DETECTOR}.xml ${DETECTOR_PATH}
-export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${CB_EMCAL_TEST_DETECTOR}.xml
-
+export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
 
 if [[ ! -n  "${CB_EMCAL_NUMEV}" ]] ; then
   export CB_EMCAL_NUMEV=1000
