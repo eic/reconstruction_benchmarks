@@ -1,10 +1,11 @@
 #!/bin/bash
 
-while getopts n:p:f: flag
+while getopts t:p:n: flag
 do
     case "${flag}" in
-        n) nametag=${OPTARG};;
+        t) nametag=${OPTARG};;
         p) particle=${OPTARG};;
+        n) export CB_EMCAL_NUMEV=${OPTARG};;
     esac
 done
 
@@ -69,8 +70,8 @@ CB_EMCAL_OPTION_DIR=benchmarks/sampling_ecal/options
 CB_EMCAL_SCRIPT_DIR=benchmarks/sampling_ecal/scripts
 
 # Run Juggler
-# xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
-gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
+xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
+# gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
   exit 1

@@ -8,7 +8,7 @@ sampling_ecal_electrons:
       - results/
   stage: run
   script:
-    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -n emcal_barrel_electrons -p "electron"
+    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -t emcal_barrel_electrons -p "electron" -n 1000
   allow_failure: true
 
 sampling_ecal_photons:
@@ -21,7 +21,7 @@ sampling_ecal_photons:
       - results/
   stage: run
   script:
-    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -n emcal_barrel_photons -p "photon"
+    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -t emcal_barrel_photons -p "photon" -n 1000
   allow_failure: true
 
 sampling_ecal_pions:
@@ -34,6 +34,6 @@ sampling_ecal_pions:
       - results/
   stage: run
   script:
-    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -n emcal_barrel_pions -p "pion-"
+    - bash benchmarks/sampling_ecal/run_emcal_barrel.sh -t emcal_barrel_pions -p "pion-" -n 1000
   allow_failure: true
 
