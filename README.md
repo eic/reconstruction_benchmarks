@@ -1,7 +1,7 @@
 Reconstruction Benchmarks for the EIC
 =====================================
 
-[![pipeline status](https://eicweb.phy.anl.gov/EIC/reconstruction_benchmarks/badges/master/pipeline.svg)](https://eicweb.phy.anl.gov/EIC/reconstruction_benchmarks/-/commits/master)
+[![pipeline status](https://eicweb.phy.anl.gov/EIC/benchmarks/reconstruction_benchmarks/badges/master/pipeline.svg)](https://eicweb.phy.anl.gov/EIC/benchmarks/reconstruction_benchmarks/-/commits/master)
 
 ## Benchmarks
 
