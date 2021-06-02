@@ -7,6 +7,7 @@ ecal_1_emcal_crystal_electrons:
     expire_in: 20 weeks
     paths:
       - results/
+  allow_failure: true
   script:
     - bash benchmarks/ecal/emcal_electrons.sh
 
@@ -19,6 +20,7 @@ ecal_2_emcal_crystal_pi0s:
     paths:
       - results/
   stage: run
+  allow_failure: true
   script:
     - bash benchmarks/ecal/emcal_pi0s.sh
 
@@ -31,6 +33,7 @@ ecal_3_emcal_barrel_electrons:
     paths:
       - results/
   stage: run
+  allow_failure: true
   script:
     - bash benchmarks/ecal/run_emcal_barrel_electrons.sh
 
@@ -43,6 +46,7 @@ ecal_4_emcal_barrel_pions:
     paths:
       - results/
   stage: run
+  allow_failure: true
   script:
     - bash benchmarks/ecal/run_emcal_barrel_pions.sh
 
@@ -56,5 +60,6 @@ full_emcal_barrel_electrons:
     paths:
       - results/
   stage: run
+  allow_failure: true
   script:
     - bash benchmarks/ecal/full_emcal_electrons.sh

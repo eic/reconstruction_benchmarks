@@ -1,4 +1,5 @@
 clustering:process :
+  allow_failure: true
   stage: process
   timeout: 8 hour
   needs: ["common:detector"]
@@ -6,6 +7,7 @@ clustering:process :
     - bash benchmarks/clustering/barrel_clusters.sh
 
 clustering:results:
+  allow_failure: true
   stage: collect
   needs: ["clustering:process"]
   script:
