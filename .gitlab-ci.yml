@@ -60,7 +60,7 @@ include:
   - local: 'benchmarks/tracking/config.yml'
   - local: 'benchmarks/clustering/config.yml'
   - local: 'benchmarks/rich/config.yml'
-  - local: 'benchmarks/sampling_ecal/config.yml'
+  - local: 'benchmarks/imaging_ecal/config.yml'
 
 
 final_report:

@@ -37,7 +37,7 @@ echo "CB_EMCAL_NUMEV = ${CB_EMCAL_NUMEV}"
 echo "CB_EMCAL_COMPACT_PATH = ${CB_EMCAL_COMPACT_PATH}"
 
 # Generate the input events
-python benchmarks/sampling_ecal/scripts/gen_particles.py ${CB_EMCAL_GEN_FILE} -n ${CB_EMCAL_NUMEV}\
+python benchmarks/imaging_ecal/scripts/gen_particles.py ${CB_EMCAL_GEN_FILE} -n ${CB_EMCAL_NUMEV}\
     --angmin 60 --angmax 120 --parray ${CB_EMCAL_ENERGY} --particles="${particle}"
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running script: generating input events"
@@ -65,20 +65,20 @@ rootls -t "${CB_EMCAL_SIM_FILE}"
 mkdir -p results
 
 # CB_EMCAL_OPTION_DIR=${JUGGLER_INSTALL_PREFIX}/Examples/options
-# CB_EMCAL_SCRIPT_DIR=${JUGGLER_INSTALL_PREFIX}/Examples/scripts/sampling_calorimeter
-CB_EMCAL_OPTION_DIR=benchmarks/sampling_ecal/options
-CB_EMCAL_SCRIPT_DIR=benchmarks/sampling_ecal/scripts
+# CB_EMCAL_SCRIPT_DIR=${JUGGLER_INSTALL_PREFIX}/Examples/scripts/imaging_calorimeter
+CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
+CB_EMCAL_SCRIPT_DIR=benchmarks/imaging_ecal/scripts
 
 # Run Juggler
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
-# gaudirun.py ${CB_EMCAL_OPTION_DIR}/sampling_cluster3d.py
+xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
+# gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
   exit 1
 fi
 
 # check required python modules
-python -m pip install -r benchmarks/sampling_ecal/requirements.txt
+python -m pip install -r benchmarks/imaging_ecal/requirements.txt
 
 IFS=',' read -ra ADDR <<< "$CB_EMCAL_IEV"
 for iev in "${ADDR[@]}"; do
