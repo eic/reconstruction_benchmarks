@@ -138,8 +138,8 @@ void emcal_barrel_pions_analysis(const char* input_fname = "rec_emcal_barrel_uni
   hErecZ->SetLineWidth(2);
   hErecZ->SetLineColor(kBlue);
   hErecZ->DrawClone();
-  c3->SaveAs("results/emal_pions_ErecZ.png");
-  c3->SaveAs("results/emal_pions_ErecZ.pdf");
+  c3->SaveAs("results/emcal_pions_ErecZ.png");
+  c3->SaveAs("results/emcal_pions_ErecZ.pdf");
 
   TCanvas* c4 = new TCanvas("c4", "c4", 700, 500);
   c4->SetLogy(1);

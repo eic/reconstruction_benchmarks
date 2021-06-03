@@ -278,8 +278,8 @@ void emcal_electrons_analysis(const char* input_fname = "rec_emcal_uniform_elect
   hTheta->SetLineWidth(2);
   hTheta->SetLineColor(kBlue);
   hTheta->DrawClone();
-  c3->SaveAs("results/emal_electrons_theta.png"); 
-  c3->SaveAs("results/emal_electrons_theta.pdf");
+  c3->SaveAs("results/emcal_electrons_theta.png"); 
+  c3->SaveAs("results/emcal_electrons_theta.pdf");
 
   TCanvas *c4 = new TCanvas("c4", "c4", 500, 500);
   hEta->GetYaxis()->SetTitleOffset(1.4);
@@ -374,8 +374,8 @@ void emcal_electrons_analysis(const char* input_fname = "rec_emcal_uniform_elect
   hTheta_cut->SetLineWidth(2);
   hTheta_cut->SetLineColor(kBlue);
   hTheta_cut->DrawClone();
-  c14->SaveAs("results/emal_electrons_theta_cut.png"); 
-  c14->SaveAs("results/emal_electrons_theta_cut.pdf");
+  c14->SaveAs("results/emcal_electrons_theta_cut.png"); 
+  c14->SaveAs("results/emcal_electrons_theta_cut.pdf");
 
   TCanvas *c15 = new TCanvas("c15", "c15", 500, 500);
   hEta_cut->GetYaxis()->SetTitleOffset(1.4);

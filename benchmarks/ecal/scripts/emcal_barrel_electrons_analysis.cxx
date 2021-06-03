@@ -135,8 +135,8 @@ void emcal_barrel_electrons_analysis(const char* input_fname = "rec_emcal_barrel
   hErecZ->SetLineWidth(2);
   hErecZ->SetLineColor(kBlue);
   hErecZ->DrawClone();
-  c3->SaveAs("results/emal_electrons_ErecZ.png"); 
-  c3->SaveAs("results/emal_electrons_ErecZ.pdf");
+  c3->SaveAs("results/emcal_electrons_ErecZ.png"); 
+  c3->SaveAs("results/emcal_electrons_ErecZ.pdf");
 
   TCanvas *c4 = new TCanvas("c4", "c4", 700, 500);
   c4->SetLogy(1); 
