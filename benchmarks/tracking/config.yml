@@ -4,5 +4,5 @@ tracking_central_electrons:
   timeout: 24 hours
   script:
     - bash benchmarks/tracking/central_electrons.sh
-  allow_failure: true
+      #allow_failure: true
 
