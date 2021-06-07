@@ -1,65 +1,42 @@
-ecal_1_emcal_crystal_electrons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
+emcal_crystal_electrons:
+  extends: .rec_benchmark
   stage: process
-  needs: ["common:detector"]
   timeout: 8 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
-        #allow_failure: true
   script:
     - bash benchmarks/ecal/emcal_electrons.sh
 
-ecal_2_emcal_crystal_pi0s:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
-  timeout: 12 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
+emcal_crystal_pi0s:
+  extends: .rec_benchmark
   stage: run
-  #allow_failure: true
+  timeout: 12 hours
   script:
     - bash benchmarks/ecal/emcal_pi0s.sh
 
-ecal_3_emcal_barrel_electrons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+emcal_barrel_electrons:
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
-  #allow_failure: true
   script:
     - bash benchmarks/ecal/run_emcal_barrel_electrons.sh
 
-ecal_4_emcal_barrel_pions:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+emcal_barrel_pions:
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
-  #allow_failure: true
   script:
     - bash benchmarks/ecal/run_emcal_barrel_pions.sh
 
-## Not fully yet...
 full_emcal_barrel_electrons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
-  #allow_failure: true
   script:
     - bash benchmarks/ecal/full_emcal_electrons.sh
+
+ecal_collect:
+  stage: collect
+  needs:
+    - ["emcal_crystal_electrons", "emcal_crystal_pi0s", "emcal_barrel_electrons", "emcal_barrel_pions", "full_emcal_barrel_electrons"]
+  script:
+    - echo "Done collecting artifacts."
+

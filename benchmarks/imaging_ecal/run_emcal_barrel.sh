@@ -1,13 +1,51 @@
 #!/bin/bash
 
-while getopts t:p:n: flag
+print_env.sh
+
+function print_the_help {
+  echo "USAGE: ${0} -n <nevents> -t <nametag> -p <particle> "
+  echo "  OPTIONS: "
+  echo "    -n,--nevents     Number of eventsj"
+  echo "    -t,--nametag     name tag"
+  echo "    -p,--particle    particle type" 
+  echo "                     allowed types: pion0, pion+, pion-, kaon0, kaon+, kaon-, proton, neutron, electron, positron, photon"
+  exit 
+}
+
+POSITIONAL=()
+while [[ $# -gt 0 ]]
 do
-    case "${flag}" in
-        t) nametag=${OPTARG};;
-        p) particle=${OPTARG};;
-        n) export CB_EMCAL_NUMEV=${OPTARG};;
-    esac
+  key="$1"
+
+  case $key in
+    -h|--help)
+      shift # past argument
+      print_the_help
+      ;;
+    -t|--nametag)
+      nametag="$2"
+      shift # past argument
+      shift # past value
+      ;;
+    -p|--particle)
+      particle="$2"
+      shift # past argument
+      shift # past value
+      ;;
+    -n|--nevents)
+      export CB_EMCAL_NUMEV=${OPTARG}
+      shift # past argument
+      #shift # past value
+      ;;
+    *)    # unknown option
+      #POSITIONAL+=("$1") # save it in an array for later
+      echo "unknown option $1"
+      print_the_help
+      shift # past argument
+      ;;
+  esac
 done
+set -- "${POSITIONAL[@]}" # restore positional parameters
 
 export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
 
@@ -70,7 +108,7 @@ CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
 CB_EMCAL_SCRIPT_DIR=benchmarks/imaging_ecal/scripts
 
 # Run Juggler
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
+gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 # gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"

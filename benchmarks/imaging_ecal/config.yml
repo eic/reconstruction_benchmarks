@@ -1,39 +1,21 @@
 imaging_ecal_electrons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electrons -p "electron" -n 1000
-      #allow_failure: true
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electrons -p "electron" -n 100
 
 imaging_ecal_photons:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photons -p "photon" -n 1000
-      #allow_failure: true
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photons -p "photon" -n 100
 
 imaging_ecal_pions:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
-  needs: ["common:detector"]
+  extends: .rec_benchmark
   timeout: 48 hours
-  artifacts:
-    expire_in: 20 weeks
-    paths:
-      - results/
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_pions -p "pion-" -n 1000
-      #allow_failure: true
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_pions -p "pion-" -n 100
 
