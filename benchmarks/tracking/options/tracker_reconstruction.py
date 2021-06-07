@@ -47,27 +47,27 @@ from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
 
 podioinput = PodioInput("PodioReader", 
-                        collections=["mcparticles","SiTrackerEndcapHits","SiTrackerBarrelHits","EcalBarrelHits"])#, OutputLevel=DEBUG)"SiVertexBarrelHits",
+                        collections=["mcparticles","TrackerEndcapHits","TrackerBarrelHits","EcalBarrelHits"])#, OutputLevel=DEBUG)"SiVertexBarrelHits",
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 copier = MCCopier("MCCopier", 
         inputCollection="mcparticles", 
         outputCollection="mcparticles2") 
 trkcopier = TrkCopier("TrkCopier", 
-        inputCollection="SiTrackerBarrelHits", 
-        outputCollection="SiTrackerBarrelHits2") 
+        inputCollection="TrackerBarrelHits", 
+        outputCollection="TrackerBarrelHits2") 
 
 ecal_digi = EMCalorimeterDigi("ecal_digi", 
         inputHitCollection="EcalBarrelHits", 
         outputHitCollection="RawEcalBarrelHits")
 
 ufsd_digi = UFSDTrackerDigi("ufsd_digi", 
-        inputHitCollection="SiTrackerBarrelHits",
-        outputHitCollection="SiTrackerBarrelRawHits",
+        inputHitCollection="TrackerBarrelHits",
+        outputHitCollection="TrackerBarrelRawHits",
         timeResolution=8)
 ufsd_digi2 = UFSDTrackerDigi("ufsd_digi2", 
-        inputHitCollection="SiTrackerEndcapHits",
-        outputHitCollection="SiTrackerEndcapRawHits",
+        inputHitCollection="TrackerEndcapHits",
+        outputHitCollection="TrackerEndcapRawHits",
         timeResolution=8)
 
 #vtx_digi = UFSDTrackerDigi("vtx_digi", 
