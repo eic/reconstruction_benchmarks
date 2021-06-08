@@ -19,7 +19,7 @@ if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
 fi
 
 if [[ ! -n "${CB_EMCAL_SAMP_FRAC}" ]] ; then
-  export CB_EMCAL_SAMP_FRAC=0.014
+  export CB_EMCAL_SAMP_FRAC=1.0
 fi
 
 export JUGGLER_FILE_NAME_TAG="barrel_clusters"
@@ -47,7 +47,7 @@ if [[ "$?" -ne "0" ]] ; then
 fi
 
 # Need to figure out how to pass file name to juggler from the commandline
-gaudirun.py benchmarks/clustering/options/fullcalo_clustering.py
+gaudirun.py benchmarks/clustering/options/hcal_clustering.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
   exit 1
