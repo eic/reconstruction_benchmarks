@@ -86,12 +86,12 @@ embarrelreco = EcalTungstenSamplingReco("ecal_barrel_reco",
 # <id>system:8,barrel:3,module:4,layer:10,slice:5,x:32:-16,y:-16</id>
 # xy_merger sum layers/slices, masking (8+3+4, 8+3+4+5+10-1)
 embarrelxymerger = CalorimeterHitsMerger("ecal_barrel_xy_merger",
-        cellIDMaskRanges=["layer", "slice"],
+        fields=["layer", "slice"],
         inputHitCollection="RecoEcalBarrelHits",
         outputHitCollection="RecoEcalBarrelHitsXY")
 # xy_merger sum modules, masking (8+3+4+5+10, 8+3+4+5+10+32-1)
 embarrelzmerger = CalorimeterHitsMerger("ecal_barrel_z_merger",
-        cellIDMaskRanges=["x", "y"],
+        fields=["x", "y"],
         inputHitCollection="RecoEcalBarrelHits",
         outputHitCollection="RecoEcalBarrelHitsZ")
 # Clustering
