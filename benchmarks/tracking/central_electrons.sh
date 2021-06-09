@@ -91,6 +91,7 @@ then
   fi
 fi
 
+rootls -t ${JUGGLER_SIM_FILE}
 
 if [[ -z "${ANALYSIS_ONLY}" ]] ;
 then
