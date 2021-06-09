@@ -32,6 +32,7 @@ from Configurables import Jug__Digi__EMCalorimeterDigi as EMCalorimeterDigi
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
 
 from Configurables import Jug__Reco__TrackerSourceLinker as TrackerSourceLinker
+from Configurables import Jug__Reco__Tracker2SourceLinker as Tracker2SourceLinker
 from Configurables import Jug__Reco__TrackerSourcesLinker as TrackerSourcesLinker
 #from Configurables import Jug__Reco__TrackingHitsSourceLinker as TrackingHitsSourceLinker
 from Configurables import Jug__Reco__TrackParamTruthInit as TrackParamTruthInit
@@ -116,6 +117,14 @@ sourcelinker = TrackerSourceLinker("sourcelinker",
         outputSourceLinks="BarrelTrackSourceLinks",
         outputMeasurements="BarrelTrackMeasurements",
         OutputLevel=DEBUG)
+
+trk_2src_lnkr = Tracker2SourceLinker("trk_2src_lnkr",
+        TrackerBarrelHits=trk_b_reco.outputHitCollection,
+        TrackerEndcapHits=vtx_b_reco.outputHitCollection,
+        outputSourceLinks="BarrelHitSourceLinks",
+        outputMeasurements="CombinedBarrelTrackMeasurements",
+        OutputLevel=DEBUG)
+
 
 #trk_hits_srclnkr = TrackerSourcesLinker("trk_srcslnkr",
 #        ITrackerBarrelHits = vtx_b_reco.outputHitCollection,
@@ -218,7 +227,7 @@ ApplicationMgr(
               trk_b_digi, trk_ec_digi, vtx_b_digi, vtx_ec_digi, 
               trk_b_reco, trk_ec_reco, vtx_b_reco, vtx_ec_reco, 
               ecal_reco, simple_cluster,
-              sourcelinker, #trk_hits_srclnkr,
+              sourcelinker, trk_2src_lnkr,#trk_hits_srclnkr,
               clust_trk_init, truth_trk_init, #vtxcluster_trk_init, 
               trk_find_alg, parts_from_fit,
               trk_find_alg1, parts_from_fit1,
