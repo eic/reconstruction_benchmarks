@@ -39,7 +39,7 @@ void gen_central_pions(int n_events = 100,
         FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
 
     // Define momentum
-    Double_t p     = r1->Uniform(100.0, 100.1);
+    Double_t p     = r1->Uniform(20, 20.1);
     Double_t phi   = r1->Uniform(0.0, 0.25 * M_PI);
     Double_t costh = r1->Uniform(cos_theta_min, cos_theta_max);
     Double_t th    = std::acos(costh);
