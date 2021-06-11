@@ -17,8 +17,8 @@ using namespace HepMC3;
 void gen_central_pions(int n_events = 100, 
                      const char* out_fname = "central_pions.hepmc")
 {
-  double cos_theta_min = std::cos( 60.0*(M_PI/180.0));
-  double cos_theta_max = std::cos(120.0*(M_PI/180.0));
+  double cos_theta_min = std::cos( 89.0*(M_PI/180.0));
+  double cos_theta_max = std::cos(91.0*(M_PI/180.0));
 
   WriterAscii hepmc_output(out_fname);
   int events_parsed = 0;
