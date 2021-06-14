@@ -114,10 +114,10 @@ if __name__ == '__main__':
 
     # we can read these values from xml file
     desc = compact_constants(args.compact, [
-        'EcalBarrelAstroPix_RMin',
-        'EcalBarrelAstroPix_ReadoutLayerThickness',
-        'EcalBarrelAstroPix_ReadoutLayerNumber',
-        'EcalBarrelAstroPix_Length',
+        'EcalBarrel_rmin',
+        'EcalBarrel_ReadoutLayerThickness',
+        'EcalBarrel_ReadoutLayerNumber',
+        'EcalBarrel_length',
     ])
     if not len(desc):
         # or define Ecal shapes
@@ -152,10 +152,13 @@ if __name__ == '__main__':
     # neutral particle, no need to consider magnetic field
     if np.isclose(inpart.Charge(), 0., rtol=1e-5):
         vec = dfmcp[['px', 'py', 'pz']].values
-    # charge particle, use the cluster center
+    # charge particle, use center
+    # TODO implement motion of particles in fields
     else:
-        flayer = df[df['layer'] == df['layer'].min()]
-        vec = flayer[['x', 'y', 'z']].mean().values
+        # filter out outliers
+        dfc = df[(df['eta'] <= df['eta'].quantile(0.95)) & (df['eta'] >= df['eta'].quantile(0.05)) &
+                 (df['phi'] <= df['phi'].quantile(0.95)) & (df['phi'] >= df['phi'].quantile(0.05))]
+        vec = np.average(dfc[['x', 'y', 'z']].values, axis=0, weights=dfc['edep'].values)
     vec = vec/np.linalg.norm(vec)
 
     # particle line from (0, 0, 0) to the inner Ecal surface
@@ -168,7 +171,8 @@ if __name__ == '__main__':
     fig = plt.figure(figsize=(15, 12), dpi=160)
     ax = fig.add_subplot(111, projection='3d')
     # draw particle line
-    ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
+    # TODO need to implement motion of particles in a field
+    # ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
     # draw hits
     draw_hits3d(ax, df[['x', 'y', 'z', 'edep']].values, cmap, s=5.0)
     draw_cylinder3d(ax, rmin, length, rstride=10, cstride=10, color='royalblue')
@@ -184,7 +188,8 @@ if __name__ == '__main__':
     fig = plt.figure(figsize=(15, 12), dpi=160)
     ax = fig.add_subplot(111, projection='3d')
     # draw particle line
-    ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
+    # TODO need to implement motion of particles in a field
+    # ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
     # draw hits
     draw_hits3d(ax, df[['x', 'y', 'z', 'edep']].values, cmap, s=20.0)
     # draw_track_fit(ax, df, stop_layer=args.stop,

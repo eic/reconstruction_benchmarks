@@ -5,11 +5,11 @@ print_env.sh
 function print_the_help {
   echo "USAGE: ${0} -n <nevents> -t <nametag> -p <particle> "
   echo "  OPTIONS: "
-  echo "    -n,--nevents     Number of eventsj"
+  echo "    -n,--nevents     Number of events"
   echo "    -t,--nametag     name tag"
-  echo "    -p,--particle    particle type" 
+  echo "    -p,--particle    particle type"
   echo "                     allowed types: pion0, pion+, pion-, kaon0, kaon+, kaon-, proton, neutron, electron, positron, photon"
-  exit 
+  exit
 }
 
 POSITIONAL=()
@@ -33,9 +33,9 @@ do
       shift # past value
       ;;
     -n|--nevents)
-      export CB_EMCAL_NUMEV=${OPTARG}
+      export CB_EMCAL_NUMEV="$2"
       shift # past argument
-      #shift # past value
+      shift # past value
       ;;
     *)    # unknown option
       #POSITIONAL+=("$1") # save it in an array for later
@@ -54,7 +54,7 @@ if [[ ! -n  "${CB_EMCAL_NUMEV}" ]] ; then
 fi
 
 if [[ ! -n "${CB_EMCAL_IEV}" ]] ; then
-  export CB_EMCAL_IEV="0, 1, 2, 3, 4"
+  export CB_EMCAL_IEV="0, 1"
 fi
 
 if [[ ! -n  "${CB_EMCAL_ENERGY}" ]] ; then
@@ -87,6 +87,7 @@ ls -lh ${CB_EMCAL_GEN_FILE}
 # Run geant4 simulations
 npsim --runType batch \
       -v WARNING \
+      --part.minimalKineticEnergy "1*TeV" \
       --numberOfEvents ${CB_EMCAL_NUMEV} \
       --compactFile ${CB_EMCAL_COMPACT_PATH} \
       --inputFiles ${CB_EMCAL_GEN_FILE} \
@@ -108,7 +109,8 @@ CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
 CB_EMCAL_SCRIPT_DIR=benchmarks/imaging_ecal/scripts
 
 # Run Juggler
-gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
+xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
+    gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 # gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
@@ -125,20 +127,22 @@ for iev in "${ADDR[@]}"; do
     fi
 
     python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster_layers.py \
-        ${CB_EMCAL_REC_FILE} -e iev --topo-size=1.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
+        ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=1.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
     if [[ "$?" -ne "0" ]] ; then
       echo "ERROR running analysis script: draw_cluster_layers"
       exit 1
     fi
 
     python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster.py \
-        ${CB_EMCAL_REC_FILE} -e iev --topo-size=2.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
+        ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=2.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
     if [[ "$?" -ne "0" ]] ; then
       echo "ERROR running analysis script: draw_cluster"
       exit 1
     fi
 done
 
+# TODO add this part back (solve mismatched EICD issue and add clusterreco back in option file)
+":" << COMMENT
 python ${CB_EMCAL_SCRIPT_DIR}/energy_profile.py \
     ${CB_EMCAL_REC_FILE} --type=EM --energy=${CB_EMCAL_ENERGY} -o results/${particle} \
     --save=results/profile.csv --color=royalblue
@@ -146,7 +150,7 @@ if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running analysis script: energy_profile"
   exit 1
 fi
-
+COMMENT
 
 root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
 if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then

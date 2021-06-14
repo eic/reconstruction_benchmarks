@@ -68,10 +68,10 @@ if __name__ == '__main__':
 
     # we can read these values from xml file
     desc = compact_constants(args.compact, [
-        'EcalBarrelAstroPix_RMin',
-        'EcalBarrelAstroPix_ReadoutLayerThickness',
-        'EcalBarrelAstroPix_ReadoutLayerNumber',
-        'EcalBarrelAstroPix_Length',
+        'EcalBarrel_rmin',
+        'EcalBarrel_ReadoutLayerThickness',
+        'EcalBarrel_ReadoutLayerNumber',
+        'EcalBarrel_length',
     ])
     if not len(desc):
         # or define Ecal shapes
@@ -108,8 +108,9 @@ if __name__ == '__main__':
         vec = dfmcp[['px', 'py', 'pz']].values
     # charge particle, use the cluster center
     else:
-        flayer = df[df['layer'] == df['layer'].min()]
-        vec = flayer[['x', 'y', 'z']].mean().values
+        dfc = df[(df['eta'] <= df['eta'].quantile(0.95)) & (df['eta'] >= df['eta'].quantile(0.05)) &
+                 (df['phi'] <= df['phi'].quantile(0.95)) & (df['phi'] >= df['phi'].quantile(0.05))]
+        vec = np.average(dfc[['x', 'y', 'z']].values, axis=0, weights=dfc['edep'].values)
     vec = vec/np.linalg.norm(vec)
 
     # particle line from (0, 0, 0) to the inner Ecal surface
@@ -124,7 +125,8 @@ if __name__ == '__main__':
     eta_rg = np.resize(-np.log(np.tan(vecp[0]/1000./2.)), 2) + np.asarray([-args.topo_range, args.topo_range])/1000.
 
     os.makedirs(args.outdir, exist_ok=True)
-    # cluster plot by layers (rebinned)
+
+    # cluster plot by layers (rebinned grids)
     pdf = PdfPages(os.path.join(args.outdir, 'e{}_c{}_layers.pdf'.format(args.iev, args.icl)))
     bpos, bprops = (0.5, 0.95), dict(boxstyle='round', facecolor='wheat', alpha=0.2)
     frames = []

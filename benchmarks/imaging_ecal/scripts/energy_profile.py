@@ -23,7 +23,7 @@ from utils import *
 def find_start_layer(grp, min_edep=0.5):
     ids, edeps = grp.sort_values('layer')[['layer', 'edep']].values.T
     edeps = np.cumsum(edeps)
-    return min(ids[edeps > min_edep]) if sum(edeps > min_edep) > 0 else 20
+    return min(ids[edeps > min_edep]) if sum(edeps > min_edep) > 0 else -1
 
 
 # execute this script
@@ -47,7 +47,7 @@ if __name__ == '__main__':
     dfe.loc[:, 'total_edep'] = dfe.groupby(['event', 'cluster'])['edep'].transform('sum')
     # dfe.loc[:, 'efrac'] = dfe['edep']/dfe['total_edep']
     dfe.loc[:, 'efrac'] = dfe['edep']/(args.energy*1000.)
-    dfe = dfe[dfe['cluster'] == 0]
+    dfe = dfe[dfe['cluster'] == 1]
 
     os.makedirs(args.outdir, exist_ok=True)
 
