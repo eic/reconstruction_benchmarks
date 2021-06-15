@@ -1,0 +1,134 @@
+'''
+    A simple analysis script to extract some basic info of Monte-Carlo particles and clusters
+'''
+import os
+import ROOT
+import pandas as pd
+import numpy as np
+import argparse
+from matplotlib import pyplot as plt
+import matplotlib.ticker as ticker
+
+
+# load root macros, input is an argument string
+def load_root_macros(arg_macros):
+    for path in arg_macros.split(','):
+        path = path.strip()
+        if os.path.exists(path):
+            gROOT.Macro(path)
+            print('Loading root macro: \'{}\' loaded.'.format(path))
+        else:
+            print('Loading root macros: \'{}\' does not exist, skip loading it.'.format(path))
+
+
+def thrown_particles_figure(df, save):
+    # define truth particle info
+    df = df.Define('isThrown', 'mcparticles2.genStatus == 1')\
+           .Define('thrownParticles', 'mcparticles2[isThrown]')\
+           .Define('thrownP', 'fourvec(thrownParticles)')\
+           .Define('thrownPID', 'pid(thrownParticles)')\
+           .Define('thrownEta', 'eta(thrownParticles)')\
+           .Define('thrownTheta', 'theta(thrownP)')\
+           .Define('thrownMomentum', 'momentum(thrownP)')
+    # figure
+    fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
+
+    # pid info need some special treatment
+    pids = df.AsNumpy(['thrownPID'])['thrownPID']
+    # unpack vectors
+    pids = np.asarray([v for vec in pids for v in vec], dtype=int)
+    # build a dictionary for particle id and particle name
+    pdgbase = ROOT.TDatabasePDG()
+    pdict = {pid: pdgbase.GetParticle(int(pid)).GetName() for pid in np.unique(pids)}
+    pmap = {pid: i*2 for i, pid in enumerate(list(pdict))}
+    # convert pid to index in dictionary
+    pmaps = [pmap[i] for i in pids]
+    ax = axs.flat[0]
+    ax.hist(pmaps, bins=np.arange(-4, len(pmap)*2 + 4), align='left', ec='k')
+    ax.set_ylabel('Particle Counts', fontsize=24)
+    ax.tick_params(labelsize=22)
+    ax.set_axisbelow(True)
+    ax.grid(linestyle=':', which='both', axis='y')
+    ax.xaxis.set_major_locator(ticker.FixedLocator(list(pmap.values())))
+    ax.set_xticklabels(list(pdict.values()))
+
+    # kinematics
+    data = df.AsNumpy(['thrownMomentum', 'thrownTheta', 'thrownEta'])
+    labels = {
+        'thrownMomentum': (r'$p$ (GeV)', 'Counts'),
+        'thrownTheta': (r'$\theta$ (degree)', 'Counts'),
+        'thrownEta': (r'$\eta$', 'Counts'),
+    }
+    for ax, (name, vals) in zip(axs.flat[1:], data.items()):
+        hvals = [v for vec in vals for v in vec]
+        ax.hist(hvals, bins=50, ec='k')
+        ax.tick_params(labelsize=22, direction='in', which='both')
+        ax.grid(linestyle=':', which='both')
+        label = labels[name]
+        ax.set_axisbelow(True)
+        ax.set_xlabel(label[0], fontsize=24)
+        ax.set_ylabel(label[1], fontsize=24)
+
+    fig.text(0.5, 0.95, 'Thrown Particles', ha='center', fontsize=24)
+    fig.savefig(save)
+    plt.close(fig)
+
+
+def general_clusters_figure(df, collection, save):
+    data = df.AsNumpy([
+        '{}.nhits'.format(collection),
+        '{}.energy'.format(collection),
+        '{}.polar.theta'.format(collection),
+        '{}.polar.phi'.format(collection),
+        ])
+    # figure
+    fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
+    labels = [
+        ('Number of Hits', 'Counts'),
+        ('Energy (MeV)', 'Counts'),
+        ('Theta (rad)', 'Counts'),
+        ('Phi (rad)', 'Counts'),
+    ]
+    for ax, label, (name, vals) in zip(axs.flat, labels, data.items()):
+        hvals = [v for vec in vals for v in vec]
+        ax.hist(hvals, bins=50, ec='k')
+        ax.tick_params(labelsize=22, direction='in', which='both')
+        ax.grid(linestyle=':', which='both')
+        ax.set_axisbelow(True)
+        ax.set_xlabel(label[0], fontsize=24)
+        ax.set_ylabel(label[1], fontsize=24)
+
+    fig.text(0.5, 0.95, collection, ha='center', fontsize=24)
+    fig.savefig(save)
+    plt.close(fig)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('file', help='Path to reconstruction file.')
+    parser.add_argument('-o', dest='outdir', default='.', help='Output directory.')
+    parser.add_argument('-m', '--macros', dest='macros', default='rootlogon.C',
+            help='Macro files to be loaded by root, separated by \",\".')
+    args = parser.parse_args()
+
+    # multi-threading for RDataFrame
+    nthreads = os.cpu_count()//2
+    ROOT.ROOT.EnableImplicitMT(nthreads)
+    print('CPU available {}, using {}'.format(os.cpu_count(), nthreads))
+
+    # declare some functions from c++ script, needed for data frame processing
+    script_dir = os.path.dirname(os.path.realpath(__file__))
+    fcode = open(os.path.join(script_dir, 'barrel_clusters.cxx')).read()
+    ROOT.gInterpreter.Declare(fcode)
+
+    os.makedirs(args.outdir, exist_ok=True)
+    # load macros (add libraries/headers root cannot automatically found here)
+    load_root_macros(args.macros)
+
+    rdf = ROOT.RDataFrame('events', args.file)
+
+    thrown_particles_figure(rdf, save=os.path.join(args.outdir, 'thrown_particles.png'))
+    general_clusters_figure(rdf, collection='CrystalEcalClusters', save=os.path.join(args.outdir, 'crystal_ecal_clusters.png'))
+    general_clusters_figure(rdf, collection='EcalBarrelClusters', save=os.path.join(args.outdir, 'ecal_barrel_clusters.png'))
+    general_clusters_figure(rdf, collection='HcalBarrelClusters', save=os.path.join(args.outdir, 'hcal_barrel_clusters.png'))
+
