@@ -74,24 +74,34 @@ def thrown_particles_figure(df, save):
     plt.close(fig)
 
 
-def general_clusters_figure(df, collection, save):
+def general_clusters_figure(df, collection, save, min_nhits=5):
     data = df.AsNumpy([
-        '{}.nhits'.format(collection),
-        '{}.energy'.format(collection),
-        '{}.polar.theta'.format(collection),
-        '{}.polar.phi'.format(collection),
-        ])
+                '{}.nhits'.format(collection),
+                '{}.energy'.format(collection),
+                '{}.polar.theta'.format(collection),
+                '{}.polar.phi'.format(collection),
+             ])
+    # build a dataframe
+    evns = []
+    for i, vec in enumerate(data['{}.nhits'.format(collection)]):
+        evns += [i]*vec.size()
+    for n, vals in data.items():
+        data[n] = np.asarray([v for vec in vals for v in vec])
+    dfp = pd.DataFrame(columns=['nhits', 'edep', 'theta', 'phi'],
+            data=np.vstack(list(data.values())).T)
+    dfp.loc[:, 'evn'] = evns
+    # select the max. energy cluster for each event
+    dfp = dfp.loc[dfp.groupby('evn')['edep'].idxmax()]
     # figure
     fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
     labels = [
         ('Number of Hits', 'Counts'),
-        ('Energy (MeV)', 'Counts'),
-        ('Theta (rad)', 'Counts'),
-        ('Phi (rad)', 'Counts'),
+        (r'$E$ (MeV)', 'Counts'),
+        (r'$\theta$ (rad)', 'Counts'),
+        (r'$\phi$ (rad)', 'Counts'),
     ]
-    for ax, label, (name, vals) in zip(axs.flat, labels, data.items()):
-        hvals = [v for vec in vals for v in vec]
-        ax.hist(hvals, bins=50, ec='k')
+    for ax, label, vals in zip(axs.flat, labels, dfp[['nhits', 'edep', 'theta', 'phi']].values.T):
+        ax.hist(vals, bins=50, ec='k')
         ax.tick_params(labelsize=22, direction='in', which='both')
         ax.grid(linestyle=':', which='both')
         ax.set_axisbelow(True)
