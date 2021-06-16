@@ -11,7 +11,8 @@ detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 compact_path = os.path.join(detector_path, detector_name)
 
 # get sampling fractions from system environment variable, 1.0 by default
-cb_ecal_sf = float(os.environ.get("CB_EMCAL_SAMP_FRAC", 0.01324))
+ce_ecal_sf = float(os.environ.get("CE_ECAL_SAMP_FRAC", 0.253))
+cb_ecal_sf = float(os.environ.get("CB_ECAL_SAMP_FRAC", 0.01324))
 cb_hcal_sf = float(os.environ.get("CB_HCAL_SAMP_FRAC", 1.0))
 
 # input and output
@@ -42,6 +43,7 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 sim_coll = [
     "mcparticles",
     "CrystalEcalHits",
+    "EcalEndcapHits",
     "EcalBarrelHits",
     "HcalBarrelHits",
 ]
@@ -88,6 +90,46 @@ ce_ecal_clreco = RecoCoG("ce_ecal_clreco",
         logWeightBase=4.6)
 
 
+# Endcap Sampling Ecal
+ce_ecal2_digi = CalHitDigi("ce_ecal2_digi",
+         inputHitCollection="EcalEndcapHits",
+         outputHitCollection="EcalEndcapHitsDigi",
+         dynamicRangeADC=50.*MeV,
+         capacityADC=32768,
+         pedestalMean=400,
+         pedestalSigma=10)
+
+ce_ecal2_reco = CalHitReco("ce_ecal2_reco",
+        inputHitCollection="EcalEndcapHitsDigi",
+        outputHitCollection="EcalEndcapHitsReco",
+        dynamicRangeADC=50.*MeV,
+        capacityADC=32768,
+        pedestalMean=400,
+        pedestalSigma=10,
+        thresholdFactor=5.0)
+
+# merge hits in different layer (projection to local x-y plane)
+ce_ecal2_merger = CalHitsMerger("ce_ecal2_merger",
+        inputHitCollection="EcalEndcapHitsReco",
+        outputHitCollection="EcalEndcapHitsRecoXY",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0],
+        readoutClass="EcalEndcapHits")
+
+ce_ecal2_cl = IslandCluster("ce_ecal2_cl",
+        inputHitCollection="EcalEndcapHitsRecoXY",
+        outputClusterCollection="EcalEndcapClusters",
+        splitHitCollection="EcalEndcapHitsSplit",
+        splitCluster=False,
+        minClusterCenterEdep=30.*MeV,
+        groupRanges=[5*mm, 5*mm])
+
+ce_ecal2_clreco = RecoCoG("ce_ecal2_clreco",
+        clusterCollection="EcalEndcapClusters",
+        logWeightBase=6.2,
+        samplingFraction=ce_ecal_sf)
+
+
 # Central Barrel Ecal (Imaging Cal.)
 cb_ecal_digi = CalHitDigi("cb_ecal_digi",
         inputHitCollection="EcalBarrelHits",
@@ -116,7 +158,7 @@ cb_ecal_cl = ImagingCluster("cb_ecal_cl",
         adjLayerDiff=2,                         # id diff for adjacent layer
         adjSectorDist=3.*cm)                    # different sector
 cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
-        samplingFraction=cb_hcal_sf,
+        samplingFraction=cb_ecal_sf,
         inputClusterCollection="EcalBarrelClusters",
         outputLayerCollection="EcalBarrelLayers")
 
@@ -141,10 +183,11 @@ cb_hcal_reco = CalHitReco("cb_hcal_reco",
 
 # merge hits in different layer (projection to local x-y plane)
 cb_hcal_merger = CalHitsMerger("cb_hcal_merger",
-          fields=["layer", "slice"],
-          fieldRefNumbers=[1, 0],
-          inputHitCollection="HcalBarrelHitsReco",
-          outputHitCollection="HcalBarrelHitsRecoXY")
+        inputHitCollection="HcalBarrelHitsReco",
+        outputHitCollection="HcalBarrelHitsRecoXY",
+        readoutClass="HcalBarrelHits",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0])
 
 cb_hcal_cl = IslandCluster("cb_hcal_cl",
         inputHitCollection="HcalBarrelHitsRecoXY",
@@ -164,6 +207,7 @@ podout.outputCommands = ["keep *"]
 ApplicationMgr(
     TopAlg = [podin, copier,
               ce_ecal_digi, ce_ecal_reco, ce_ecal_cl, ce_ecal_clreco,
+              ce_ecal2_digi, ce_ecal2_reco, ce_ecal2_merger, ce_ecal2_cl, ce_ecal2_clreco,
               cb_ecal_digi, cb_ecal_reco, cb_ecal_cl, cb_ecal_clreco,
               cb_hcal_digi, cb_hcal_reco, cb_hcal_merger, cb_hcal_cl, cb_hcal_clreco,
               podout],

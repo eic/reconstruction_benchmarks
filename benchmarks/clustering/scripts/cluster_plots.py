@@ -74,7 +74,7 @@ def thrown_particles_figure(df, save):
     plt.close(fig)
 
 
-def general_clusters_figure(df, collection, save, min_nhits=5):
+def general_clusters_figure(df, collection, save, min_nhits=3):
     data = df.AsNumpy([
                 '{}.nhits'.format(collection),
                 '{}.energy'.format(collection),
@@ -92,6 +92,7 @@ def general_clusters_figure(df, collection, save, min_nhits=5):
     dfp.loc[:, 'evn'] = evns
     # select the max. energy cluster for each event
     dfp = dfp.loc[dfp.groupby('evn')['edep'].idxmax()]
+    dfp = dfp.loc[dfp['nhits'] >= min_nhits]
     # figure
     fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
     labels = [
@@ -138,7 +139,12 @@ if __name__ == '__main__':
     rdf = ROOT.RDataFrame('events', args.file)
 
     thrown_particles_figure(rdf, save=os.path.join(args.outdir, 'thrown_particles.png'))
-    general_clusters_figure(rdf, collection='CrystalEcalClusters', save=os.path.join(args.outdir, 'crystal_ecal_clusters.png'))
-    general_clusters_figure(rdf, collection='EcalBarrelClusters', save=os.path.join(args.outdir, 'ecal_barrel_clusters.png'))
-    general_clusters_figure(rdf, collection='HcalBarrelClusters', save=os.path.join(args.outdir, 'hcal_barrel_clusters.png'))
+    general_clusters_figure(rdf, collection='CrystalEcalClusters', min_nhits=5,
+            save=os.path.join(args.outdir, 'crystal_ecal_clusters.png'))
+    general_clusters_figure(rdf, collection='EcalEndcapClusters', min_nhits=10,
+            save=os.path.join(args.outdir, 'ecal_endcap_clusters.png'))
+    general_clusters_figure(rdf, collection='EcalBarrelClusters',
+            save=os.path.join(args.outdir, 'ecal_barrel_clusters.png'))
+    general_clusters_figure(rdf, collection='HcalBarrelClusters',
+            save=os.path.join(args.outdir, 'hcal_barrel_clusters.png'))
 
