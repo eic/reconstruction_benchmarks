@@ -42,7 +42,7 @@ from Configurables import Jug__Reco__CrystalEndcapsReco as CrystalEndcapsReco
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 
-podioinput = PodioInput("PodioReader", collections=["mcparticles","CrystalEcalHits","EcalBarrelHits","EcalEndcapHits"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["mcparticles","EcalEndcapNHits","EcalBarrelHits","EcalEndcapPHits"], OutputLevel=DEBUG)
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 copier = MCCopier("MCCopier", 
@@ -51,8 +51,8 @@ copier = MCCopier("MCCopier",
         OutputLevel=DEBUG) 
 
 calcopier = CalCopier("CalCopier", 
-        inputCollection="CrystalEcalHits", 
-        outputCollection="CrystalEcalHits2",
+        inputCollection="EcalEndcapNHits", 
+        outputCollection="EcalEndcapNHits2",
         OutputLevel=DEBUG)
 
 embarrelcopier = CalCopier("CalBarrelCopier", 
@@ -71,13 +71,13 @@ embarreldigi = EcalTungstenSamplingDigi("ecal_barrel_digi",
         OutputLevel=DEBUG)
 
 emendcapdigi = EcalTungstenSamplingDigi("ec_endcap_digi", 
-        inputHitCollection="EcalEndcapHits", 
-        outputHitCollection="RawEcalEndcapHits",
+        inputHitCollection="EcalEndcapPHits", 
+        outputHitCollection="RawEcalEndcapPHits",
         energyResolution=0.07,
         OutputLevel=DEBUG)
 
 emcaldigi = CrystalEndcapsDigi("ecal_digi", 
-        inputHitCollection="CrystalEcalHits", 
+        inputHitCollection="EcalEndcapNHits", 
         outputHitCollection="RawDigiEcalHits")
 
 emcalreco = CrystalEndcapsReco("ecal_reco", 
@@ -94,7 +94,7 @@ emcalcluster = IslandCluster("emcal_cluster",
 clusterreco = RecoCoG("cluster_reco", 
         clusterCollection="EcalClusters", 
         logWeightBase=4.2, 
-        moduleDimZName="CrystalBox_z_length")
+        moduleDimZName="CrystalModule_sz")
 
 out = PodioOutput("out", filename=output_rec_file)
 

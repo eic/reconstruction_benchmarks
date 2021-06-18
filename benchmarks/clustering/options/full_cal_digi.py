@@ -40,8 +40,8 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 # branches needed from simulation root file
 sim_coll = [
     "mcparticles",
-    "CrystalEcalHits",
-    "EcalEndcapHits",
+    "EcalEndcapNHits",
+    "EcalEndcapPHits",
     "EcalBarrelHits",
     "HcalBarrelHits",
     "HcalHadronEndcapHits",
@@ -57,8 +57,8 @@ copier = MCCopier("MCCopier", inputCollection="mcparticles", outputCollection="m
 
 # Crystal Endcap Ecal
 ce_ecal_digi = CalHitDigi("ce_ecal_digi",
-        inputHitCollection="CrystalEcalHits",
-        outputHitCollection="CrystalEcalHitsDigi",
+        inputHitCollection="EcalEndcapNHits",
+        outputHitCollection="EcalEndcapNHitsDigi",
         energyResolutions=[0., 0.02, 0.],
         dynamicRangeADC=5.*GeV,     # digi settings must match with reco
         capacityADC=32768,
@@ -66,27 +66,29 @@ ce_ecal_digi = CalHitDigi("ce_ecal_digi",
         pedestalSigma=3)
 
 ce_ecal_reco = CalHitReco("ce_ecal_reco",
-        inputHitCollection="CrystalEcalHitsDigi",
-        outputHitCollection="CrystalEcalHitsReco",
+        inputHitCollection="EcalEndcapNHitsDigi",
+        outputHitCollection="EcalEndcapNHitsReco",
         dynamicRangeADC=5.*GeV,
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=3,
         thresholdFactor=4,          # 4 sigma
-        minimumHitEdep=1.0*MeV)     # discard low energy hits
+        minimumHitEdep=1.0*MeV,     # discard low energy hits
+        readoutClass="EcalEndcapNHits",
+        sectorField="sector")
 
 # Endcap Sampling Ecal
-ce_ecal2_digi = CalHitDigi("ce_ecal2_digi",
-         inputHitCollection="EcalEndcapHits",
-         outputHitCollection="EcalEndcapHitsDigi",
+ci_ecal_digi = CalHitDigi("ci_ecal_digi",
+         inputHitCollection="EcalEndcapPHits",
+         outputHitCollection="EcalEndcapPHitsDigi",
          dynamicRangeADC=50.*MeV,
          capacityADC=32768,
          pedestalMean=400,
          pedestalSigma=10)
 
-ce_ecal2_reco = CalHitReco("ce_ecal2_reco",
-        inputHitCollection="EcalEndcapHitsDigi",
-        outputHitCollection="EcalEndcapHitsReco",
+ci_ecal_reco = CalHitReco("ci_ecal_reco",
+        inputHitCollection="EcalEndcapPHitsDigi",
+        outputHitCollection="EcalEndcapPHitsReco",
         dynamicRangeADC=50.*MeV,
         capacityADC=32768,
         pedestalMean=400,
@@ -130,7 +132,10 @@ cb_hcal_reco = CalHitReco("cb_hcal_reco",
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=10,
-        thresholdFactor=5.0)
+        thresholdFactor=5.0,
+        readoutClass="HcalBarrelHits",
+        layerField="layer",
+        sectorField="module")
 
 # Hcal Hadron Endcap
 ci_hcal_digi = CalHitDigi("ci_hcal_digi",
@@ -174,7 +179,7 @@ podout.outputCommands = ['drop *', 'keep mcparticles2', 'keep *Reco', 'keep *Dig
 ApplicationMgr(
     TopAlg = [podin, copier,
               ce_ecal_digi, ce_ecal_reco,
-              ce_ecal2_digi, ce_ecal2_reco,
+              ci_ecal_digi, ci_ecal_reco,
               cb_ecal_digi, cb_ecal_reco,
               cb_hcal_digi, cb_hcal_reco,
               ce_hcal_digi, ce_hcal_reco,
