@@ -35,7 +35,7 @@ do
       shift # past value
       ;;
     -n|--nevents)
-      export FULL_CAL_NUMEV="$2"
+      export JUGGLER_N_EVENTS="$2"
       shift # past argument
       shift # past value
       ;;
@@ -59,31 +59,32 @@ do
 done
 set -- "${POSITIONAL[@]}" # restore positional parameters
 
-export FULL_CAL_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
+export JUGGLER_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
 
-if [[ ! -n  "${FULL_CAL_NUMEV}" ]] ; then
-  export FULL_CAL_NUMEV=1000
+if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
+  export JUGGLER_N_EVENTS=1000
 fi
 
 if [[ ! -n  "${FULL_CAL_PMIN}" ]] ; then
-  export FULL_CAL_ENERGY=1.0
+  export FULL_CAL_PMIN=1.0
 fi
 
 if [[ ! -n  "${FULL_CAL_PMAX}" ]] ; then
-  export FULL_CAL_ENERGY=10.0
+  export FULL_CAL_PMIN=10.0
 fi
 
-export FULL_CAL_NAME_TAG="${nametag}"
-export FULL_CAL_GEN_FILE="${FULL_CAL_NAME_TAG}.hepmc"
+export JUGGLER_FILE_NAME_TAG="${nametag}"
+export JUGGLER_GEN_FILE="gen_${JUGGLER_FILE_NAME_TAG}.hepmc"
 
-export FULL_CAL_SIM_FILE="sim_${FULL_CAL_NAME_TAG}.root"
-export FULL_CAL_REC_FILE="rec_${FULL_CAL_NAME_TAG}.root"
+export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.root"
+export JUGGLER_DIGI_FILE="digi_${JUGGLER_FILE_NAME_TAG}.root"
+export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
 
-echo "FULL_CAL_NUMEV = ${FULL_CAL_NUMEV}"
-echo "FULL_CAL_COMPACT_PATH = ${FULL_CAL_COMPACT_PATH}"
+echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
+echo "JUGGLER_COMPACT_PATH = ${JUGGLER_COMPACT_PATH}"
 
 # Generate the input events
-python benchmarks/imaging_ecal/scripts/gen_particles.py ${FULL_CAL_GEN_FILE} -n ${FULL_CAL_NUMEV}\
+python benchmarks/imaging_ecal/scripts/gen_particles.py ${JUGGLER_GEN_FILE} -n ${JUGGLER_N_EVENTS}\
     --angmin 5 --angmax 175 --phmin 0 --phmax 360 --pmin ${FULL_CAL_PMIN} --pmax ${FULL_CAL_PMAX}\
     --particles="${particle}"
 
@@ -92,23 +93,23 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
-ls -lh ${FULL_CAL_GEN_FILE}
+ls -lh ${JUGGLER_GEN_FILE}
 
 # Run geant4 simulations
 npsim --runType batch \
       -v WARNING \
       --part.minimalKineticEnergy "1*TeV" \
-      --numberOfEvents ${FULL_CAL_NUMEV} \
-      --compactFile ${FULL_CAL_COMPACT_PATH} \
-      --inputFiles ${FULL_CAL_GEN_FILE} \
-      --outputFile ${FULL_CAL_SIM_FILE}
+      --numberOfEvents ${JUGGLER_N_EVENTS} \
+      --compactFile ${JUGGLER_COMPACT_PATH} \
+      --inputFiles ${JUGGLER_GEN_FILE} \
+      --outputFile ${JUGGLER_SIM_FILE}
 
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running npdet"
   exit 1
 fi
 
-rootls -t "${FULL_CAL_SIM_FILE}"
+rootls -t "${JUGGLER_SIM_FILE}"
 
 # Directory for results
 mkdir -p results
@@ -117,21 +118,31 @@ FULL_CAL_OPTION_DIR=benchmarks/clustering/options
 FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
 
 # Run Juggler
+# Digitization
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_clustering.py
+    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_digi.py
 if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running juggler"
+  echo "ERROR running digitization (juggler)"
   exit 1
 fi
 
-# run analysis scripts
-python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${FULL_CAL_REC_FILE} -o results
+# Clustering
+xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
+    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_clusters.py
+if [[ "$?" -ne "0" ]] ; then
+  echo "ERROR running clustering (juggler)"
+  exit 1
+fi
 
-root_filesize=$(stat --format=%s "${FULL_CAL_REC_FILE}")
-if [[ "${FULL_CAL_NUMEV}" -lt "500" ]] ; then
+
+# Run analysis scripts
+python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results
+
+root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
+if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
   # file must be less than 10 MB to upload
   if [[ "${root_filesize}" -lt "10000000" ]] ; then
-    cp ${FULL_CAL_REC_FILE} results/.
+    cp ${JUGGLER_REC_FILE} results/.
   fi
 fi
 

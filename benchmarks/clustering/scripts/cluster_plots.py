@@ -21,10 +21,10 @@ def load_root_macros(arg_macros):
             print('Loading root macros: \'{}\' does not exist, skip loading it.'.format(path))
 
 
-def thrown_particles_figure(df, save):
+def thrown_particles_figure(df, save, mcbranch="mcparticles"):
     # define truth particle info
-    df = df.Define('isThrown', 'mcparticles2.genStatus == 1')\
-           .Define('thrownParticles', 'mcparticles2[isThrown]')\
+    df = df.Define('isThrown', '{}.genStatus == 1'.format(mcbranch))\
+           .Define('thrownParticles', '{}[isThrown]'.format(mcbranch))\
            .Define('thrownP', 'fourvec(thrownParticles)')\
            .Define('thrownPID', 'pid(thrownParticles)')\
            .Define('thrownEta', 'eta(thrownParticles)')\
@@ -116,10 +116,13 @@ def general_clusters_figure(df, collection, save, min_nhits=3):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('file', help='Path to reconstruction file.')
+    parser.add_argument('sim_file', help='Path to simulation output file.')
+    parser.add_argument('rec_file', help='Path to reconstruction output file.')
     parser.add_argument('-o', dest='outdir', default='.', help='Output directory.')
     parser.add_argument('-m', '--macros', dest='macros', default='rootlogon.C',
             help='Macro files to be loaded by root, separated by \",\".')
+    parser.add_argument('--mc-branch', dest='mc', default='mcparticles',
+            help='Branch name of MC particles truth info.')
     args = parser.parse_args()
 
     # multi-threading for RDataFrame
@@ -136,15 +139,16 @@ if __name__ == '__main__':
     # load macros (add libraries/headers root cannot automatically found here)
     load_root_macros(args.macros)
 
-    rdf = ROOT.RDataFrame('events', args.file)
+    rdf_sim = ROOT.RDataFrame('events', args.sim_file)
+    rdf_rec = ROOT.RDataFrame('events', args.rec_file)
 
-    thrown_particles_figure(rdf, save=os.path.join(args.outdir, 'thrown_particles.png'))
-    general_clusters_figure(rdf, collection='CrystalEcalClusters', min_nhits=5,
+    thrown_particles_figure(rdf_sim, save=os.path.join(args.outdir, 'thrown_particles.png'), mcbranch=args.mc)
+    general_clusters_figure(rdf_rec, collection='CrystalEcalClusters', min_nhits=5,
             save=os.path.join(args.outdir, 'crystal_ecal_clusters.png'))
-    general_clusters_figure(rdf, collection='EcalEndcapClusters', min_nhits=10,
+    general_clusters_figure(rdf_rec, collection='EcalEndcapClusters', min_nhits=10,
             save=os.path.join(args.outdir, 'ecal_endcap_clusters.png'))
-    general_clusters_figure(rdf, collection='EcalBarrelClusters',
+    general_clusters_figure(rdf_rec, collection='EcalBarrelClusters',
             save=os.path.join(args.outdir, 'ecal_barrel_clusters.png'))
-    general_clusters_figure(rdf, collection='HcalBarrelClusters',
+    general_clusters_figure(rdf_rec, collection='HcalBarrelClusters',
             save=os.path.join(args.outdir, 'hcal_barrel_clusters.png'))
 
