@@ -61,6 +61,7 @@ include:
   - local: 'benchmarks/clustering/config.yml'
   - local: 'benchmarks/rich/config.yml'
   - local: 'benchmarks/imaging_ecal/config.yml'
+  - local: 'benchmarks/imaging_shower_ML/config.yml'
 
 
 final_report:
