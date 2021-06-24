@@ -42,7 +42,6 @@ common:detector:
     - mkdir_local_data_link sim_output
     - mkdir -p results
     - mkdir -p config
-    - print_env.sh
 
 .rec_benchmark:
   image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
