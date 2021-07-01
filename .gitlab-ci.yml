@@ -45,7 +45,6 @@ common:detector:
     - print_env.sh
 
 .rec_benchmark:
-  image: eicweb.phy.anl.gov:4567/eic/juggler/juggler:$JUGGLER_TAG
   needs:
     - ["common:detector"]
   before_script:

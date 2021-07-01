@@ -122,22 +122,13 @@ FULL_CAL_OPTION_DIR=benchmarks/clustering/options
 FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
 
 # Run Juggler
-# Digitization
+# Digitization & Clustering
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_digi.py
+    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_reco.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running digitization (juggler)"
   exit 1
 fi
-
-# Clustering
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_clusters.py
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running clustering (juggler)"
-  exit 1
-fi
-
 
 # Run analysis scripts
 python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results

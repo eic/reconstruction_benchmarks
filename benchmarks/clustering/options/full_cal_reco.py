@@ -13,13 +13,20 @@ detector_name = str(os.environ.get("JUGGLER_DETECTOR", "athena"))
 detector_path = str(os.environ.get("JUGGLER_DETECTOR_PATH", "."))
 compact_path = os.path.join(detector_path, detector_name)
 
+# get sampling fractions from system environment variable, 1.0 by default
+ce_ecal_sf = float(os.environ.get("CE_ECAL_SAMP_FRAC", 0.253))
+cb_ecal_sf = float(os.environ.get("CB_ECAL_SAMP_FRAC", 0.01324))
+cb_hcal_sf = float(os.environ.get("CB_HCAL_SAMP_FRAC", 0.038))
+ci_hcal_sf = float(os.environ.get("CI_HCAL_SAMP_FRAC", 0.025))
+ce_hcal_sf = float(os.environ.get("CE_HCAL_SAMP_FRAC", 0.025))
+
 # input and output
 input_sims = [f.strip() for f in str.split(os.environ["JUGGLER_SIM_FILE"], ",") if f.strip()]
-output_rec = str(os.environ["JUGGLER_DIGI_FILE"])
+output_rec = str(os.environ["JUGGLER_REC_FILE"])
 n_events = int(os.environ["JUGGLER_N_EVENTS"])
 
 # geometry service
-geo_service = GeoSvc("GeoSvc", detectors=["{}.xml".format(compact_path)])
+geo_service = GeoSvc("GeoSvc", detectors=["{}.xml".format(compact_path)], OutputLevel=INFO)
 # data service
 podioevent = EICDataSvc("EventDataSvc", inputs=input_sims)
 
@@ -77,6 +84,20 @@ ce_ecal_reco = CalHitReco("ce_ecal_reco",
         readoutClass="EcalEndcapNHits",
         sectorField="sector")
 
+ce_ecal_cl = IslandCluster("ce_ecal_cl",
+        # OutputLevel=DEBUG,
+        inputHitCollection="EcalEndcapNHitsReco",
+        outputHitCollection="EcalEndcapNClusterHits",
+        splitCluster=False,
+        minClusterCenterEdep=30*MeV,
+        groupRanges=[2.2*cm, 2.2*cm])
+
+ce_ecal_clreco = RecoCoG("ce_ecal_clreco",
+        inputHitCollection="EcalEndcapNClusterHits", 
+        outputClusterCollection="EcalEndcapNClusters", 
+        samplingFraction=0.998,      # this accounts for a small fraction of leakage
+        logWeightBase=4.6)
+
 # Endcap Sampling Ecal
 ci_ecal_digi = CalHitDigi("ci_ecal_digi",
          inputHitCollection="EcalEndcapPHits",
@@ -94,6 +115,26 @@ ci_ecal_reco = CalHitReco("ci_ecal_reco",
         pedestalMean=400,
         pedestalSigma=10,
         thresholdFactor=5.0)
+# merge hits in different layer (projection to local x-y plane)
+ci_ecal_merger = CalHitsMerger("ci_ecal_merger",
+        inputHitCollection="EcalEndcapPHitsReco",
+        outputHitCollection="EcalEndcapPHitsRecoXY",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0],
+        readoutClass="EcalEndcapPHits")
+
+ci_ecal_cl = IslandCluster("ci_ecal_cl",
+        inputHitCollection="EcalEndcapPHitsRecoXY",
+        outputHitCollection="EcalEndcapPClusterHits",
+        splitCluster=False,
+        minClusterCenterEdep=30.*MeV,
+        groupRanges=[5*mm, 5*mm])
+
+ci_ecal_clreco = RecoCoG("ci_ecal_clreco",
+        inputHitCollection="EcalEndcapPClusterHits",
+        outputClusterCollection="EcalEndcapPClusters", 
+        logWeightBase=6.2,
+        samplingFraction=ce_ecal_sf)
 
 # Central Barrel Ecal (Imaging Cal.)
 cb_ecal_digi = CalHitDigi("cb_ecal_digi",
@@ -115,6 +156,18 @@ cb_ecal_reco = ImCalPixelReco("cb_ecal_reco",
         readoutClass="EcalBarrelHits",  # readout class
         layerField="layer",             # field to get layer id
         sectorField="module")           # field to get sector id
+cb_ecal_cl = ImagingCluster("cb_ecal_cl",
+        inputHitCollection="EcalBarrelHitsReco",
+        outputHitCollection="EcalBarrelClusterHits",
+        localRanges=[2.*mm, 2*mm],              # same layer
+        adjLayerRanges=[10*mrad, 10*mrad],      # adjacent layer
+        adjLayerDiff=2,                         # id diff for adjacent layer
+        adjSectorDist=3.*cm)                    # different sector
+cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
+        samplingFraction=cb_ecal_sf,
+        inputHitCollection="EcalBarrelClusterHits",
+        outputClusterCollection="EcalBarrelClusters",
+        outputLayerCollection="EcalBarrelLayers")
 
 # Central Barrel Hcal
 cb_hcal_digi = CalHitDigi("cb_hcal_digi",
@@ -136,6 +189,26 @@ cb_hcal_reco = CalHitReco("cb_hcal_reco",
         readoutClass="HcalBarrelHits",
         layerField="layer",
         sectorField="module")
+cb_hcal_merger = CalHitsMerger("cb_hcal_merger",
+        inputHitCollection="HcalBarrelHitsReco",
+        outputHitCollection="HcalBarrelHitsRecoXY",
+        readoutClass="HcalBarrelHits",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0])
+
+cb_hcal_cl = IslandCluster("cb_hcal_cl",
+        inputHitCollection="HcalBarrelHitsRecoXY",
+        outputHitCollection="HcalBarrelClusterHits",
+        splitCluster=False,
+        minClusterCenterEdep=30.*MeV,
+        groupRanges=[15.*cm, 15.*cm])
+
+cb_hcal_clreco = RecoCoG("cb_hcal_clreco",
+        inputHitCollection="HcalBarrelClusterHits",
+        outputClusterCollection="HcalBarrelClusters", 
+        logWeightBase=6.2,
+        samplingFraction=cb_hcal_sf)
+
 
 # Hcal Hadron Endcap
 ci_hcal_digi = CalHitDigi("ci_hcal_digi",
@@ -154,6 +227,25 @@ ci_hcal_reco = CalHitReco("ci_hcal_reco",
         pedestalMean=400,
         pedestalSigma=10,
         thresholdFactor=5.0)
+ci_hcal_merger = CalHitsMerger("ci_hcal_merger",
+        inputHitCollection="HcalHadronEndcapHitsReco",
+        outputHitCollection="HcalHadronEndcapHitsRecoXY",
+        readoutClass="HcalHadronEndcapHits",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0])
+
+ci_hcal_cl = IslandCluster("ci_hcal_cl",
+        inputHitCollection="HcalHadronEndcapHitsRecoXY",
+        outputHitCollection="HcalHadronEndcapClusterHits",
+        splitCluster=False,
+        minClusterCenterEdep=30.*MeV,
+        groupRanges=[15.*cm, 15.*cm])
+
+ci_hcal_clreco = RecoCoG("ci_hcal_clreco",
+        inputHitCollection="HcalHadronEndcapClusterHits",
+        outputClusterCollection="HcalHadronEndcapClusters", 
+        logWeightBase=6.2,
+        samplingFraction=ci_hcal_sf)
 
 # Hcal Electron Endcap
 ce_hcal_digi = CalHitDigi("ce_hcal_digi",
@@ -172,9 +264,28 @@ ce_hcal_reco = CalHitReco("ce_hcal_reco",
         pedestalMean=400,
         pedestalSigma=10,
         thresholdFactor=5.0)
+ce_hcal_merger = CalHitsMerger("ce_hcal_merger",
+        inputHitCollection="HcalElectronEndcapHitsReco",
+        outputHitCollection="HcalElectronEndcapHitsRecoXY",
+        readoutClass="HcalElectronEndcapHits",
+        fields=["layer", "slice"],
+        fieldRefNumbers=[1, 0])
+
+ce_hcal_cl = IslandCluster("ce_hcal_cl",
+        inputHitCollection="HcalElectronEndcapHitsRecoXY",
+        outputHitCollection="HcalElectronEndcapClusterHits",
+        splitCluster=False,
+        minClusterCenterEdep=30.*MeV,
+        groupRanges=[15.*cm, 15.*cm])
+
+ce_hcal_clreco = RecoCoG("ce_hcal_clreco",
+        inputHitCollection="HcalElectronEndcapClusterHits",
+        outputClusterCollection="HcalElectronEndcapClusters", 
+        logWeightBase=6.2,
+        samplingFraction=ce_hcal_sf)
 
 
-podout.outputCommands = ['drop *', 'keep mcparticles2', 'keep *Reco', 'keep *Digi']
+podout.outputCommands = ['drop *', 'keep mcparticles*', 'keep *Reco', 'keep *Digi', 'keep *Clusters', 'keep *Layers', 'drop *ProtoClusters']
 
 ApplicationMgr(
     TopAlg = [podin, copier,
@@ -184,10 +295,15 @@ ApplicationMgr(
               cb_hcal_digi, cb_hcal_reco,
               ce_hcal_digi, ce_hcal_reco,
               ci_hcal_digi, ci_hcal_reco,
+              ce_ecal_cl, ce_ecal_clreco,
+              ci_ecal_merger, ci_ecal_cl, ci_ecal_clreco,
+              cb_ecal_cl, cb_ecal_clreco,
+              cb_hcal_merger, cb_hcal_cl, cb_hcal_clreco,
+              ce_hcal_merger, ce_hcal_cl, ce_hcal_clreco,
+              ci_hcal_merger, ci_hcal_cl, ci_hcal_clreco,
               podout],
     EvtSel = 'NONE',
     EvtMax   = n_events,
     ExtSvc = [podioevent],
     OutputLevel=DEBUG
 )
-

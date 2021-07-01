@@ -31,7 +31,7 @@ print(kwargs)
 
 # get sampling fraction from system environment variable, 1.0 by default
 sf = float(os.environ.get('CB_EMCAL_SAMP_FRAC', '1.0'))
-geo_service = GeoSvc("GeoSvc", detectors=kwargs['compact'].split(','))
+geo_service = GeoSvc("GeoSvc", detectors=kwargs['compact'].split(','), OutputLevel=INFO)
 podioevent = EICDataSvc("EventDataSvc", inputs=kwargs['input'].split(','), OutputLevel=DEBUG)
 out = PodioOutput("out", filename=kwargs['output'])
 
@@ -65,24 +65,24 @@ imcalreco = ImagingPixelReco("imcal_reco",
                              sectorField="module")
 imcalcluster = ImagingTopoCluster("imcal_cluster",
                                   inputHitCollection="RecoEcalBarrelHits",
-                                  outputClusterCollection="EcalBarrelClusters",
+                                  outputHitCollection="EcalBarrelClusterHits",
                                   localRanges=[2.*units.mm, 2*units.mm],
                                   adjLayerRanges=[10*units.mrad, 10*units.mrad],
                                   adjLayerDiff=2,
                                   adjSectorDist=3.*units.cm)
 clusterreco = ImagingClusterReco("imcal_clreco",
-                                 inputClusterCollection="EcalBarrelClusters",
+                                 inputHitCollection="EcalBarrelClusterHits",
                                  outputLayerCollection="EcalBarrelClustersLayers",
+                                 outputClusterCollection="EcalBarrelClusters",
                                  samplingFraction=sf,
                                  OutputLevel=DEBUG)
 
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
-    TopAlg=[podioinput, copier, calcopier, imcaldigi, imcalreco, imcalcluster, out],
+    TopAlg=[podioinput, copier, calcopier, imcaldigi, imcalreco, imcalcluster, clusterreco, out],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],
     ExtSvc=[podioevent],
     OutputLevel=DEBUG
 )
-

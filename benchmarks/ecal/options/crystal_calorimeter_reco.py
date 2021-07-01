@@ -31,7 +31,7 @@ n_events = 100
 if "JUGGLER_N_EVENTS" in os.environ :
   n_events = str(os.environ["JUGGLER_N_EVENTS"])
 
-geo_service  = GeoSvc("GeoSvc", detectors=["{}/{}.xml".format(detector_path,detector_name)])
+geo_service  = GeoSvc("GeoSvc", detectors=["{}/{}.xml".format(detector_path,detector_name)], OutputLevel=INFO)
 podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=INFO)
 
 from Configurables import PodioInput
@@ -62,12 +62,13 @@ emcalreco = CrystalEndcapsReco("ecal_reco",
 
 emcalcluster = IslandCluster("emcal_cluster", 
         inputHitCollection="RecoEcalHits", 
-        outputClusterCollection="EcalClusters",
+        outputHitCollection="EcalClusterHits",
         minClusterCenterEdep=50.0*units.MeV, 
         groupRange=2.0)
 
 clusterreco = RecoCoG("cluster_reco", 
-        clusterCollection="EcalClusters", 
+        inputHitCollection="EcalClusterHits", 
+        outputClusterCollection="EcalClusters", 
         logWeightBase=4.2, 
         moduleDimZName="CrystalModule_sz")
 

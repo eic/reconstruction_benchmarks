@@ -38,7 +38,7 @@ sf = 1.0
 if "CB_EMCAL_SAMP_FRAC" in os.environ :
   sf = str(os.environ["CB_EMCAL_SAMP_FRAC"])
 
-geo_service  = GeoSvc("GeoSvc", detectors=["{}.xml".format(detector_name)])
+geo_service  = GeoSvc("GeoSvc", detectors=["{}.xml".format(detector_name)], OutputLevel=INFO)
 podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=DEBUG)
 
 from Configurables import PodioInput
@@ -99,15 +99,18 @@ embarrelzmerger = CalorimeterHitsMerger("ecal_barrel_z_merger",
 # Clustering
 embarrelcluster = IslandCluster("ecal_barrel_cluster",
         inputHitCollection="RecoEcalBarrelHitsXY",
-        outputClusterCollection="EcalBarrelClusters",
+        outputHitCollection="EcalBarrelClusterHits",
         minClusterCenterEdep=0.5*units.MeV,
         splitCluster=False,
-        groupRanges=[2.0*units.cm, 2.0*units.cm, 2.0*units.cm])
+        groupRanges=[2.0*units.cm, 2.0*units.cm, 2.0*units.cm],
+        OutputLevel=DEBUG)
 # Reconstruct the cluster with Center of Gravity method
 embarrelclusterreco = RecoCoG("ecal_barrel_clusterreco",
-        clusterCollection="EcalBarrelClusters", 
+        inputHitCollection="EcalBarrelClusterHits", 
+        outputClusterCollection="EcalBarrelClusters", 
         logWeightBase=6.2,
-        samplingFraction=sf) 
+        samplingFraction=sf,
+        OutputLevel=DEBUG) 
 
 out = PodioOutput("out", filename=output_rec_file)
 
