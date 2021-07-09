@@ -11,12 +11,24 @@ import subprocess
 import argparse
 
 
-# type: option files, analysis files
+# type: option files, analysis files, cluster collections
 default_type = {
-    'endcap_e': [['endcap_e.py'], []],
-    'endcap_i': [['endcap_i.py'], []],
-    'barrel': [['barrel.py'], []],
-#     'all': [['all_ecal.py'], []],
+    'endcap_e': [
+        ['endcap_e.py'],
+        ['draw_cluters.py'],
+        ['EcalEndcapNClusters']],
+    'endcap_i': [
+        ['endcap_i.py'],
+        ['draw_cluters.py'],
+        ['EcalEndcapPClusters']],
+    'barrel': [
+        ['barrel.py'],
+        ['draw_cluters.py'],
+        ['EcalBarrelClusters']],
+#     'all': [
+#         ['all_ecal.py'],
+#         ['draw_cluters.py'],
+#         ['EcalEndcapNClusters', 'EcalEndcapPClusters', 'EcalBarrelClusters']],
 }
 
 default_compact = os.path.join(os.environ.get('JUGGLER_DETECTOR_PATH',  os.environ.get('DETECTOR_PATH', '')),
@@ -43,7 +55,7 @@ kwargs = vars(args)
 if args.run_type not in default_type:
     print('ERROR unsupported run type {}, must in {}'.format(args.run_type, list(default_type.keys())))
     exit(1)
-opt_scripts, ana_scripts = default_type[args.run_type]
+opt_scripts, ana_scripts, collections = default_type[args.run_type]
 
 gen_file = 'gen_{nametag}_{pmin}_{pmax}.hepmc'.format(**kwargs)
 sim_file = 'sim_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
@@ -72,7 +84,6 @@ if 'sim' in procs:
             '-v', 'WARNING']
     if args.seed > 0:
         sim_cmd += ['--random.seed', args.seed]
-    print(sim_cmd)
     return_code = subprocess.run(sim_cmd).returncode
     if return_code is not None and return_code < 0:
         print("ERROR running simulation!")
@@ -101,7 +112,9 @@ if 'rec' in procs:
 if 'ana' in procs:
     os.makedirs('results', exist_ok=True)
     for ana in ana_scripts:
-        ana_cmd = ['python', os.path.join(sdir, 'scripts', ana), rec_file, '-o', 'results']
+        ana_cmd = ['python', os.path.join(sdir, 'scripts', ana), rec_file,
+                '--collections', ','.join(collections),
+                '-o', 'results']
         return_code = subprocess.run(ana_cmd).returncode
         if return_code is not None and return_code < 0:
             print('ERROR running analysis ({})!'.format(ana))
