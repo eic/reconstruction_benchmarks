@@ -47,7 +47,7 @@ if __name__ == '__main__':
     dfe.loc[:, 'total_edep'] = dfe.groupby(['event', 'cluster'])['edep'].transform('sum')
     # dfe.loc[:, 'efrac'] = dfe['edep']/dfe['total_edep']
     dfe.loc[:, 'efrac'] = dfe['edep']/(args.energy*1000.)
-    dfe = dfe[dfe['cluster'] == 1]
+    dfe = dfe[dfe['cluster'] == 0]
 
     os.makedirs(args.outdir, exist_ok=True)
 
@@ -102,6 +102,8 @@ if __name__ == '__main__':
 
     for ax, layer in zip(ax.flat, layers.flatten()):
         data = dfe[dfe['layer'] == layer]
+        if not len(data):
+            continue
         ax.hist(data['efrac'].values*100., weights=[1/float(len(data))]*len(data), bins=layers_bins,
                 ec='black', color=args.color)
         ax.tick_params(labelsize=24)

@@ -98,7 +98,7 @@ def get_hits_data(path, evnums=None, branch='RecoEcalBarrelHits'):
 
         events.GetEntry(iev)
         for hit in getattr(events, branch):
-            dbuf[idb] = (iev, hit.clusterID, hit.layerID, hit.position.x, hit.position.y, hit.position.z, hit.edep)
+            dbuf[idb] = (iev, hit.clusterID, hit.layerID, hit.position.x, hit.position.y, hit.position.z, hit.edep*1000.)
             idb += 1
 
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'cluster', 'layer', 'x', 'y', 'z', 'edep'])
@@ -123,7 +123,7 @@ def get_layers_data(path, evnums=None, branch="EcalBarrelClustersLayers"):
         events.GetEntry(iev)
         for layer in getattr(events, branch):
             dbuf[idb] = (iev, layer.clusterID, layer.layerID,
-                         layer.position.x, layer.position.y, layer.position.z, layer.edep)
+                         layer.position.x, layer.position.y, layer.position.z, layer.edep*1000.)
             idb += 1
 
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'cluster', 'layer', 'x', 'y', 'z', 'edep'])
@@ -147,7 +147,7 @@ def get_clusters_data(path, evnums=None, branch='EcalBarrelClustersReco'):
 
         events.GetEntry(iev)
         for k, cl in enumerate(getattr(events, branch)):
-            dbuf[idb] = (iev, k, cl.nhits, cl.edep, cl.cl_theta, cl.cl_phi)
+            dbuf[idb] = (iev, k, cl.nhits, cl.edep*1000., cl.cl_theta, cl.cl_phi)
             idb += 1
 
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'cluster', 'nhits', 'edep', 'cl_theta', 'cl_phi'])

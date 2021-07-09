@@ -97,7 +97,7 @@ def general_clusters_figure(df, collection, save, min_nhits=3):
     fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
     labels = [
         ('Number of Hits', 'Counts'),
-        (r'$E$ (MeV)', 'Counts'),
+        (r'$E$ (GeV)', 'Counts'),
         (r'$\theta$ (rad)', 'Counts'),
         (r'$\phi$ (rad)', 'Counts'),
     ]

@@ -141,8 +141,6 @@ for iev in "${ADDR[@]}"; do
     fi
 done
 
-# TODO add this part back (solve mismatched EICD issue and add clusterreco back in option file)
-":" << COMMENT
 python ${CB_EMCAL_SCRIPT_DIR}/energy_profile.py \
     ${CB_EMCAL_REC_FILE} --type=EM --energy=${CB_EMCAL_ENERGY} -o results/${particle} \
     --save=results/profile.csv --color=royalblue
@@ -150,7 +148,6 @@ if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running analysis script: energy_profile"
   exit 1
 fi
-COMMENT
 
 root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
 if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then

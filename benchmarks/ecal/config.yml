@@ -1,42 +1,56 @@
-emcal_crystal_electrons:
+ecal_endcap_e_electrons:
   extends: .rec_benchmark
   stage: process
   timeout: 8 hours
   script:
-    - bash benchmarks/ecal/emcal_electrons.sh
+    - python benchmarks/ecal/run_emcal_benchmarks.py endcap_e --particle "electron" -n 100 -t "endcap_e_electron"
+      --pmin 5.0 --pmax 5.0 --amin 135 --amax 175
 
-emcal_crystal_pi0s:
+ecal_endcap_i_electrons:
   extends: .rec_benchmark
-  stage: run
-  timeout: 12 hours
+  stage: process
+  timeout: 8 hours
   script:
-    - bash benchmarks/ecal/emcal_pi0s.sh
+    - python benchmarks/ecal/run_emcal_benchmarks.py endcap_i --particle "electron" -n 100 -t "endcap_i_electron"
+      --pmin 5.0 --pmax 5.0 --amin 5 --amax 45
 
-emcal_barrel_electrons:
+ecal_barrel_electrons:
   extends: .rec_benchmark
-  timeout: 48 hours
-  stage: run
+  stage: process
+  timeout: 8 hours
   script:
-    - bash benchmarks/ecal/run_emcal_barrel_electrons.sh
+    - python benchmarks/ecal/run_emcal_benchmarks.py barrel --particle "electron" -n 100 -t "barrel_electron"
+      --pmin 5.0 --pmax 5.0 --amin 45 --amax 135
 
-emcal_barrel_pions:
+ecal_endcap_e_pions:
   extends: .rec_benchmark
-  timeout: 48 hours
-  stage: run
+  stage: process
+  timeout: 8 hours
   script:
-    - bash benchmarks/ecal/run_emcal_barrel_pions.sh
+    - python benchmarks/ecal/run_emcal_benchmarks.py endcap_e --particle "pion-" -n 100 -t "endcap_e_pion"
+      --pmin 5.0 --pmax 5.0 --amin 135 --amax 175
 
-full_emcal_barrel_electrons:
+ecal_endcap_i_pions:
   extends: .rec_benchmark
-  timeout: 48 hours
-  stage: run
+  stage: process
+  timeout: 8 hours
   script:
-    - bash benchmarks/ecal/full_emcal_electrons.sh
+    - python benchmarks/ecal/run_emcal_benchmarks.py endcap_i --particle "pion-" -n 100 -t "endcap_i_pion"
+      --pmin 5.0 --pmax 5.0 --amin 5 --amax 45
+
+ecal_barrel_pions:
+  extends: .rec_benchmark
+  stage: process
+  timeout: 8 hours
+  script:
+    - python benchmarks/ecal/run_emcal_benchmarks.py barrel --particle "pion-" -n 100 -t "barrel_pion"
+      --pmin 5.0 --pmax 5.0 --amin 45 --amax 135
 
 ecal_collect:
   stage: collect
   needs:
-    - ["emcal_crystal_electrons", "emcal_crystal_pi0s", "emcal_barrel_electrons", "emcal_barrel_pions", "full_emcal_barrel_electrons"]
+    - ["ecal_endcap_e_electrons", "ecal_endcap_e_pions", "ecal_endcap_i_electrons", "ecal_endcap_i_pions",
+       "ecal_barrel_electrons", "ecal_barrel_pions"]
   script:
     - echo "Done collecting artifacts."
 

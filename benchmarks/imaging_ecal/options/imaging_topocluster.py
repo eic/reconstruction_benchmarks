@@ -38,51 +38,58 @@ out = PodioOutput("out", filename=kwargs['output'])
 podioinput = PodioInput("PodioReader", collections=["mcparticles", "EcalBarrelHits"], OutputLevel=DEBUG)
 
 copier = MCCopier("MCCopier",
-                  inputCollection="mcparticles",
-                  outputCollection="mcparticles2",
-                  OutputLevel=DEBUG)
+        OutputLevel=DEBUG,
+        inputCollection="mcparticles",
+        outputCollection="mcparticles2")
 calcopier = CalCopier("CalCopier",
-                      inputCollection="EcalBarrelHits",
-                      outputCollection="EcalBarrelHits2",
-                      OutputLevel=DEBUG)
+        OutputLevel=DEBUG,
+        inputCollection="EcalBarrelHits",
+        outputCollection="EcalBarrelHits2")
+
+# use the same daq_setting for digi/reco pair
+daq_setting = dict(
+        dynamicRangeADC=3*units.MeV,
+        capacityADC=32767,
+        pedestalMean=400,
+        pedestalSigma=50)   # 50/32767*3 MeV ~ 5 keV
 
 imcaldigi = CalorimeterHitDigi("imcal_digi",
-                               inputHitCollection="EcalBarrelHits",
-                               outputHitCollection="DigiEcalBarrelHits",
-                               inputEnergyUnit=units.GeV,
-                               inputTimeUnit=units.ns,
-                               energyResolutions=[0., 0.02, 0.],
-                               dynamicRangeADC=3*units.MeV,
-                               pedestalSigma=40,
-                               OutputLevel=DEBUG)
+        OutputLevel=DEBUG,
+        inputHitCollection="EcalBarrelHits",
+        outputHitCollection="DigiEcalBarrelHits",
+        energyResolutions=[0., 0.02, 0.],
+        **daq_setting)
 imcalreco = ImagingPixelReco("imcal_reco",
-                             inputHitCollection="DigiEcalBarrelHits",
-                             outputHitCollection="RecoEcalBarrelHits",
-                             dynamicRangeADC=3.*units.MeV,
-                             pedestalSigma=40,
-                             readoutClass="EcalBarrelHits",
-                             layerField="layer",
-                             sectorField="module")
+        OutputLevel=DEBUG,
+        inputHitCollection="DigiEcalBarrelHits",
+        outputHitCollection="RecoEcalBarrelHits",
+        readoutClass="EcalBarrelHits",
+        layerField="layer",
+        sectorField="module",
+        **daq_setting)
+
 imcalcluster = ImagingTopoCluster("imcal_cluster",
-                                  inputHitCollection="RecoEcalBarrelHits",
-                                  outputHitCollection="EcalBarrelClusterHits",
-                                  localRanges=[2.*units.mm, 2*units.mm],
-                                  adjLayerRanges=[10*units.mrad, 10*units.mrad],
-                                  adjLayerDiff=2,
-                                  adjSectorDist=3.*units.cm)
+        OutputLevel=DEBUG,
+        inputHitCollection="RecoEcalBarrelHits",
+        outputHitCollection="EcalBarrelClusterHits",
+        localDistXY=[2.*units.mm, 2*units.mm],
+        layerDistEtaPhi=[10*units.mrad, 10*units.mrad],
+        neighbourLayersRange=2,
+        sectorDist=3.*units.cm)
 clusterreco = ImagingClusterReco("imcal_clreco",
-                                 inputHitCollection="EcalBarrelClusterHits",
-                                 outputLayerCollection="EcalBarrelClustersLayers",
-                                 outputClusterCollection="EcalBarrelClusters",
-                                 samplingFraction=sf,
-                                 OutputLevel=DEBUG)
+        OutputLevel=DEBUG,
+        inputHitCollection="EcalBarrelClusterHits",
+        outputLayerCollection="EcalBarrelClustersLayers",
+        outputClusterCollection="EcalBarrelClusters",
+        samplingFraction=sf)
 
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
     TopAlg=[podioinput, copier, calcopier, imcaldigi, imcalreco, imcalcluster, clusterreco, out],
     EvtSel='NONE',
-    EvtMax=kwargs['nev'],
+    # EvtMax=kwargs['nev'],
+    EvtMax=3,
     ExtSvc=[podioevent],
     OutputLevel=DEBUG
 )
