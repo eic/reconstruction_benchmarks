@@ -66,9 +66,14 @@ include:
 final_report:
   stage: finish
   needs: ["ecal_collect", "tracking_central_electrons","clustering:results"]
+  artifacts:
+    expire_in: 14 days
+    paths:
+      - results
+      - config
+      - juggler.env
   script:
     # disabled while we address ACTS issues
     #- mkdir -p results/views && cd results/views && bash ../../bin/download_views
     - echo "It was a success!"
-  allow_failure: true
 
