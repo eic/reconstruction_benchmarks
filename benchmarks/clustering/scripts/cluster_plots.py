@@ -103,6 +103,8 @@ if __name__ == '__main__':
             help='Macro files to be loaded by root, separated by \",\".')
     parser.add_argument('--mc-branch', dest='mc', default='mcparticles',
             help='Branch name of MC particles truth info.')
+    parser.add_argument('--collections', dest='coll', default='',
+            help='Collection name of clusters to plot')
     args = parser.parse_args()
 
     # multi-threading for RDataFrame
@@ -124,14 +126,7 @@ if __name__ == '__main__':
 
     rdf_rec = ROOT.RDataFrame('events', args.rec_file)
     # cluster collections
-    colls = [
-        'EcalEndcapNClusters',
-        'EcalEndcapPClusters',
-        'EcalBarrelClusters',
-        'HcalElectronEndcapClusters',
-        'HcalHadronEndcapClusters',
-        'HcalBarrelClusters',
-    ]
+    colls = [c.strip() for c in args.coll.split(',')]
     # a function to extract eta
     ROOT.gInterpreter.Declare('''
         template<typename T>
@@ -164,7 +159,8 @@ if __name__ == '__main__':
         axs[0][0].set_xlabel('Number of Clusters', fontsize=16)
 
         for ax, (branch, xlabel, bins) in zip(axs.flat[1:], plots):
-            ax.hist(df[branch].values, bins=bins, align='mid', ec='k')
+            ax.hist(df[branch].values, weights=np.repeat(1./float(df.shape[0]), df.shape[0]),
+                    bins=bins, align='mid', ec='k')
             ax.set_xlabel(xlabel, fontsize=16)
 
         # universal axis settings
@@ -172,6 +168,6 @@ if __name__ == '__main__':
             ax.tick_params(labelsize=16, direction='in')
             ax.set_axisbelow(True)
             ax.grid(linestyle=':')
-        fig.text(0.05, 0.5, 'Normalized Counts', rotation=90, va='center', fontsize=18)
+        fig.text(0.06, 0.5, 'Normalized Counts', rotation=90, va='center', fontsize=18)
         fig.savefig(os.path.join(args.outdir, '{}.png'.format(coll)))
 

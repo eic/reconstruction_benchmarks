@@ -114,10 +114,10 @@ if __name__ == '__main__':
 
     # we can read these values from xml file
     desc = compact_constants(args.compact, [
-        'EcalBarrel_rmin',
-        'EcalBarrel_ReadoutLayerThickness',
-        'EcalBarrel_ReadoutLayerNumber',
-        'EcalBarrel_length',
+#        'EcalBarrel_rmin',
+#        'EcalBarrel_ReadoutLayerThickness',
+#        'EcalBarrel_ReadoutLayerNumber',
+#        'EcalBarrel_length',
     ])
     if not len(desc):
         # or define Ecal shapes

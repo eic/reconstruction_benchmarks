@@ -118,11 +118,8 @@ rootls -t "${JUGGLER_SIM_FILE}"
 # Directory for results
 mkdir -p results
 
-FULL_CAL_OPTION_DIR=benchmarks/clustering/options
-FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
-
 # Run Juggler
-# Digitization & Clustering
+FULL_CAL_OPTION_DIR=benchmarks/clustering/options
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
     gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_reco.py
 if [[ "$?" -ne "0" ]] ; then
@@ -131,7 +128,10 @@ if [[ "$?" -ne "0" ]] ; then
 fi
 
 # Run analysis scripts
-python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results
+FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
+python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results \
+    --collections "EcalEndcapNClusters, EcalEndcapPClusters, EcalBarrelClusters,
+                   HcalElectronEndcapClusters, HcalHadronEndcapClusters, HcalBarrelClusters"
 
 root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
 if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then

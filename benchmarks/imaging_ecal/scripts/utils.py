@@ -157,6 +157,8 @@ def compact_constants(path, names):
     if not os.path.exists(path):
         print('Cannot find compact file \"{}\".'.format(path))
         return []
+    if not names:
+        return []
     kernel = DDG4.Kernel()
     description = kernel.detectorDescription()
     kernel.loadGeometry("file:{}".format(path))

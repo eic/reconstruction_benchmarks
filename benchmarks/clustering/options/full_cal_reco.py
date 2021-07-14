@@ -90,7 +90,8 @@ ce_ecal_cl = IslandCluster("ce_ecal_cl",
         splitCluster=False,
         minClusterHitEdep=1.0*MeV,  # discard low energy hits
         minClusterCenterEdep=30*MeV,
-        dimScaledDist=1.8)          # dimension scaled dist is good for hybrid sectors with different module size
+        sectorDist=5.0*cm,
+        dimScaledLocalDistXY=[1.8, 1.8])          # dimension scaled dist is good for hybrid sectors with different module size
 
 ce_ecal_clreco = RecoCoG("ce_ecal_clreco",
         inputHitCollection="EcalEndcapNClusterHits",

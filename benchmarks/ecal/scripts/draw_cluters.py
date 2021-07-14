@@ -93,7 +93,8 @@ if __name__ == '__main__':
         axs[0][0].set_xlabel('Number of Clusters', fontsize=16)
 
         for ax, (branch, xlabel, bins) in zip(axs.flat[1:], plots):
-            ax.hist(df['{}.{}'.format(coll, branch)].values, bins=bins, align='mid', ec='k')
+            ax.hist(df['{}.{}'.format(coll, branch)].values, weights=np.repeat(1./float(df.shape[0]), df.shape[0]),
+                    bins=bins, align='mid', ec='k')
             ax.set_xlabel(xlabel, fontsize=16)
 
         # universal axis settings
@@ -101,7 +102,7 @@ if __name__ == '__main__':
             ax.tick_params(labelsize=16, direction='in')
             ax.set_axisbelow(True)
             ax.grid(linestyle=':')
-        fig.text(0.05, 0.5, 'Normalized Counts', rotation=90, va='center', fontsize=18)
+        fig.text(0.06, 0.5, 'Normalized Counts', rotation=90, va='center', fontsize=18)
         fig.savefig(os.path.join(args.outdir, '{}.png'.format(coll)))
 
 

@@ -103,23 +103,24 @@ rootls -t "${CB_EMCAL_SIM_FILE}"
 # Directory for plots
 mkdir -p results
 
-# CB_EMCAL_OPTION_DIR=${JUGGLER_INSTALL_PREFIX}/Examples/options
-# CB_EMCAL_SCRIPT_DIR=${JUGGLER_INSTALL_PREFIX}/Examples/scripts/imaging_calorimeter
 CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
-CB_EMCAL_SCRIPT_DIR=benchmarks/imaging_ecal/scripts
-
 # Run Juggler
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
+    gaudirun.py ${CB_EMCAL_OPTION_DIR}/hybrid_cluster.py
 # gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
   exit 1
 fi
 
+# Plot clusters first
+FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
+python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${CB_EMCAL_SIM_FILE} ${CB_EMCAL_REC_FILE} -o results \
+    --collections "EcalBarrelClusters, EcalBarrelScFiClusters"
+
 # check required python modules
 python -m pip install -r benchmarks/imaging_ecal/requirements.txt
-
+CB_EMCAL_SCRIPT_DIR=benchmarks/imaging_ecal/scripts
 IFS=',' read -ra ADDR <<< "$CB_EMCAL_IEV"
 for iev in "${ADDR[@]}"; do
     if [[ $iev -ge "${CB_EMCAL_NUMEV}" ]] ; then
