@@ -17,7 +17,7 @@ using namespace HepMC3;
 void gen_central_electrons(int n_events = 100, 
                      const char* out_fname = "central_electrons.hepmc")
 {
-  double cos_theta_min = std::cos( 80.0*(M_PI/180.0));
+  double cos_theta_min = std::cos(80.0*(M_PI/180.0));
   double cos_theta_max = std::cos(100.0*(M_PI/180.0));
 
   WriterAscii hepmc_output(out_fname);

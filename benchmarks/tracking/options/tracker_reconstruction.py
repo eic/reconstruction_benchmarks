@@ -36,6 +36,7 @@ from Configurables import Jug__Digi__EMCalorimeterDigi as EMCalorimeterDigi
 
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
 
+from Configurables import Jug__Reco__GenFitTrackFitter as GenFitTrackFitter
 from Configurables import Jug__Reco__SingleTrackSourceLinker as SingleTrackSourceLinker
 from Configurables import Jug__Reco__TrackerSourceLinker as TrackerSourceLinker
 from Configurables import Jug__Reco__TrackerSourcesLinker as TrackerSourcesLinker
@@ -146,7 +147,7 @@ algorithms.append(vtx_ec_reco)
 
 # Hit Source linker 
 srclnker = SingleTrackSourceLinker("srclnker",
-        inputHitCollection=trk_b_reco.outputHitCollection,
+        inputHitCollection=trk_ec_reco.outputHitCollection,
         outputSourceLinks="BarrelTrackSourceLinks",
         outputMeasurements="BarrelTrackMeasurements",
         outputProtoTracks="BarrelProtoTracks",
@@ -160,15 +161,26 @@ truth_trk_init = TrackParamTruthInit("truth_trk_init",
         OutputLevel=DEBUG)
 algorithms.append(truth_trk_init)
 
-## Track finding algorithms
-trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
-        inputSourceLinks = srclnker.outputSourceLinks,
-        inputMeasurements = srclnker.outputMeasurements,
-        inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
-        outputTrajectories="found_trajectories",
+## Track Fitting algorithms
+genfit_alg = GenFitTrackFitter("genfit_alg",
+        inputHitCollection=trk_b_reco.outputHitCollection,
+        #inputSourceLinks = srclnker.outputSourceLinks,
+        #inputMeasurements = srclnker.outputMeasurements,
+        inputProtoTracks = srclnker.outputProtoTracks,
+        initialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
+        outputTrajectories="trajectories",
         OutputLevel=DEBUG)
-algorithms.append(trk_find_alg)
+algorithms.append(genfit_alg)
 
+### Track finding algorithms
+#trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
+#        inputSourceLinks = srclnker.outputSourceLinks,
+#        inputMeasurements = srclnker.outputMeasurements,
+#        inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
+#        outputTrajectories="found_trajectories",
+#        OutputLevel=DEBUG)
+#algorithms.append(trk_find_alg)
+#
 ## Track Fitting algorithms
 trk_fit_alg = TrackFittingAlgorithm("trk_fit_alg",
         inputSourceLinks = srclnker.outputSourceLinks,
