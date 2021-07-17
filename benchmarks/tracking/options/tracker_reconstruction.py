@@ -86,12 +86,12 @@ ecal_reco = EMCalReconstruction("ecal_reco",
         minModuleEdep=0.0*units.MeV,
         OutputLevel=WARNING)
 
-simple_cluster = SimpleClustering("simple_cluster", 
-        inputHitCollection="RecEcalBarrelHits", 
-        outputClusters="SimpleClusters",
-        minModuleEdep=1.0*units.MeV,
-        maxDistance=50.0*units.cm,
-        OutputLevel=WARNING)
+#simple_cluster = SimpleClustering("simple_cluster", 
+#        inputHitCollection="RecEcalBarrelHits", 
+#        outputClusters="SimpleClusters",
+#        minModuleEdep=1.0*units.MeV,
+#        maxDistance=50.0*units.cm,
+#        OutputLevel=WARNING)
 
 # Tracker and vertex reconstruction
 trk_b_reco = TrackerHitReconstruction("trk_b_reco",
