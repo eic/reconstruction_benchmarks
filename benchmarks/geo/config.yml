@@ -1,0 +1,8 @@
+geo:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/tracking/central_electrons.sh
+      #allow_failure: true
+
