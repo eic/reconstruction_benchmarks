@@ -80,7 +80,7 @@ then
   ## run geant4 simulations
   npsim --runType batch \
     --part.minimalKineticEnergy 1000*GeV  \
-    -v VERBOSE \
+    -v WARNING \
     --numberOfEvents ${JUGGLER_N_EVENTS} \
     --compactFile ${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml \
     --inputFiles  ${JUGGLER_FILE_NAME_TAG}.hepmc \
