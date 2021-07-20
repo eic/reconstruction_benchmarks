@@ -22,7 +22,7 @@ if "JUGGLER_REC_FILE" in os.environ :
 
 n_events = str(os.environ["JUGGLER_N_EVENTS"])
 
-geo_service  = GeoSvc("GeoSvc", detectors=["{}/{}.xml".format(detector_path,detector_name)], OutputLevel=WARNING)
+geo_service  = GeoSvc("GeoSvc", detectors=["{}/{}.xml".format(detector_path,detector_name)], OutputLevel=DEBUG)
 podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=WARNING)
 
 from Configurables import PodioInput
@@ -55,7 +55,7 @@ from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
 
 podioinput = PodioInput("PodioReader", 
-                        collections=["mcparticles","TrackerEndcapHits","TrackerBarrelHits","VertexBarrelHits","VertexEndcapHits","EcalBarrelHits"])#, OutputLevel=DEBUG)
+                        collections=["mcparticles","TrackerEndcapHits","TrackerBarrelHits","VertexBarrelHits","VertexEndcapHits"])#,"EcalBarrelHits"])#, OutputLevel=DEBUG)
 
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
@@ -79,10 +79,10 @@ algorithms = [podioinput, copier, trkcopier]
 #              out
 
 
-ecal_digi = EMCalorimeterDigi("ecal_digi", 
-        inputHitCollection="EcalBarrelHits", 
-        outputHitCollection="RawEcalBarrelHits")
-algorithms.append(ecal_digi)
+#ecal_digi = EMCalorimeterDigi("ecal_digi", 
+#        inputHitCollection="EcalBarrelHits", 
+#        outputHitCollection="RawEcalBarrelHits")
+#algorithms.append(ecal_digi)
 
 trk_b_digi = TrackerDigi("trk_b_digi", 
         inputHitCollection="TrackerBarrelHits",
@@ -108,12 +108,12 @@ vtx_ec_digi = TrackerDigi("vtx_ec_digi",
         timeResolution=8)
 algorithms.append(vtx_ec_digi)
 
-ecal_reco = EMCalReconstruction("ecal_reco", 
-        inputHitCollection="RawEcalBarrelHits", 
-        outputHitCollection="RecEcalBarrelHits",
-        minModuleEdep=0.0*units.MeV,
-        OutputLevel=WARNING)
-algorithms.append(ecal_reco)
+#ecal_reco = EMCalReconstruction("ecal_reco", 
+#        inputHitCollection="RawEcalBarrelHits", 
+#        outputHitCollection="RecEcalBarrelHits",
+#        minModuleEdep=0.0*units.MeV,
+#        OutputLevel=WARNING)
+#algorithms.append(ecal_reco)
 
 #simple_cluster = SimpleClustering("simple_cluster", 
 #        inputHitCollection="RecEcalBarrelHits", 
@@ -126,7 +126,8 @@ algorithms.append(ecal_reco)
 # Tracker and vertex reconstruction
 trk_b_reco = TrackerHitReconstruction("trk_b_reco",
         inputHitCollection = trk_b_digi.outputHitCollection,
-        outputHitCollection="TrackerBarrelRecHits")
+        outputHitCollection="TrackerBarrelRecHits",
+        OutputLevel=DEBUG)
 algorithms.append(trk_b_reco)
 
 trk_ec_reco = TrackerHitReconstruction("trk_ec_reco",
@@ -147,7 +148,7 @@ algorithms.append(vtx_ec_reco)
 
 # Hit Source linker 
 srclnker = SingleTrackSourceLinker("srclnker",
-        inputHitCollection=trk_ec_reco.outputHitCollection,
+        inputHitCollection=trk_b_reco.outputHitCollection,
         outputSourceLinks="BarrelTrackSourceLinks",
         outputMeasurements="BarrelTrackMeasurements",
         outputProtoTracks="BarrelProtoTracks",
