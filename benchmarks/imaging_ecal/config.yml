@@ -19,3 +19,10 @@ imaging_ecal_pions:
   script:
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_pions -p "pion-" -n 100
 
+imaging_ecal_pion0:
+  extends: .rec_benchmark
+  timeout: 48 hours
+  stage: run
+  script:
+    - bash benchmarks/imaging_ecal/run_imcal_pion0.sh -t imcal_barrel_pion0 -p "pion0" -n 100
+
