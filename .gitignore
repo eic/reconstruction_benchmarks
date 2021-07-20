@@ -47,3 +47,6 @@ __pycache__/
 calorimeters/test/
 *.d
 *.pcm
+
+# common_bench  setup
+setup*
