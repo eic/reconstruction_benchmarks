@@ -53,6 +53,7 @@ common:detector:
     - ln -s "${LOCAL_DATA_PATH}/sim_output" sim_output
     - ln -s "${LOCAL_DATA_PATH}/datasets/data" data
     - ls -lrtha
+  interruptible: true
 
 include: 
   - local: 'benchmarks/ecal/config.yml'
@@ -61,11 +62,12 @@ include:
   - local: 'benchmarks/rich/config.yml'
   - local: 'benchmarks/imaging_ecal/config.yml'
   - local: 'benchmarks/imaging_shower_ML/config.yml'
+  - local: 'benchmarks/full/config.yml'
 
 
 final_report:
   stage: finish
-  needs: ["ecal_collect", "tracking_central_electrons","clustering:results"]
+  needs: ["ecal_collect", "tracking_central_electrons", "clustering:results", "full:results"]
   script:
     # disabled while we address ACTS issues
     #- mkdir -p results/views && cd results/views && bash ../../bin/download_views

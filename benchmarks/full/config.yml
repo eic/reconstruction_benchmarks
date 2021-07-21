@@ -1,0 +1,20 @@
+full:reco:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/full/full_reconstruction.sh -t full_${REGIONS}_${PARTICLES} -n 100 -p "${PARTICLES}" --pmin 1 --pmax 20 --region "${REGIONS}"
+  parallel:
+    matrix:
+      - REGIONS: ["forward", "barrel", "backward"]
+        PARTICLES: ["electron", "pion+", "pion-", "kaon+", "kaon-", "proton", "neutron", "positron", "photon"]
+        #PARTICLES: ["electron", "pion0", "pion+", "pion-", "kaon0S", "kaon0L", "kaon+", "kaon-", "proton", "neutron", "positron", "photon"]
+
+full:results:
+  extends: .rec_benchmark
+  stage: collect
+  needs: ["full:reco"]
+  script:
+    - ls -lrth
+      #- python dvcs/scripts/merge_results.py
+

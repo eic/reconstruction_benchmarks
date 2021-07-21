@@ -5,4 +5,3 @@ tracking_central_electrons:
   script:
     - bash benchmarks/tracking/central_electrons.sh
       #allow_failure: true
-
