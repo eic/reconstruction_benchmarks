@@ -47,37 +47,27 @@ from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
 
 podioinput = PodioInput("PodioReader", 
-                        collections=["mcparticles","TrackerEndcapHits","TrackerBarrelHits","VertexBarrelHits","VertexEndcapHits","EcalBarrelHits"])#, OutputLevel=DEBUG)
+                        collections=["mcparticles","PixelEndcapReadout","PixelBarrelReadout","EcalBarrelHits"])#, OutputLevel=DEBUG)
 
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 copier = MCCopier("MCCopier", 
         inputCollection="mcparticles", 
         outputCollection="mcparticles2") 
 trkcopier = TrkCopier("TrkCopier", 
-        inputCollection="TrackerBarrelHits", 
-        outputCollection="TrackerBarrelHits2") 
+        inputCollection="PixelBarrelReadout", 
+        outputCollection="PixelBarrelReadout2") 
 
 ecal_digi = EMCalorimeterDigi("ecal_digi", 
         inputHitCollection="EcalBarrelHits", 
         outputHitCollection="RawEcalBarrelHits")
 
 trk_b_digi = TrackerDigi("trk_b_digi", 
-        inputHitCollection="TrackerBarrelHits",
+        inputHitCollection="PixelBarrelReadout",
         outputHitCollection="TrackerBarrelRawHits",
         timeResolution=8)
 trk_ec_digi = TrackerDigi("trk_ec_digi", 
-        inputHitCollection="TrackerEndcapHits",
+        inputHitCollection="PixelEndcapReadout",
         outputHitCollection="TrackerEndcapRawHits",
-        timeResolution=8)
-
-vtx_b_digi = TrackerDigi("vtx_b_digi", 
-        inputHitCollection="VertexBarrelHits",
-        outputHitCollection="VertexBarrelRawHits",
-        timeResolution=8)
-
-vtx_ec_digi = TrackerDigi("vtx_ec_digi", 
-        inputHitCollection="VertexEndcapHits",
-        outputHitCollection="VertexEndcapRawHits",
         timeResolution=8)
 
 ecal_reco = EMCalReconstruction("ecal_reco", 
@@ -102,13 +92,6 @@ trk_ec_reco = TrackerHitReconstruction("trk_ec_reco",
         inputHitCollection = trk_ec_digi.outputHitCollection,
         outputHitCollection="TrackerEndcapRecHits")
 
-vtx_b_reco = TrackerHitReconstruction("vtx_b_reco",
-        inputHitCollection = vtx_b_digi.outputHitCollection,
-        outputHitCollection="VertexBarrelRecHits")
-
-vtx_ec_reco = TrackerHitReconstruction("vtx_ec_reco",
-        inputHitCollection = vtx_ec_digi.outputHitCollection,
-        outputHitCollection="VertexEndcapRecHits")
 
 # Hit Source linker 
 sourcelinker = TrackerSourceLinker("sourcelinker",
@@ -215,9 +198,9 @@ ApplicationMgr(
     TopAlg = [podioinput, 
               copier, trkcopier,
               ecal_digi, 
-              trk_b_digi, trk_ec_digi, vtx_b_digi, vtx_ec_digi, 
-              trk_b_reco, trk_ec_reco, vtx_b_reco, vtx_ec_reco, 
               ecal_reco, simple_cluster,
+              trk_b_digi, trk_ec_digi, #vtx_b_digi, vtx_ec_digi, 
+              trk_b_reco, trk_ec_reco, #vtx_b_reco, vtx_ec_reco, 
               sourcelinker, #trk_hits_srclnkr,
               clust_trk_init, truth_trk_init, #vtxcluster_trk_init, 
               trk_find_alg, parts_from_fit,
