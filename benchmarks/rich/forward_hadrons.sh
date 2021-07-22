@@ -11,7 +11,7 @@
 ## You can ready options/env.sh for more in-depth explanations of the variables
 ## and how they can be controlled.
 source options/env.sh
-export JUGGLER_DETECTOR_PATH=${DETECTOR_PATH}
+export DETECTOR_PATH=${DETECTOR_PATH}
 
 if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then 
   export JUGGLER_N_EVENTS=100

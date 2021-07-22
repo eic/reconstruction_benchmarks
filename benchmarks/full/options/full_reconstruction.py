@@ -10,8 +10,8 @@ if "JUGGLER_DETECTOR" in os.environ :
   detector_name = str(os.environ["JUGGLER_DETECTOR"])
 
 detector_path = ""
-if "JUGGLER_DETECTOR_PATH" in os.environ :
-  detector_path = str(os.environ["JUGGLER_DETECTOR_PATH"])
+if "DETECTOR_PATH" in os.environ :
+  detector_path = str(os.environ["DETECTOR_PATH"])
 
 compact_path = os.path.join(detector_path, detector_name)
 
