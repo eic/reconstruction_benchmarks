@@ -5,3 +5,11 @@ tracking_central_electrons:
   script:
     - bash benchmarks/tracking/central_electrons.sh
       #allow_failure: true
+
+tracking_truth_init_electrons:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - python benchmarks/tracking/run_tracking_benchmarks.py --etamin=-3 --etamax=3 -n 100
+

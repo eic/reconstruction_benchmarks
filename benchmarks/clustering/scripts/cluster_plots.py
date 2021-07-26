@@ -50,10 +50,10 @@ def flatten_collection(rdf, collection, cols=None):
 
 def thrown_particles_figure(rdf, save, mcbranch="mcparticles"):
     # define truth particle info
-    df = flatten_collection(rdf, mcbranch, ['genStatus', 'pdgID', 'psx', 'psy', 'psz', 'mass'])
-    df.rename(columns={c: c.replace(mcbranch + '.', '') for c in df.columns}, inplace=True)
+    dft = flatten_collection(rdf, mcbranch, ['genStatus', 'pdgID', 'psx', 'psy', 'psz', 'mass'])
+    dft.rename(columns={c: c.replace(mcbranch + '.', '') for c in dft.columns}, inplace=True)
     # select thrown particles
-    df = df[df['genStatus'] == 1]
+    dft = dft[dft['genStatus'] == 1]
 
     # figure
     fig, axs = plt.subplots(2, 2, figsize=(16, 12), dpi=120)
@@ -62,12 +62,12 @@ def thrown_particles_figure(rdf, save, mcbranch="mcparticles"):
     get_pname = np.vectorize(lambda pid: pdgbase.GetParticle(int(pid)).GetName())
 
     # enumerate particle names
-    df.loc[:, 'pname'] = get_pname(df['pdgID'].values)
-    penum = {pname: i for i, pname in enumerate(df['pname'].unique())}
-    df.loc[:, 'pname_id'] = df['pname'].map(penum)
+    dft.loc[:, 'pname'] = get_pname(dft['pdgID'].values)
+    penum = {pname: i for i, pname in enumerate(dft['pname'].unique())}
+    dft.loc[:, 'pname_id'] = dft['pname'].map(penum)
 
     ax = axs.flat[0]
-    ax.hist(df['pname_id'].values, bins=np.arange(-4, len(penum)*2 + 4), align='left', ec='k')
+    ax.hist(dft['pname_id'].values, bins=np.arange(-4, len(penum)*2 + 4), align='left', ec='k')
     ax.set_ylabel('Particle Counts', fontsize=24)
     ax.tick_params(labelsize=22)
     ax.set_axisbelow(True)
@@ -77,11 +77,11 @@ def thrown_particles_figure(rdf, save, mcbranch="mcparticles"):
 
     # calculate kinematics
     get_4vecs = np.vectorize(lambda x, y, z, m: ROOT.Math.PxPyPzMVector(x, y, z, m))
-    fourvecs = get_4vecs(*df[['psx', 'psy', 'psz', 'mass']].values.T)
+    fourvecs = get_4vecs(*dft[['psx', 'psy', 'psz', 'mass']].values.T)
 
-    df.loc[:, 'p'] = [v.P() for v in fourvecs]
-    df.loc[:, 'eta'] = [v.Eta() for v in fourvecs]
-    df.loc[:, 'pt'] = [v.Pt() for v in fourvecs]
+    dft.loc[:, 'p'] = [v.P() for v in fourvecs]
+    dft.loc[:, 'eta'] = [v.Eta() for v in fourvecs]
+    dft.loc[:, 'pt'] = [v.Pt() for v in fourvecs]
 
     # column name, x label, y label, bins
     plots = [
@@ -90,7 +90,7 @@ def thrown_particles_figure(rdf, save, mcbranch="mcparticles"):
         ('pt', r'$P_T$ (GeV)', 'Counts', 50),
     ]
     for ax, (col, xlabel, ylabel, bins) in zip(axs.flat[1:], plots):
-        ax.hist(df[col].values, bins=bins, align='left', ec='k')
+        ax.hist(dft[col].values, bins=bins, align='left', ec='k')
         ax.tick_params(labelsize=22, direction='in', which='both')
         ax.grid(linestyle=':', which='both')
         ax.set_axisbelow(True)
@@ -100,7 +100,7 @@ def thrown_particles_figure(rdf, save, mcbranch="mcparticles"):
     fig.text(0.5, 0.95, 'Thrown Particles', ha='center', fontsize=24)
     fig.savefig(save)
     plt.close(fig)
-
+    return dft
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
