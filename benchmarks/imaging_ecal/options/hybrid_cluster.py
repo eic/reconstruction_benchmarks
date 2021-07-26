@@ -3,7 +3,6 @@ import ROOT
 from Gaudi.Configuration import *
 from GaudiKernel.SystemOfUnits import MeV, mm, cm, mrad, rad, ns
 
-from GaudiKernel.DataObjectHandleBase import DataObjectHandleBase
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 
 from Configurables import PodioInput
