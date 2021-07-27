@@ -47,9 +47,7 @@ do
 done
 set -- "${POSITIONAL[@]}" # restore positional parameters
 
-# export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
-cp benchmarks/imaging_ecal/test_geo.xml ${DETECTOR_PATH}/.
-export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/test_geo.xml
+export CB_EMCAL_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
 
 if [[ ! -n  "${CB_EMCAL_NUMEV}" ]] ; then
   export CB_EMCAL_NUMEV=1000
