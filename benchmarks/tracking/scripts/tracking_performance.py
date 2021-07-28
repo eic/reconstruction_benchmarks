@@ -110,6 +110,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('rec_file', help='Path to reconstruction output file.')
     parser.add_argument('-o', dest='outdir', default='.', help='Output directory.')
+    parser.add_argument('-t', '--nametag', type=str, default='tracking', help='Name tag for output files.')
     parser.add_argument('-m', '--macros', dest='macros', default='rootlogon.C',
             help='Macro files to be loaded by root, separated by \",\".')
     parser.add_argument('--mc-collection', dest='mc', default='mcparticles',
@@ -133,7 +134,7 @@ if __name__ == '__main__':
     load_root_macros(args.macros)
 
     rdf_rec = ROOT.RDataFrame('events', args.rec_file)
-    dfm = thrown_particles_figure(rdf_rec, save=os.path.join(args.outdir, 'thrown_particles.png'), mcbranch=args.mc)
+    dfm = thrown_particles_figure(rdf_rec, save=os.path.join(args.outdir, '{}_thrown_particles.png'.format(args.nametag)), mcbranch=args.mc)
     df = flatten_collection(rdf_rec, args.coll)
     df.rename(columns={c: c.replace(args.coll + '.', '') for c in df.columns}, inplace=True)
 
@@ -197,7 +198,6 @@ if __name__ == '__main__':
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
     ax.set_xlabel(r'$d\theta$ (rad)', fontsize=20)
-    fig.savefig('test.png')
 
     # phi resolution
     ax = axs.flat[3]
@@ -212,5 +212,5 @@ if __name__ == '__main__':
     ax.set_xlabel(r'$d\phi$ (rad)', fontsize=20)
 
     fig.text(0.5, 0.95, 'Barrel Tracker Benchmark (Truth Init.)', fontsize=22, ha='center')
-    fig.savefig(os.path.join(args.outdir, 'tracking_performance.png'))
+    fig.savefig(os.path.join(args.outdir, '{}_performance.png'.format(args.nametag)))
 

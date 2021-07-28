@@ -94,7 +94,7 @@ if 'ana' in procs:
     ana_cmd = ['python', analysis_script, rec_file,
                '--mc-collection', 'mcparticles2',
                '--tracking-collection', 'outputTrackParameters',
-               '-o', 'results']
+               '-o', 'results', '-t', args.nametag]
     return_code = subprocess.run(ana_cmd).returncode
     if return_code is not None and return_code < 0:
         print('ERROR running analysis ({})!'.format(ana))
