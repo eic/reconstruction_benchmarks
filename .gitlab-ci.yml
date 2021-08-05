@@ -68,7 +68,7 @@ include:
   - local: 'benchmarks/imaging_ecal/config.yml'
   - local: 'benchmarks/imaging_shower_ML/config.yml'
   - local: 'benchmarks/full/config.yml'
-
+  - local: 'benchmarks/B0/config.yml'
 
 final_report:
   stage: finish

@@ -1,0 +1,6 @@
+B0_far_forward_protons:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/B0/far_forward_protons.sh
