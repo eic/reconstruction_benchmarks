@@ -19,7 +19,7 @@ if "JUGGLER_DETECTOR_PATH" in os.environ :
 
 geo_service  = GeoSvc("GeoSvc",
         detectors=["{}/{}.xml".format(detector_path, detector_name)])
-podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=DEBUG)
+podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file])#, OutputLevel=DEBUG)
 
 from Configurables import PodioInput
 from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
@@ -73,13 +73,11 @@ ecal_digi = EMCalorimeterDigi("ecal_digi",
 ufsd_digi = UFSDTrackerDigi("ufsd_digi", 
         inputHitCollection="SiTrackerBarrelHits",
         outputHitCollection="SiTrackerBarrelRawHits",
-        timeResolution=8,
-        OutputLevel=DEBUG)
+        timeResolution=8)
 ufsd_digi2 = UFSDTrackerDigi("ufsd_digi2", 
         inputHitCollection="SiTrackerEndcapHits",
         outputHitCollection="SiTrackerEndcapRawHits",
-        timeResolution=8,
-        OutputLevel=DEBUG)
+        timeResolution=8)
 
 #vtx_digi = UFSDTrackerDigi("vtx_digi", 
 #        inputHitCollection="SiVertexBarrelHits",
@@ -232,7 +230,7 @@ ApplicationMgr(
     EvtSel = 'NONE',
     EvtMax   = n_events,
     ExtSvc = [podioevent,geo_service],
-    OutputLevel=DEBUG
+    OutputLevel=INFO
  )
 
 
