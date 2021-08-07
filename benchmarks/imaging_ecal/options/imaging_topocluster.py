@@ -59,7 +59,7 @@ imcaldigi = CalorimeterHitDigi("imcal_digi",
         **daq_setting)
 imcalreco = ImagingPixelReco("imcal_reco",
         # OutputLevel=DEBUG,
-        inputHitCollection="DigiEcalBarrelHits",
+        inputHitCollection=imcaldigi.outputHitCollection,
         outputHitCollection="RecoEcalBarrelHits",
         readoutClass="EcalBarrelHits",
         layerField="layer",
@@ -68,8 +68,8 @@ imcalreco = ImagingPixelReco("imcal_reco",
 
 imcalcluster = ImagingTopoCluster("imcal_cluster",
         # OutputLevel=DEBUG,
-        inputHitCollection="RecoEcalBarrelHits",
-        outputHitCollection="EcalBarrelClusterHits",
+        inputHitCollection=imcalreco.outputHitCollection,
+        outputProtoClusterCollection="EcalBarrelProtoClusters",
         localDistXY=[2.*units.mm, 2*units.mm],
         layerDistEtaPhi=[10*units.mrad, 10*units.mrad],
         neighbourLayersRange=2,
@@ -77,9 +77,11 @@ imcalcluster = ImagingTopoCluster("imcal_cluster",
         minClusterNhits=5)
 clusterreco = ImagingClusterReco("imcal_clreco",
         # OutputLevel=DEBUG,
-        inputHitCollection="EcalBarrelClusterHits",
+        inputHitCollection=imcalcluster.inputHitCollection,
+        inputProtoClusterCollection=imcalcluster.outputProtoClusterCollection,
         outputLayerCollection="EcalBarrelClustersLayers",
         outputClusterCollection="EcalBarrelClusters",
+        outputInfoCollection="EcalBarrelClustersInfo",
         samplingFraction=sf)
 
 out.outputCommands = ["keep *"]

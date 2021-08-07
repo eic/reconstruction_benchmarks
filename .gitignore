@@ -41,3 +41,13 @@ __pycache__/
 calorimeters/test/
 *.d
 *.pcm
+
+# transient directories and files
+setup
+results
+*.root
+fieldmaps
+eic-env.sh
+sim_output
+*.obj
+*.hepmc

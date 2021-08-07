@@ -15,19 +15,19 @@ import argparse
 default_type = {
     'endcap_e': [
         ['endcap_e.py'],
-        ['draw_cluters.py'],
+        ['draw_clusters.py'],
         ['EcalEndcapNClusters']],
     'endcap_i': [
         ['endcap_i.py'],
-        ['draw_cluters.py'],
+        ['draw_clusters.py'],
         ['EcalEndcapPClusters']],
     'barrel': [
         ['barrel.py'],
-        ['draw_cluters.py'],
+        ['draw_clusters.py'],
         ['EcalBarrelClusters']],
 #     'all': [
 #         ['all_ecal.py'],
-#         ['draw_cluters.py'],
+#         ['draw_clusters.py'],
 #         ['EcalEndcapNClusters', 'EcalEndcapPClusters', 'EcalBarrelClusters']],
 }
 

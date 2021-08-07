@@ -20,10 +20,10 @@ import sys
 from utils import *
 
 
-def find_start_layer(grp, min_edep=0.5):
-    ids, edeps = grp.sort_values('layer')[['layer', 'edep']].values.T
-    edeps = np.cumsum(edeps)
-    return min(ids[edeps > min_edep]) if sum(edeps > min_edep) > 0 else -1
+def find_start_layer(grp, min_energy=0.5):
+    ids, energys = grp.sort_values('layer')[['layer', 'energy']].values.T
+    energys = np.cumsum(energys)
+    return min(ids[energys > min_energy]) if sum(energys > min_energy) > 0 else -1
 
 
 # execute this script
@@ -44,9 +44,9 @@ if __name__ == '__main__':
     load_root_macros(args.macros)
     # prepare data
     dfe = get_layers_data(args.file, branch=args.branch)
-    dfe.loc[:, 'total_edep'] = dfe.groupby(['event', 'cluster'])['edep'].transform('sum')
-    # dfe.loc[:, 'efrac'] = dfe['edep']/dfe['total_edep']
-    dfe.loc[:, 'efrac'] = dfe['edep']/(args.energy*1000.)
+    dfe.loc[:, 'total_energy'] = dfe.groupby(['event', 'cluster'])['energy'].transform('sum')
+    # dfe.loc[:, 'efrac'] = dfe['energy']/dfe['total_energy']
+    dfe.loc[:, 'efrac'] = dfe['energy']/(args.energy*1000.)
     # dfe = dfe[dfe['cluster'] == 0]
 
     os.makedirs(args.outdir, exist_ok=True)
@@ -54,7 +54,7 @@ if __name__ == '__main__':
     slayer = dfe.groupby('event').apply(lambda x: find_start_layer(x, 1.0)).astype(int)
     dfe = dfe.merge(slayer.to_frame(name='slayer'), on='event')
     # dfe.loc[:, 'eff_layer'] = dfe['layer'] - dfe['slayer']
-    # prof = dfe[dfe['eff_layer'] > 0].groupby('eff_layer')['edep'].describe()
+    # prof = dfe[dfe['eff_layer'] > 0].groupby('eff_layer')['energy'].describe()
     prof = dfe.groupby('layer')['efrac'].describe()
 
     # print(prof['mean'])
@@ -73,7 +73,7 @@ if __name__ == '__main__':
     ax.set_ylabel('Normalized Counts', fontsize=26)
     ax.text(*bpos, 'Mininum Edep\n' + '{:.1f} MeV'.format(1.0),
             transform=ax.transAxes, fontsize=26, verticalalignment='top', bbox=bprops)
-    fig.savefig(os.path.join(args.outdir, 'edep_start_{}_{}.png'.format(args.type, int(args.energy))))
+    fig.savefig(os.path.join(args.outdir, 'energy_start_{}_{}.png'.format(args.type, int(args.energy))))
 
 
     fig, ax = plt.subplots(figsize=(16, 9), dpi=160)
@@ -90,7 +90,7 @@ if __name__ == '__main__':
     ax.set_ylabel('Energy Deposit Percentage', fontsize=26)
     fig.savefig(os.path.join(args.outdir, 'efrac_{}_{}.png'.format(args.type, int(args.energy))))
 
-    # edep fraction by layers
+    # energy fraction by layers
     layers = np.asarray([
         [1, 5, 8,],
         [10, 15, 20],
@@ -111,7 +111,7 @@ if __name__ == '__main__':
         ax.grid(linestyle=':', which='both')
         # ax.set_xlabel('Energy Deposit (MeV)', fontsize=26)
         # ax.set_ylabel('Normalized Counts', fontsize=26)
-        mean, std = data.describe().loc[['mean', 'std'], 'edep'].values
+        mean, std = data.describe().loc[['mean', 'std'], 'energy'].values
         label = 'Layer {}'.format(layer)
     #            + '\n' + r'$\mu = {:.3f}$ MeV'.format(mean)
     #            + '\n' + r'$\sigma = {:.3f}$ MeV'.format(std)

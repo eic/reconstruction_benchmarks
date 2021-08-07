@@ -26,8 +26,8 @@ import sys
 # note z and x axes are switched
 def draw_hits3d(axis, data, cmap, units=('mm', 'mm', 'mm', 'MeV'), fontsize=24, **kwargs):
     # normalize energy to get colors
-    x, y, z, edep = np.transpose(data)
-    cvals = edep - min(edep) / (max(edep) - min(edep))
+    x, y, z, energy = np.transpose(data)
+    cvals = energy - min(energy) / (max(energy) - min(energy))
     cvals[np.isnan(cvals)] = 1.0
     colors = cmap(cvals)
 
@@ -37,7 +37,7 @@ def draw_hits3d(axis, data, cmap, units=('mm', 'mm', 'mm', 'MeV'), fontsize=24, 
     axis.set_zlabel('x ({})'.format(units[2]), fontsize=fontsize + 2, labelpad=fontsize)
     axis.set_ylabel('y ({})'.format(units[1]), fontsize=fontsize + 2, labelpad=fontsize)
     axis.set_xlabel('z ({})'.format(units[0]), fontsize=fontsize + 2, labelpad=fontsize)
-    cb = plt.colorbar(cm.ScalarMappable(norm=matplotlib.colors.Normalize(vmin=min(edep), vmax=max(edep)), cmap=cmap),
+    cb = plt.colorbar(cm.ScalarMappable(norm=matplotlib.colors.Normalize(vmin=min(energy), vmax=max(energy)), cmap=cmap),
                       ax=axis, shrink=0.85)
     cb.ax.tick_params(labelsize=fontsize)
     cb.ax.get_yaxis().labelpad = fontsize
@@ -158,7 +158,7 @@ if __name__ == '__main__':
         # filter out outliers
         dfc = df[(df['eta'] <= df['eta'].quantile(0.95)) & (df['eta'] >= df['eta'].quantile(0.05)) &
                  (df['phi'] <= df['phi'].quantile(0.95)) & (df['phi'] >= df['phi'].quantile(0.05))]
-        vec = np.average(dfc[['x', 'y', 'z']].values, axis=0, weights=dfc['edep'].values)
+        vec = np.average(dfc[['x', 'y', 'z']].values, axis=0, weights=dfc['energy'].values)
     vec = vec/np.linalg.norm(vec)
 
     # particle line from (0, 0, 0) to the inner Ecal surface
@@ -174,7 +174,7 @@ if __name__ == '__main__':
     # TODO need to implement motion of particles in a field
     # ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
     # draw hits
-    draw_hits3d(ax, df[['x', 'y', 'z', 'edep']].values, cmap, s=5.0)
+    draw_hits3d(ax, df[['x', 'y', 'z', 'energy']].values, cmap, s=5.0)
     draw_cylinder3d(ax, rmin, length, rstride=10, cstride=10, color='royalblue')
     draw_cylinder3d(ax, rmin + thickness, length, rstride=10, cstride=10, color='forestgreen')
     ax.set_zlim(-(rmin + thickness), rmin + thickness)
@@ -191,7 +191,7 @@ if __name__ == '__main__':
     # TODO need to implement motion of particles in a field
     # ax.plot(*pline[[2, 1]], '--', zs=pline[0], color='green')
     # draw hits
-    draw_hits3d(ax, df[['x', 'y', 'z', 'edep']].values, cmap, s=20.0)
+    draw_hits3d(ax, df[['x', 'y', 'z', 'energy']].values, cmap, s=20.0)
     # draw_track_fit(ax, df, stop_layer=args.stop,
     #                scat_kw=dict(color='k', s=50.0), line_kw=dict(linestyle=':', color='k', lw=3))
     # view range
@@ -213,7 +213,7 @@ if __name__ == '__main__':
     eta_rg = np.resize(-np.log(np.tan(vecp[0]/1000./2.)), 2) + np.asarray([-args.topo_range, args.topo_range])/1000.
 
     fig, axs = plt.subplots(1, 2, figsize=(13, 12), dpi=160, gridspec_kw={'wspace':0., 'width_ratios': [12, 1]})
-    ax, sm = draw_heatmap(axs[0], df['eta'].values, df['phi'].values, weights=df['edep'].values,
+    ax, sm = draw_heatmap(axs[0], df['eta'].values, df['phi'].values, weights=df['energy'].values,
                           bins=(np.arange(*eta_rg, step=args.topo_size/1000.), np.arange(*phi_rg, step=args.topo_size)),
                           cmap=cmap, cmin=0., pc_kw=dict(alpha=0.8, edgecolor='k'))
 
