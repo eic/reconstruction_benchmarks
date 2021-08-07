@@ -92,7 +92,7 @@ sim_coll = [
     "TrackerBarrelHits",
     "VertexBarrelHits",
     "VertexEndcapHits",
-    "ForwardRICHHits"
+    "DRICHHits"
 ]
 
 # input and output
@@ -107,8 +107,8 @@ trkcopier = TrkCopier("TrkCopier",
         inputCollection="TrackerBarrelHits",
         outputCollection="TrackerBarrelHits2")
 pmtcopier = PMTCopier("PMTCopier",
-        inputCollection="ForwardRICHHits",
-        outputCollection="ForwardRICHHits2")
+        inputCollection="DRICHHits",
+        outputCollection="DRICHHits2")
 
 # Dummy reconstruction
 dummy = MC2DummyParticle("MC2Dummy",
@@ -504,13 +504,13 @@ parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
 
 
 pmtdigi = PhotoMultiplierDigi("pmtdigi",
-        inputHitCollection="ForwardRICHHits",
-        outputHitCollection="ForwardRICHHitsDigi",
+        inputHitCollection="DRICHHits",
+        outputHitCollection="DRICHHitsDigi",
         quantumEfficiency=[(a*units.eV, b) for a, b in qe_data])
 
 pmtreco = PhotoMultiplierReco("pmtreco",
-        inputHitCollection="ForwardRICHHitsDigi",
-        outputHitCollection="ForwardRICHHitsReco")
+        inputHitCollection="DRICHHitsDigi",
+        outputHitCollection="DRICHHitsReco")
 
 # FIXME
 #richcluster = PhotoRingClusters("richcluster",
