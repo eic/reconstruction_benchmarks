@@ -5,6 +5,13 @@ tracking_central_electrons:
   script:
     - bash benchmarks/tracking/central_electrons.sh
       #allow_failure: true
+      
+multiple_tracks:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/tracking/multiple_tracks.sh
 
 tracking_central_pions:
   extends: .rec_benchmark
@@ -28,16 +35,16 @@ tracking_truth_init_pions:
   script:
     - python benchmarks/tracking/run_tracking_benchmarks.py --options truth_seeded_tracking.py --nametag=truth_pion --particle=pion+ --etamin=-3 --etamax=3 -n 100
 
-tracking_imclust_init_electrons:
-  extends: .rec_benchmark
-  stage: run
-  timeout: 24 hours
-  script:
-    - python benchmarks/tracking/run_tracking_benchmarks.py --options imagingcluster_seeded_tracking.py --nametag=imclust_electron --particle=electron --etamin=-3 --etamax=3 -n 100
-
-tracking_imclust_init_pions:
-  extends: .rec_benchmark
-  stage: run
-  timeout: 24 hours
-  script:
-    - python benchmarks/tracking/run_tracking_benchmarks.py --options imagingcluster_seeded_tracking.py --nametag=imclust_pion --particle=pion+ --etamin=-3 --etamax=3 -n 100
+      #tracking_imclust_init_electrons:
+      #  extends: .rec_benchmark
+      #  stage: run
+      #  timeout: 24 hours
+      #  script:
+      #    - python benchmarks/tracking/run_tracking_benchmarks.py --options imagingcluster_seeded_tracking.py --nametag=imclust_electron --particle=electron --etamin=-3 --etamax=3 -n 100
+      #
+      #tracking_imclust_init_pions:
+      #  extends: .rec_benchmark
+      #  stage: run
+      #  timeout: 24 hours
+      #  script:
+      #    - python benchmarks/tracking/run_tracking_benchmarks.py --options imagingcluster_seeded_tracking.py --nametag=imclust_pion --particle=pion+ --etamin=-3 --etamax=3 -n 100
