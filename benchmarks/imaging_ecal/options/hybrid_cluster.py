@@ -1,8 +1,8 @@
+import json
 import os
 import ROOT
 from Gaudi.Configuration import *
 from GaudiKernel.SystemOfUnits import MeV, mm, cm, mrad, rad, ns
-
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 
 from Configurables import PodioInput
@@ -16,12 +16,17 @@ from Configurables import Jug__Reco__ImagingPixelReco as ImagingPixelReco
 from Configurables import Jug__Reco__ImagingTopoCluster as ImagingTopoCluster
 from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 
+# input arguments from calibration file
+with open('config/emcal_barrel_calibration.json') as f:
+    calib_data = json.load(f)['electron']
+
+print(calib_data)
+
+kwargs = dict()
+kwargs['img_sf'] = float(calib_data['sampling_fraction_img'])
+kwargs['scfi_sf'] = float(calib_data['sampling_fraction_scfi'])
 
 # input arguments through environment variables
-kwargs = dict()
-kwargs['img_sf'] = float(os.environ.get('CB_EMCAL_IMG_SF', '0.01324'))
-kwargs['scfi_sf'] = float(os.environ.get('CB_EMCAL_SCFI_SF', '0.0938'))
-# raise error if not defined
 kwargs['input'] = os.environ['CB_EMCAL_SIM_FILE']
 kwargs['output'] = os.environ['CB_EMCAL_REC_FILE']
 kwargs['compact'] = os.environ['CB_EMCAL_COMPACT_PATH']
