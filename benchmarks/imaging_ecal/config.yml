@@ -3,14 +3,14 @@ imaging_ecal_electrons:
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electron -p "electron" -n 100
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electron -p "electron" -n 500
 
 imaging_ecal_photons:
   extends: .rec_benchmark
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photon -p "photon" -n 100
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photon -p "photon" -n 500
 
 imaging_ecal_pions:
   extends: .rec_benchmark
