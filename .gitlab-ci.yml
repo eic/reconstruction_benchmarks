@@ -59,7 +59,12 @@ common:detector:
     - ln -s "${LOCAL_DATA_PATH}/sim_output" sim_output
     - ln -s "${LOCAL_DATA_PATH}/datasets/data" data
     - ls -lrtha
+<<<<<<< master
     - bash bin/get_calibrations
+=======
+    - curl -sL https://eicweb.phy.anl.gov/EIC/benchmarks/detector_benchmarks/-/jobs/artifacts/master/raw/results/emcal_barrel_calibration.json?job=collect_results:barrel_ecal --output config/emcal_barrel_calibration.json
+    - ls -lrtha sim_output
+>>>>>>> Add the energy scan job at the process stage
   interruptible: true
 
 include: 
