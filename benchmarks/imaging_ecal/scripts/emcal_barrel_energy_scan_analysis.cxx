@@ -5,6 +5,7 @@
 
 #include "ROOT/RDataFrame.hxx"
 #include <iostream>
+#include <fmt/core.h>
 
 #include "dd4pod/CalorimeterHitCollection.h"
 #include "dd4pod/Geant4ParticleCollection.h"
@@ -16,11 +17,17 @@
 #include "eicd/RawCalorimeterHitData.h"
 
 #include "TCanvas.h"
-#include "TF1.h"
-#include "TH1.h"
-#include "TH1D.h"
-#include "TMath.h"
 #include "TStyle.h"
+#include "TMath.h"
+#include "TH1.h"
+#include "TF1.h"
+#include "TH1D.h"
+#include "TGraphErrors.h"
+
+#include "DD4hep/Detector.h"
+#include "DDG4/Geant4Data.h"
+#include "DDRec/CellIDPositionConverter.h"
+
 
 using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
