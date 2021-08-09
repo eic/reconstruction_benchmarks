@@ -51,7 +51,8 @@ imaging_ecal_energy_scan_analysis:
   script:
     - ls -lhtR sim_output/
     - rootls -t sim_output/rec_emcal_barrel_photon_5.root
-    - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
+    - root -b -q 'benchmarks/imaging_ecal/scripts/emcal_barrel_energy_scan_analysis.cxx+("electron")'
+    # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
 
 
 imaging_ecal:results:
