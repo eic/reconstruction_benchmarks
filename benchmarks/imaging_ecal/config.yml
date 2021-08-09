@@ -26,7 +26,21 @@ imaging_ecal_pion0:
   script:
     - bash benchmarks/imaging_ecal/run_imcal_pion0.sh -t imcal_barrel_pion0 -p "pion0" -n 100
 
-imaging_ecal_energy_scan:
+imaging_ecal_energy_scan_e:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  # rules:
+  #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
+  script:
+    - export E_file="sim_output/emcal_barrel_energy_scan_points_${PARTICLE}.txt"
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 750 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
+  parallel:
+    matrix:
+      - ENERGY: ["0.8", "1", "2", "5", "10"]
+        PARTICLE: [electron]
+
+imaging_ecal_energy_scan_ph:
   extends: .rec_benchmark
   stage: run
   timeout: 24 hours
@@ -38,7 +52,7 @@ imaging_ecal_energy_scan:
   parallel:
     matrix:
       - ENERGY: ["0.5", "1", "2", "5", "10"]
-        PARTICLE: [electron, photon]
+        PARTICLE: [photon]
 
 imaging_ecal_energy_scan_analysis_electrons:
   extends: .rec_benchmark
@@ -47,7 +61,7 @@ imaging_ecal_energy_scan_analysis_electrons:
   # rules:
   #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   needs:
-    - ["imaging_ecal_energy_scan"]
+    - ["imaging_ecal_energy_scan_e"]
   script:
     - ls -lhtR sim_output/
     - rootls -t sim_output/rec_emcal_barrel_electron_5.root
@@ -61,7 +75,7 @@ imaging_ecal_energy_scan_analysis_photons:
   # rules:
   #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   needs:
-    - ["imaging_ecal_energy_scan"]
+    - ["imaging_ecal_energy_scan_ph"]
   script:
     - ls -lhtR sim_output/
     - rootls -t sim_output/rec_emcal_barrel_photon_5.root
