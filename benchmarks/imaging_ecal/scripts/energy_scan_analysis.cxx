@@ -80,8 +80,8 @@ void energy_scan_analysis(const char* input_fname = "sim_output/rec_emcal_barrel
                 .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
                 .Define("EClusterImg", Ecluster, {"EcalBarrelClusters"})
                 .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
-                .Define("fsamImg", fsam, {"EclusterImg", "Ethr"})
-                .Define("fsamScFi", fsam, {"EclusterScFi", "Ethr"});
+                .Define("fsamImg", fsam, {"EClusterImg", "Ethr"})
+                .Define("fsamScFi", fsam, {"EClusterScFi", "Ethr"});
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
