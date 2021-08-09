@@ -98,8 +98,8 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
                 .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
                 .Define("EClusterImg", Ecluster, {"EcalBarrelClusters"})
                 .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
-                .Define("fsamImg", fsam, {"EclusterImg", "Ethr"})
-                .Define("fsamScFi", fsam, {"EclusterScFi", "Ethr"});
+                .Define("fsamImg", fsam, {"EClusterImg", "Ethr"})
+                .Define("fsamScFi", fsam, {"EClusterScFi", "Ethr"});
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
