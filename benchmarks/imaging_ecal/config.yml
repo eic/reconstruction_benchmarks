@@ -3,21 +3,21 @@ imaging_ecal_electrons:
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electrons -p "electron" -n 100
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_electron -p "electron" -n 100
 
 imaging_ecal_photons:
   extends: .rec_benchmark
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photons -p "photon" -n 100
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_photon -p "photon" -n 100
 
 imaging_ecal_pions:
   extends: .rec_benchmark
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_pions -p "pion-" -n 100
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_pion -p "pion-" -n 100
 
 imaging_ecal_pion0:
   extends: .rec_benchmark
@@ -30,8 +30,8 @@ imaging_ecal_energy_scan:
   extends: .rec_benchmark
   stage: run
   timeout: 24 hours
-  # rules:
-  #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == true'
+  rules:
+    - if: '$RUN_EXTENDED_RECO_BENCHMARK == true'
   script:
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 100 -p "${PARTICLE}" -e "${ENERGY}"
   parallel:
