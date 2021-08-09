@@ -163,4 +163,4 @@ if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then
     cp ${CB_EMCAL_REC_FILE} results/.
   fi
 fi
-# cp ${CB_EMCAL_REC_FILE} sim_output/.
+cp ${CB_EMCAL_REC_FILE} sim_output/.
