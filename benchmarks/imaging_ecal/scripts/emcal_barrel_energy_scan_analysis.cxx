@@ -107,11 +107,11 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
-  auto hfsamImg = d1.Histo1D({"hfsamImg", "Sampling Fraction; Sampling Fraction; Events", 100, 0.0, 1.5},"fsamImg");
+  auto hfsamImg = d1.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamImg");
   auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 10.0},"ErecScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
-  auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Sampling Fraction; Sampling Fraction; Events", 100, 0.8, 1.2},"fsamScFi");
+  auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamScFi");
 
   // Event Counts
   auto nevents_thrown = d1.Count();
@@ -266,7 +266,7 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
     
   TCanvas* c10 = new TCanvas("c10", "c10", 700, 500);
   c10->cd();
-  gr_fsam.SetTitle("Sampling Fraction Scan;True Energy [GeV];Sampling Fraction [%]");
+  gr_fsam.SetTitle("Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
   gr_fsam.SetMarkerStyle(20);
   gr_fsam.Fit("pol0", "", "", 2., 20.);
   gr_fsam.Draw("APE");
