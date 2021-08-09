@@ -126,3 +126,5 @@ if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
   fi
 fi
 
+cp tracking_geometry.obj results/.
+
