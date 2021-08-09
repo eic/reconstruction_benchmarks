@@ -108,7 +108,6 @@ void energy_scan_analysis(const char* input_fname = "sim_output/rec_emcal_barrel
   hEthr->SetLineColor(kBlue);
   hEthr->DrawClone();
   c1->SaveAs("results/emcal_barrel_electrons_Ethr.png");
-  c1->SaveAs("results/emcal_barrel_electrons_Ethr.pdf");
 
   TCanvas* c2 = new TCanvas("c2", "c2", 700, 500);
   c2->SetLogy(1);
@@ -117,16 +116,14 @@ void energy_scan_analysis(const char* input_fname = "sim_output/rec_emcal_barrel
   hErecImg->SetLineColor(kBlue);
   hErecImg->DrawClone();
   c2->SaveAs("results/emcal_barrel_electrons_ErecImg.png");
-  c2->SaveAs("results/emcal_barrel_electrons_ErecImg.pdf");
 
-  // TCanvas* c3 = new TCanvas("c3", "c3", 700, 500);
-  // c3->SetLogy(1);
-  // hErecZ->GetYaxis()->SetTitleOffset(1.4);
-  // hErecZ->SetLineWidth(2);
-  // hErecZ->SetLineColor(kBlue);
-  // hErecZ->DrawClone();
-  // c3->SaveAs("results/emcal_electrons_ErecZ.png");
-  // c3->SaveAs("results/emcal_electrons_ErecZ.pdf");
+  TCanvas* c3 = new TCanvas("c3", "c3", 700, 500);
+  c3->SetLogy(1);
+  hErecScFi->GetYaxis()->SetTitleOffset(1.4);
+  hErecScFi->SetLineWidth(2);
+  hErecScFi->SetLineColor(kBlue);
+  hErecScFi->DrawClone();
+  c3->SaveAs("results/emcal_barrel_electrons_ErecScFi.png");
 
   // TCanvas* c4 = new TCanvas("c4", "c4", 700, 500);
   // c4->SetLogy(1);
@@ -139,24 +136,43 @@ void energy_scan_analysis(const char* input_fname = "sim_output/rec_emcal_barrel
 
   TCanvas* c5 = new TCanvas("c5", "c5", 700, 500);
   c5->SetLogy(1);
-  hEclusterScFi->GetYaxis()->SetTitleOffset(1.4);
-  hEclusterScFi->SetLineWidth(2);
-  hEclusterScFi->SetLineColor(kBlue);
-  hEclusterScFi->DrawClone();
+  hEClusterScFi->GetYaxis()->SetTitleOffset(1.4);
+  hEClusterScFi->SetLineWidth(2);
+  hEClusterScFi->SetLineColor(kBlue);
+  hEClusterScFi->DrawClone();
   c5->SaveAs("results/emcal_barrel_electrons_EclusterScFi.png");
-  c5->SaveAs("results/emcal_barrel_electrons_EclusterScFi.pdf");
 
-  // TCanvas* c6 = new TCanvas("c6", "c6", 700, 500);
-  // c6->SetLogy(1);
-  // hfsam->GetYaxis()->SetTitleOffset(1.4);
-  // hfsam->SetLineWidth(2);
-  // hfsam->SetLineColor(kBlue);
-  // hfsam->Fit("gaus", "", "", 0.01, 0.1);
-  // // From emcal_barrel_pions_analysis.cxx
-  // // Commented out for now as giving issues with new container (S. Joosten)
-  // // hfsam->GetFunction("gaus")->SetLineWidth(2);
-  // // hfsam->GetFunction("gaus")->SetLineColor(kRed);
-  // hfsam->DrawClone();
-  // c6->SaveAs("results/emcal_barrel_electrons_fsam.png");
-  // c6->SaveAs("results/emcal_barrel_electrons_fsam.pdf");
+  TCanvas* c6 = new TCanvas("c6", "c6", 700, 500);
+  c6->SetLogy(1);
+  hEClusterImg->GetYaxis()->SetTitleOffset(1.4);
+  hEClusterImg->SetLineWidth(2);
+  hEClusterImg->SetLineColor(kBlue);
+  hEClusterImg->DrawClone();
+  c6->SaveAs("results/emcal_barrel_electrons_EclusterImg.png");
+
+  TCanvas* c7 = new TCanvas("c7", "c7", 700, 500);
+  c7->SetLogy(1);
+  hfsamScFi->GetYaxis()->SetTitleOffset(1.4);
+  hfsamScFi->SetLineWidth(2);
+  hfsamScFi->SetLineColor(kBlue);
+  hfsamScFi->Fit("gaus", "", "", 0.01, 0.1);
+  // From emcal_barrel_pions_analysis.cxx
+  // Commented out for now as giving issues with new container (S. Joosten)
+  // hfsam->GetFunction("gaus")->SetLineWidth(2);
+  // hfsam->GetFunction("gaus")->SetLineColor(kRed);
+  hfsamScFi->DrawClone();
+  c7->SaveAs("results/emcal_barrel_electrons_fsamScFi.png");
+
+  TCanvas* c8 = new TCanvas("c8", "c8", 700, 500);
+  c8->SetLogy(1);
+  hfsamImg->GetYaxis()->SetTitleOffset(1.4);
+  hfsamImg->SetLineWidth(2);
+  hfsamImg->SetLineColor(kBlue);
+  hfsamImg->Fit("gaus", "", "", 0.01, 0.1);
+  // From emcal_barrel_pions_analysis.cxx
+  // Commented out for now as giving issues with new container (S. Joosten)
+  // hfsam->GetFunction("gaus")->SetLineWidth(2);
+  // hfsam->GetFunction("gaus")->SetLineColor(kRed);
+  hfsamImg->DrawClone();
+  c8->SaveAs("results/emcal_barrel_electrons_fsamImg.png");
 }
