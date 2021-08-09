@@ -7,6 +7,7 @@ function print_the_help {
   echo "  OPTIONS: "
   echo "    -n,--nevents     Number of events"
   echo "    -t,--nametag     name tag"
+  echo "    -e,--nametag     energy in GeV"  
   echo "    -p,--particle    particle type"
   echo "                     allowed types: pion0, pion+, pion-, kaon0, kaon+, kaon-, proton, neutron, electron, positron, photon"
   exit
@@ -29,6 +30,11 @@ do
       ;;
     -p|--particle)
       particle="$2"
+      shift # past argument
+      shift # past value
+      ;;
+    -e|--energy)
+      export CB_EMCAL_ENERGY="$2"
       shift # past argument
       shift # past value
       ;;
