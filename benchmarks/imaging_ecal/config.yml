@@ -31,7 +31,7 @@ imaging_ecal_energy_scan:
   stage: run
   timeout: 24 hours
   rules:
-    - if: '$RUN_EXTENDED_RECO_BENCHMARK == true'
+    - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   script:
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 100 -p "${PARTICLE}" -e "${ENERGY}"
   parallel:
