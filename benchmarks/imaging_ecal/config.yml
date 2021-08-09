@@ -39,18 +39,18 @@ imaging_ecal_energy_scan:
       - ENERGY: ["1", "2", "5"]
         PARTICLE: [electron, photon]
 
-imaging_ecal_energy_scan_analysis:
-  extends: .rec_benchmark
-  stage: process
-  timeout: 24 hours
-  # rules:
-  #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
-  needs:
-    - ["imaging_ecal_energy_scan"]
-  script:
-    - ls -lhtR sim_output/
-    - rootls -t sim_output/rec_emcal_barrel_photon_5.root
-    # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
+# imaging_ecal_energy_scan_analysis:
+#   extends: .rec_benchmark
+#   stage: process
+#   timeout: 24 hours
+#   # rules:
+#   #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
+#   needs:
+#     - ["imaging_ecal_energy_scan"]
+#   script:
+#     - ls -lhtR sim_output/
+#     - rootls -t sim_output/rec_emcal_barrel_photon_5.root
+#     # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
 
 
 imaging_ecal:results:
