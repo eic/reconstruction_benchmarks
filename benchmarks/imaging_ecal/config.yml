@@ -37,6 +37,13 @@ imaging_ecal_energy_scan:
   parallel:
     matrix:
       - ENERGY: ["1", "2", "5"]
-        PARTICLE: ["electron", "photon"]
+        PARTICLE: [electron, photon]
+
+imaging_ecal:results:
+  extends: .rec_benchmark
+  stage: collect
+  needs: [imaging_ecal_energy_scan, imaging_ecal_pion0, imaging_ecal_pions, imaging_ecal_photons, imaging_ecal_electrons]
+  script:
+    - ls -lrth
 
 
