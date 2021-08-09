@@ -156,7 +156,6 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
-cp ${CB_EMCAL_REC_FILE} sim_output/.
 root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
 if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then
   # file must be less than 10 MB to upload
@@ -164,4 +163,4 @@ if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then
     cp ${CB_EMCAL_REC_FILE} results/.
   fi
 fi
-
+# cp ${CB_EMCAL_REC_FILE} sim_output/.
