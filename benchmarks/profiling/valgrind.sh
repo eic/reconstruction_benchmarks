@@ -1,12 +1,15 @@
 #!/bin/bash
 
 # Common setup
-source setup.sh
+source $(dirname ${0})/setup.sh
 
 # Directory for results
 mkdir -p results/profiling/valgrind
 
 export JUGGLER_LOG_FILE=results/profiling/valgrind/${JUGGLER_REC_FILE/.root/.valgrind.log}
+
+# Run only 10 events
+export JUGGLER_N_EVENTS=10
 
 # Run Juggler in valgrind
 gaudirun.py --profilerName=valgrindmemcheck --profilerOutput=${JUGGLER_LOG_FILE} \
