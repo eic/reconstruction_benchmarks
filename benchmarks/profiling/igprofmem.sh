@@ -6,8 +6,8 @@ source $(dirname ${0})/setup.sh
 # Directory for results
 mkdir -p results/profiling/igprofmem
 
-export JUGGLER_LOG_FILE=results/profiling/igprofmem/${JUGGLER_REC_FILE/.root/.igprofmem.log.gz}
-export JUGGLER_REP_FILE=results/profiling/igprofmem/${JUGGLER_REC_FILE/.root/.igprofmem.report.txt}
+export JUGGLER_LOG_FILE=results/profiling/igprofmem/$(basename ${JUGGLER_REC_FILE/.root/.igprofmem.log.gz})
+export JUGGLER_REP_FILE=results/profiling/igprofmem/$(basename ${JUGGLER_REC_FILE/.root/.igprofmem.report.txt})
 
 # Run Juggler in valgrind
 gaudirun.py --profilerName=igprofMem --profilerOutput=${JUGGLER_LOG_FILE} \
