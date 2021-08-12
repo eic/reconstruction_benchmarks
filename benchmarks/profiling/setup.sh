@@ -15,8 +15,8 @@ if [[ ! -n "${DETECTOR_PATH}" ]] ; then
 fi
 
 export JUGGLER_FILE_NAME_TAG="profiling"
-export JUGGLER_SIM_FILE="results/data/sim_${JUGGLER_FILE_NAME_TAG}.root"
-export JUGGLER_REC_FILE="results/data/rec_${JUGGLER_FILE_NAME_TAG}.root"
+export JUGGLER_SIM_FILE="data/sim_${JUGGLER_FILE_NAME_TAG}.root"
+export JUGGLER_REC_FILE="data/rec_${JUGGLER_FILE_NAME_TAG}.root"
 
 # Using 'full' reconstructions for profiling
 export OPTION_DIR=benchmarks/full/options
