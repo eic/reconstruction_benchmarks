@@ -107,7 +107,7 @@ vtx_ec_reco = TrackerHitReconstruction("vtx_ec_reco",
 algorithms.append( vtx_ec_reco )
 
 trk_hit_col = TrackingHitsCollector2("trk_hit_col",
-        inputHits=[trk_b_reco.outputHitCollection, trk_ec_reco.outputHitCollection, vtx_b_reco.outputHitCollection, vtx_ec_reco.outputHitCollection], 
+        inputTrackingHits=[trk_b_reco.outputHitCollection, trk_ec_reco.outputHitCollection, vtx_b_reco.outputHitCollection, vtx_ec_reco.outputHitCollection], 
         trackingHits="trackingHits")
 algorithms.append( trk_hit_col )
 
