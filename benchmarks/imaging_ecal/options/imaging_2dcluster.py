@@ -96,7 +96,7 @@ podout.outputCommands = ['keep *']
 ApplicationMgr(
     TopAlg=[podin, mccopier,
         imcal_barrel_digi, imcal_barrel_reco,
-        imcal_barrel_merger,
+        imcal_barrel_merger, imcal_barrel_cl,
         podout],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],
