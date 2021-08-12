@@ -35,7 +35,8 @@ sim_colls = [
     "TrackerBarrelHits",
     "VertexBarrelHits",
     "VertexEndcapHits",
-    "EcalBarrelHits"
+    "EcalBarrelHits",
+    "GEMTrackerEndcapHits"
 ]
 podin = PodioInput("PodioReader", collections=sim_colls)
 podout = PodioOutput("out", filename=output_rec)
@@ -64,6 +65,11 @@ vtx_ec_digi = TrackerDigi("vtx_ec_digi",
         outputHitCollection="VertexEndcapRawHits",
         timeResolution=8)
 
+gem_ec_digi = TrackerDigi("gem_ec_digi",
+        inputHitCollection="GEMTrackerEndcapHits",
+        outputHitCollection="GEMTrackerEndcapRawHits",
+        timeResolution=10)
+
 # Tracker and vertex reconstruction
 trk_b_reco = TrackerReco("trk_b_reco",
         inputHitCollection = trk_b_digi.outputHitCollection,
@@ -80,6 +86,10 @@ vtx_b_reco = TrackerReco("vtx_b_reco",
 vtx_ec_reco = TrackerReco("vtx_ec_reco",
         inputHitCollection = vtx_ec_digi.outputHitCollection,
         outputHitCollection="VertexEndcapRecHits")
+
+gem_ec_reco = TrackerReco("gem_ec_reco",
+        inputHitCollection=gem_ec_digi.outputHitCollection,
+        outputHitCollection="GEMTrackerEndcapRecHits")
 
 sourcelinker = TrackerSourcesLinker("trk_srcslnkr",
         inputHitCollections=["VertexBarrelRecHits", "TrackerBarrelRecHits"],
@@ -118,8 +128,8 @@ podout.outputCommands = [
 
 ApplicationMgr(
     TopAlg = [podin, mccopier,
-              trk_b_digi, trk_ec_digi, vtx_b_digi, vtx_ec_digi,
-              trk_b_reco, trk_ec_reco, vtx_b_reco, vtx_ec_reco,
+              trk_b_digi, trk_ec_digi, vtx_b_digi, vtx_ec_digi, gem_ec_digi,
+              trk_b_reco, trk_ec_reco, vtx_b_reco, vtx_ec_reco, gem_ec_reco,
               sourcelinker,
               truth_trk_init,
               trk_find_alg, parts_from_fit,

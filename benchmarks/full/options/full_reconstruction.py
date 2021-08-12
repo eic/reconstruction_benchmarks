@@ -99,6 +99,7 @@ sim_coll = [
     "HcalEndcapNHits",
     "TrackerEndcapHits",
     "TrackerBarrelHits",
+    "GEMTrackerEndcapHits",
     "VertexBarrelHits",
     "VertexEndcapHits",
     "DRICHHits"
@@ -447,6 +448,11 @@ vtx_ec_digi = TrackerDigi("vtx_ec_digi",
         outputHitCollection="VertexEndcapRawHits",
         timeResolution=8)
 
+gem_ec_digi = TrackerDigi("gem_ec_digi",
+        inputHitCollection="GEMTrackerEndcapHits",
+        outputHitCollection="GEMTrackerEndcapRawHits",
+        timeResolution=10)
+
 # Tracker and vertex reconstruction
 trk_b_reco = TrackerHitReconstruction("trk_b_reco",
         inputHitCollection = trk_b_digi.outputHitCollection,
@@ -463,6 +469,11 @@ vtx_b_reco = TrackerHitReconstruction("vtx_b_reco",
 vtx_ec_reco = TrackerHitReconstruction("vtx_ec_reco",
         inputHitCollection = vtx_ec_digi.outputHitCollection,
         outputHitCollection="VertexEndcapRecHits")
+
+gem_ec_reco = TrackerHitReconstruction("gem_ec_digi",
+        inputHitCollection=gem_ec_digi.outputHitCollection,
+        outputHitCollection="GEMTrackerEndcapRecHits",
+        timeResolution=10)
 
 # Hit Source linker
 sourcelinker = TrackerSourcesLinker("trk_srcslnkr",
