@@ -113,11 +113,11 @@ FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
 python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${CB_EMCAL_SIM_FILE} ${CB_EMCAL_REC_FILE} -o results \
     --collections "EcalBarrelImagingClusters"
 
-root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
-if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then
-  # file must be less than 10 MB to upload
-  if [[ "${root_filesize}" -lt "10000000" ]] ; then
-    cp ${CB_EMCAL_REC_FILE} results/.
-  fi
-fi
+# root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
+# if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then
+#   # file must be less than 10 MB to upload
+#   if [[ "${root_filesize}" -lt "10000000" ]] ; then
+#     cp ${CB_EMCAL_REC_FILE} results/.
+#   fi
+# fi
 
