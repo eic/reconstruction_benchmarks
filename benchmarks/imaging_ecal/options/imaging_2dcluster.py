@@ -57,6 +57,7 @@ imcal_barrel_digi = CalHitDigi('imcal_barrel_digi',
         **imcal_barrel_daq)
 
 imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
+        OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_digi.outputHitCollection,
         outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=5.0,
