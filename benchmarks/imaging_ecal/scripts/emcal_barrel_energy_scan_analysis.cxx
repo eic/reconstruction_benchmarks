@@ -94,24 +94,36 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   auto d1 = d0.Define("Ethr", Ethr, {"mcparticles2"})
                 .Define("ErecImg", Erec, {"RecoEcalBarrelHits"})
                 .Define("ErecScFi", Erec, {"EcalBarrelScFiHitsReco"})
+                .Define("EdigiImg", Erec, {"DigiEcalBarrelHits"})
+                .Define("EdigiScFi", Erec, {"EcalBarrelScFiHitsDigi"})
                 .Define("NClusterImg", ncluster, {"EcalBarrelClusters"})
                 .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
                 .Define("EClusterImg", Ecluster, {"EcalBarrelClusters"})
                 .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
-                .Define("fsamImg", fsam, {"EClusterImg", "Ethr"})
-                .Define("fsamScFi", fsam, {"EClusterScFi", "Ethr"});
+                .Define("fsamRecImg", fsam, {"ErecImg", "Ethr"})
+                .Define("fsamRecScFi", fsam, {"ErecScFi", "Ethr"})
+                .Define("fsamDigiImg", fsam, {"EdigiImg", "Ethr"})
+                .Define("fsamDigiScFi", fsam, {"EdigiScFi", "Ethr"})
+                .Define("fsamClusterImg", fsam, {"EClusterImg", "Ethr"})
+                .Define("fsamClusterScFi", fsam, {"EClusterScFi", "Ethr"});
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  //auto hNhits =d1.Histo1D({"hNhits", "Number of hits per events; Number of hits; Events", 100, 0.0, 2000.0},"nhits");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
-  auto hfsamImg = d1.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamImg");
-  auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 10.0},"ErecScFi");
+  auto hfsamImg = d1.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamClusterImg");
+  auto hfsamRecImg = d1.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
+  auto hfsamDigiImg = d1.Histo1D({"hfsamDigiImg", "Digi Hits Energy/E true; Digi Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamDigiImg");
+
+  auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"ErecScFi");
+  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"EdigiScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
-  auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamScFi");
+  auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
+  auto hfsamRecScFi = d1.Histo1D({"hfsamRecScFi", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi");
+  auto hfsamDigiScFi = d1.Histo1D({"hfsamDigiScFi", "Digi Hits Energy/E true; Digi Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamDigiScFi");
 
   // Event Counts
   auto nevents_thrown = d1.Count();
@@ -126,21 +138,53 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEthr->DrawClone();
   c1->SaveAs("results/emcal_barrel_electrons_Ethr.png");
 
-  TCanvas* c2 = new TCanvas("c2", "c2", 700, 500);
-  c2->SetLogy(1);
+  TCanvas* c2 = new TCanvas("c2", "c2", 1400, 1000);
+  c2->Divide(2,2);
+  c2->cd(1);
+  hEdigiImg->GetYaxis()->SetTitleOffset(1.4);
+  hEdigiImg->SetLineWidth(2);
+  hEdigiImg->SetLineColor(kBlue);
+  hEdigiImg->DrawClone();
+  c2->cd(2);
+  hEdigiScFi->GetYaxis()->SetTitleOffset(1.4);
+  hEdigiScFi->SetLineWidth(2);
+  hEdigiScFi->SetLineColor(kBlue);
+  hEdigiScFi->DrawClone();
+  c2->cd(3);
   hErecImg->GetYaxis()->SetTitleOffset(1.4);
   hErecImg->SetLineWidth(2);
   hErecImg->SetLineColor(kBlue);
   hErecImg->DrawClone();
-  c2->SaveAs("results/emcal_barrel_electrons_ErecImg.png");
-
-  TCanvas* c3 = new TCanvas("c3", "c3", 700, 500);
-  c3->SetLogy(1);
+  c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);
   hErecScFi->SetLineColor(kBlue);
   hErecScFi->DrawClone();
-  c3->SaveAs("results/emcal_barrel_electrons_ErecScFi.png");
+  save_canvas(c2, "E_digi_rec", E_label, particle_label);
+
+  TCanvas* c3 = new TCanvas("c3", "c3", 1400, 1000);
+  c3->Divide(2,2);
+  c3->cd(1);
+  hfsamDigiImg->GetYaxis()->SetTitleOffset(1.4);
+  hfsamDigiImg->SetLineWidth(2);
+  hfsamDigiImg->SetLineColor(kBlue);
+  hfsamDigiImg->DrawClone();
+  c3->cd(2);
+  hfsamDigiScFi->GetYaxis()->SetTitleOffset(1.4);
+  hfsamDigiScFi->SetLineWidth(2);
+  hfsamDigiScFi->SetLineColor(kBlue);
+  hfsamDigiScFi->DrawClone();
+  c3->cd(3);
+  hfsamRecImg->GetYaxis()->SetTitleOffset(1.4);
+  hfsamRecImg->SetLineWidth(2);
+  hfsamRecImg->SetLineColor(kBlue);
+  hfsamRecImg->DrawClone();
+  c3->cd(4);
+  hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
+  hfsamRecScFi->SetLineWidth(2);
+  hfsamRecScFi->SetLineColor(kBlue);
+  hfsamRecScFi->DrawClone();
+  save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
 
   // TCanvas* c4 = new TCanvas("c4", "c4", 700, 500);
   // c4->SetLogy(1);
@@ -157,7 +201,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEClusterScFi->SetLineWidth(2);
   hEClusterScFi->SetLineColor(kBlue);
   hEClusterScFi->DrawClone();
-  c5->SaveAs("results/emcal_barrel_electrons_EclusterScFi.png");
+  save_canvas(c5, "EClusterSCFi", E_label, particle_label);
 
   TCanvas* c6 = new TCanvas("c6", "c6", 700, 500);
   c6->SetLogy(1);
@@ -165,7 +209,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEClusterImg->SetLineWidth(2);
   hEClusterImg->SetLineColor(kBlue);
   hEClusterImg->DrawClone();
-  c6->SaveAs("results/emcal_barrel_electrons_EclusterImg.png");
+  save_canvas(c6, "EClusterImg", E_label, particle_label);
 
 {
   TCanvas* c8 = new TCanvas("c8", "c8", 700, 500);
@@ -185,7 +229,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   double sigma = gaus->GetParameter(2);
   double mean_err = gaus->GetParError(1);
   double sigma_err = gaus->GetParError(2);
-  c8->SaveAs("results/emcal_barrel_electrons_fsamImg.png");
+  save_canvas(c8, "fsamClusterImg", E_label, particle_label);
 }
 
 { 
@@ -207,7 +251,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   double sigma = gaus->GetParameter(2);
   double mean_err = gaus->GetParError(1);
   double sigma_err = gaus->GetParError(2);
-  save_canvas(c7, "fsamScFi", E_label, particle_label);
+  save_canvas(c7, "fsamClusterScFi", E_label, particle_label);
   return std::make_tuple(mean, sigma, mean_err, sigma_err);
 }
 
