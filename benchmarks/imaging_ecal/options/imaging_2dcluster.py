@@ -66,13 +66,13 @@ imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
 
 # merge hits to eta, phi bins
 imcal_barrel_merger = CalHitsProj('imcal_barrel_merger',
-        # OutputLevel=DEBUG,
+        OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_reco.outputHitCollection,
         outputHitCollection='EcalBarrelImagingHitsMerge',
         gridSizes=[0.004, 0.004*rad])
 
 imcal_barrel_cl = IslandCluster('imcal_barrel_cl',
-        # OutputLevel=DEBUG,
+        OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_merger.outputHitCollection,
         outputProtoClusterCollection='EcalBarrelImagingProtoClusters',
         minClusterCenterEdep=1.*MeV,
@@ -81,7 +81,7 @@ imcal_barrel_cl = IslandCluster('imcal_barrel_cl',
         globalDistEtaPhi=[0.005, 0.005*rad])
 
 imcal_barrel_clreco = RecoCoG('imcal_barrel_clreco',
-        # OutputLevel=DEBUG,
+        OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_cl.inputHitCollection,
         inputProtoClusterCollection = imcal_barrel_cl.outputProtoClusterCollection,
         outputClusterCollection='EcalBarrelImagingClusters',
