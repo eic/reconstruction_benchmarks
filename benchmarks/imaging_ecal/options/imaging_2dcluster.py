@@ -17,7 +17,7 @@ with open('config/emcal_barrel_calibration.json') as f:
     calib_data = json.load(f)['electron']
 
 kwargs = dict()
-kwargs['sf'] = float(calib_data['sampling_fraction_scfi'])
+kwargs['img_sf'] = float(calib_data['sampling_fraction_img'])
 
 # input arguments through environment variables
 kwargs['input'] = os.environ.get('CB_EMCAL_SIM_FILE', '../topside/barrel_pion0_5GeV.root')
@@ -80,7 +80,7 @@ imcal_barrel_clreco = RecoCoG('imcal_barrel_clreco',
         outputClusterCollection='EcalBarrelClusters',
         outputInfoCollection='EcalBarrelClustersInfo',
         logWeightBase=6.2,
-        samplingFraction=kwargs['sf'])
+        samplingFraction=kwargs['img_sf'])
 
 
 podout.outputCommands = ['keep *']
