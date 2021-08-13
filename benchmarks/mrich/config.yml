@@ -16,7 +16,8 @@ rec:mrich:
   stage: benchmarks1
   variables:
     JUGGLER_SIM_FILE: "sim_output/sim_pid_backward_${PARTICLE}_5GeV.root"
-    JUGGLER_REC_FILE: "rec_output/sim_pid_backward_${PARTICLE}_5GeV.root"    
+    JUGGLER_REC_FILE: "rec_output/sim_pid_backward_${PARTICLE}_5GeV.root"
+  needs: ["sim:backward"]
   script:
     - gaudirun.py benchmarks/mrich/options/mrich_reco.py
   parallel:
