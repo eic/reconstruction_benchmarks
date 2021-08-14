@@ -107,11 +107,13 @@ vtx_ec_reco = TrackerHitReconstruction("vtx_ec_reco",
 algorithms.append( vtx_ec_reco )
 
 trk_hit_col = TrackingHitsCollector("trk_hit_col",
-        inputTrackingHits=[trk_b_reco.outputHitCollection,
-            trk_ec_reco.outputHitCollection,
-            vtx_b_reco.outputHitCollection,
-            vtx_ec_reco.outputHitCollection],
-        trackingHits="trackingHits")
+        inputRecTrackerHits=[
+            str(trk_b_reco.outputHitCollection),
+            str(trk_ec_reco.outputHitCollection),
+            str(vtx_b_reco.outputHitCollection),
+            str(vtx_ec_reco.outputHitCollection)],
+        trackingHits="trackingHits",
+        OutputLevel=DEBUG)
 algorithms.append( trk_hit_col )
 
 # Hit Source linker 
@@ -179,6 +181,6 @@ ApplicationMgr(
     EvtSel = 'NONE',
     EvtMax   = n_events,
     ExtSvc = [podioevent,geo_service],
-    OutputLevel=WARNING
+    OutputLevel=DEBUG
  )
 
