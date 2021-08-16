@@ -34,7 +34,7 @@ imaging_ecal_energy_scan_e:
   #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   script:
     - export E_file="sim_output/emcal_barrel_energy_scan_points_${PARTICLE}.txt"
-    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 750 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
+    - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 100 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
   parallel:
     matrix:
       - ENERGY: ["0.8", "1", "2"]
@@ -64,7 +64,7 @@ imaging_ecal_energy_scan_analysis_electrons:
     - ["imaging_ecal_energy_scan_e"]
   script:
     - ls -lhtR sim_output/
-    - rootls -t sim_output/rec_emcal_barrel_electron_5.root
+    - rootls -t sim_output/rec_emcal_barrel_electron_1.root
     - root -b -q 'benchmarks/imaging_ecal/scripts/emcal_barrel_energy_scan_analysis.cxx+("electron")'
     # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
 
