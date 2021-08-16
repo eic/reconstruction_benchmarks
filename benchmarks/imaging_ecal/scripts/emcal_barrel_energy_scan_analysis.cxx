@@ -169,10 +169,10 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   TCanvas* c3 = new TCanvas("c3", "c3", 1400, 500);
   c3->Divide(2,1);
   c3->cd(1);
-  hfsamDigiScFi->GetYaxis()->SetTitleOffset(1.4);
-  hfsamDigiScFi->SetLineWidth(2);
-  hfsamDigiScFi->SetLineColor(kBlue);
-  hfsamDigiScFi->DrawClone();
+  hfsamRecImg->GetYaxis()->SetTitleOffset(1.4);
+  hfsamRecImg->SetLineWidth(2);
+  hfsamRecImg->SetLineColor(kBlue);
+  hfsamRecImg->DrawClone();
   c3->cd(2);
   hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecScFi->SetLineWidth(2);
