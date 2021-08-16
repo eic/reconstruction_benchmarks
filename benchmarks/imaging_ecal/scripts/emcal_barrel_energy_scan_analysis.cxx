@@ -74,6 +74,14 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
     return total_edep;
   };
 
+  // Digitized Energy [GeV]
+  auto Edigi = [](const std::vector<eic::RawCalorimeterHitData>& evt) {
+    auto amplitude = 0.0;
+    for (const auto& i: evt)
+      amplitude += i.amplitude;
+    return amplitude;
+  };
+
   // Number of Clusters
   auto ncluster = [](const std::vector<eic::ClusterData>& evt) { return (int)evt.size(); };
 
@@ -94,36 +102,32 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   auto d1 = d0.Define("Ethr", Ethr, {"mcparticles2"})
                 .Define("ErecImg", Erec, {"RecoEcalBarrelHits"})
                 .Define("ErecScFi", Erec, {"EcalBarrelScFiHitsReco"})
-                .Define("EdigiImg", Erec, {"DigiEcalBarrelHits"})
-                .Define("EdigiScFi", Erec, {"EcalBarrelScFiHitsDigi"})
+                .Define("EdigiImg", Edigi, {"DigiEcalBarrelHits"})
+                .Define("EdigiScFi", Edigi, {"EcalBarrelScFiHitsDigi"})
                 .Define("NClusterImg", ncluster, {"EcalBarrelClusters"})
                 .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
                 .Define("EClusterImg", Ecluster, {"EcalBarrelClusters"})
                 .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
                 .Define("fsamRecImg", fsam, {"ErecImg", "Ethr"})
                 .Define("fsamRecScFi", fsam, {"ErecScFi", "Ethr"})
-                .Define("fsamDigiImg", fsam, {"EdigiImg", "Ethr"})
-                .Define("fsamDigiScFi", fsam, {"EdigiScFi", "Ethr"})
                 .Define("fsamClusterImg", fsam, {"EClusterImg", "Ethr"})
                 .Define("fsamClusterScFi", fsam, {"EClusterScFi", "Ethr"});
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"EdigiImg");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 500, 0.0, 0.5},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
   auto hfsamImg = d1.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamClusterImg");
   auto hfsamRecImg = d1.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
-  auto hfsamDigiImg = d1.Histo1D({"hfsamDigiImg", "Digi Hits Energy/E true; Digi Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamDigiImg");
 
   auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"ErecScFi");
-  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"EdigiScFi");
+  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 500, 0.0, 15.0},"EdigiScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
   auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
   auto hfsamRecScFi = d1.Histo1D({"hfsamRecScFi", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi");
-  auto hfsamDigiScFi = d1.Histo1D({"hfsamDigiScFi", "Digi Hits Energy/E true; Digi Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamDigiScFi");
 
   // Event Counts
   auto nevents_thrown = d1.Count();
@@ -162,38 +166,19 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hErecScFi->DrawClone();
   save_canvas(c2, "E_digi_rec", E_label, particle_label);
 
-  TCanvas* c3 = new TCanvas("c3", "c3", 1400, 1000);
-  c3->Divide(2,2);
+  TCanvas* c3 = new TCanvas("c3", "c3", 1400, 500);
+  c3->Divide(2,1);
   c3->cd(1);
-  hfsamDigiImg->GetYaxis()->SetTitleOffset(1.4);
-  hfsamDigiImg->SetLineWidth(2);
-  hfsamDigiImg->SetLineColor(kBlue);
-  hfsamDigiImg->DrawClone();
-  c3->cd(2);
   hfsamDigiScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamDigiScFi->SetLineWidth(2);
   hfsamDigiScFi->SetLineColor(kBlue);
   hfsamDigiScFi->DrawClone();
-  c3->cd(3);
-  hfsamRecImg->GetYaxis()->SetTitleOffset(1.4);
-  hfsamRecImg->SetLineWidth(2);
-  hfsamRecImg->SetLineColor(kBlue);
-  hfsamRecImg->DrawClone();
-  c3->cd(4);
+  c3->cd(2);
   hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecScFi->SetLineWidth(2);
   hfsamRecScFi->SetLineColor(kBlue);
   hfsamRecScFi->DrawClone();
   save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
-
-  // TCanvas* c4 = new TCanvas("c4", "c4", 700, 500);
-  // c4->SetLogy(1);
-  // hNCluster->GetYaxis()->SetTitleOffset(1.6);
-  // hNCluster->SetLineWidth(2);
-  // hNCluster->SetLineColor(kBlue);
-  // hNCluster->DrawClone();
-  // c4->SaveAs("results/emcal_barrel_electrons_ncluster.png");
-  // c4->SaveAs("results/emcal_barrel_electrons_ncluster.pdf");
 
   TCanvas* c5 = new TCanvas("c5", "c5", 700, 500);
   c5->SetLogy(1);
