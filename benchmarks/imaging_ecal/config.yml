@@ -30,14 +30,14 @@ imaging_ecal_energy_scan_e:
   extends: .rec_benchmark
   stage: run
   timeout: 24 hours
-  rules:
-    - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
+  # rules:
+  #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   script:
     - export E_file="sim_output/emcal_barrel_energy_scan_points_${PARTICLE}.txt"
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 750 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
   parallel:
     matrix:
-      - ENERGY: ["0.8", "1", "2", "5", "10"]
+      - ENERGY: ["0.8", "1", "2"]
         PARTICLE: [electron]
 
 imaging_ecal_energy_scan_ph:
@@ -58,8 +58,8 @@ imaging_ecal_energy_scan_analysis_electrons:
   extends: .rec_benchmark
   stage: process
   timeout: 24 hours
-  rules:
-    - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
+  # rules:
+  #   - if: '$RUN_EXTENDED_RECO_BENCHMARK == "true"'
   needs:
     - ["imaging_ecal_energy_scan_e"]
   script:
