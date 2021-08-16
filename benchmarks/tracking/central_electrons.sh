@@ -9,7 +9,6 @@ function print_the_help {
 
 REC_ONLY=
 ANALYSIS_ONLY=
-JUGGLER_N_EVENTS=10000
 POSITIONAL=()
 while [[ $# -gt 0 ]]
 do
