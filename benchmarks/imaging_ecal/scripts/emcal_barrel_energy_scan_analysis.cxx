@@ -115,7 +115,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 500, 0.0, 0.5},"EdigiImg");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 20000},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
@@ -123,7 +123,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   auto hfsamRecImg = d1.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
 
   auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"ErecScFi");
-  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 500, 0.0, 15.0},"EdigiScFi");
+  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 20000},"EdigiScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
   auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
@@ -179,23 +179,30 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hfsamRecScFi->SetLineColor(kBlue);
   hfsamRecScFi->DrawClone();
   save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
-
+{
   TCanvas* c5 = new TCanvas("c5", "c5", 700, 500);
   c5->SetLogy(1);
   hEClusterScFi->GetYaxis()->SetTitleOffset(1.4);
   hEClusterScFi->SetLineWidth(2);
   hEClusterScFi->SetLineColor(kBlue);
+  double up_fit = hEClusterScFi->GetMean() + 5*hEClusterScFi->GetStdDev();
+  double down_fit = hEClusterScFi->GetMean() - 5*hEClusterScFi->GetStdDev();
+  hEClusterScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hEClusterScFi->DrawClone();
   save_canvas(c5, "EClusterSCFi", E_label, particle_label);
-
+}
+{
   TCanvas* c6 = new TCanvas("c6", "c6", 700, 500);
   c6->SetLogy(1);
   hEClusterImg->GetYaxis()->SetTitleOffset(1.4);
   hEClusterImg->SetLineWidth(2);
   hEClusterImg->SetLineColor(kBlue);
+  double up_fit = hEClusterImg->GetMean() + 5*hEClusterImg->GetStdDev();
+  double down_fit = hEClusterImg->GetMean() - 5*hEClusterImg->GetStdDev();
+  hEClusterImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hEClusterImg->DrawClone();
   save_canvas(c6, "EClusterImg", E_label, particle_label);
-
+}
 {
   TCanvas* c8 = new TCanvas("c8", "c8", 700, 500);
   hfsamImg->DrawClone();
