@@ -28,7 +28,7 @@ parser.add_argument('--etamax', type=float, default=4, help='Maximum pseudorapid
 parser.add_argument('--pmin', type=float, default=5.0, help='Minimum momentum of particles (GeV).')
 parser.add_argument('--pmax', type=float, default=5.0, help='Maximum momentum of particles (GeV).')
 parser.add_argument('--compact', type=str, default=default_compact, help='Path to detector compact file.')
-parser.add_argument('--options', type=str, default='truth_seeded_tracking.py', help='Path to reconstruction options script.')
+parser.add_argument('--options', type=str, default='track_reconstruction.py', help='Path to reconstruction options script.')
 parser.add_argument('--uploadSizeLimit', type=float, default=10, help='Upper limit of file size (Mb) to be uploaded.')
 
 args = parser.parse_args()

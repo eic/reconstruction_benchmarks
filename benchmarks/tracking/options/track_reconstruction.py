@@ -29,7 +29,7 @@ from Configurables import Jug__Digi__UFSDTrackerDigi as TrackerDigi
 from Configurables import Jug__Digi__EMCalorimeterDigi as EMCalorimeterDigi
 
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
-from Configurables import Jug__Reco__TrackingHitsCollector as TrackingHitsCollector
+from Configurables import Jug__Reco__TrackingHitsCollector2 as TrackingHitsCollector
 
 from Configurables import Jug__Reco__TrackerSourceLinker as TrackerSourceLinker
 from Configurables import Jug__Reco__TrackerSourcesLinker as TrackerSourcesLinker
@@ -118,17 +118,19 @@ gem_ec_reco = TrackerHitReconstruction("gem_ec_reco",
 algorithms.append(gem_ec_reco)
 
 trk_hit_col = TrackingHitsCollector("trk_hit_col",
-        trackerBarrelHits=trk_b_reco.outputHitCollection,
-        trackerEndcapHits=trk_ec_reco.outputHitCollection,
-        vertexBarrelHits=vtx_b_reco.outputHitCollection,
-        vertexEndcapHits=vtx_ec_reco.outputHitCollection,
-        gemEndcapHits=gem_ec_reco.outputHitCollection,
-        outputHitCollection="trackingHits")
+        inputTrackingHits=[
+            str(trk_b_reco.outputHitCollection),
+            str(trk_ec_reco.outputHitCollection),
+            str(vtx_b_reco.outputHitCollection),
+            str(vtx_ec_reco.outputHitCollection),
+            str(gem_ec_reco.outputHitCollection) ],
+        trackingHits="trackingHits",
+        OutputLevel=DEBUG)
 algorithms.append( trk_hit_col )
 
 # Hit Source linker 
 sourcelinker = TrackerSourceLinker("sourcelinker",
-        inputHitCollection=trk_hit_col.outputHitCollection,
+        inputHitCollection=trk_hit_col.trackingHits,
         outputSourceLinks="TrackSourceLinks",
         outputMeasurements="TrackMeasurements",
         OutputLevel=DEBUG)
