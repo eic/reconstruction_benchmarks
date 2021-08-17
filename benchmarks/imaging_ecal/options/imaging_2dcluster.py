@@ -53,12 +53,12 @@ imcal_barrel_daq = dict(
 
 imcal_barrel_digi = CalHitDigi('imcal_barrel_digi',
         inputHitCollection='EcalBarrelHits',
-        outputHitCollection='EcalBarrelHitsDigi',
+        outputHitCollection='EcalBarrelImagingHitsDigi',
         **imcal_barrel_daq)
 
 imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
         inputHitCollection=imcal_barrel_digi.outputHitCollection,
-        outputHitCollection='EcalBarrelHitsReco',
+        outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=5.0,
         readoutClass='EcalBarrelHits',
         localDetFields=['system', 'module'], # use local coordinates in each module (stave)
@@ -68,13 +68,13 @@ imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
 imcal_barrel_merger = CalHitsProj('imcal_barrel_merger',
         # OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_reco.outputHitCollection,
-        outputHitCollection='EcalBarrelHitsMerge',
+        outputHitCollection='EcalBarrelImagingHitsMerge',
         gridSizes=[0.004, 0.004*rad])
 
 imcal_barrel_cl = IslandCluster('imcal_barrel_cl',
         # OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_merger.outputHitCollection,
-        outputProtoClusterCollection='EcalBarrelProtoClusters',
+        outputProtoClusterCollection='EcalBarrelImagingProtoClusters',
         minClusterCenterEdep=1.*MeV,
         minClusterHitEdep=0.1*MeV,
         splitCluster=True,
@@ -84,8 +84,8 @@ imcal_barrel_clreco = RecoCoG('imcal_barrel_clreco',
         # OutputLevel=DEBUG,
         inputHitCollection=imcal_barrel_cl.inputHitCollection,
         inputProtoClusterCollection = imcal_barrel_cl.outputProtoClusterCollection,
-        outputClusterCollection='EcalBarrelClusters',
-        outputInfoCollection='EcalBarrelClustersInfo',
+        outputClusterCollection='EcalBarrelImagingClusters',
+        outputInfoCollection='EcalBarrelImagingClustersInfo',
         logWeightBase=6.2,
         samplingFraction=kwargs['img_sf'])
 

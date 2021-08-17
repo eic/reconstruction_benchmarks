@@ -116,7 +116,7 @@ fi
 # Plot clusters first
 FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
 python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${CB_EMCAL_SIM_FILE} ${CB_EMCAL_REC_FILE} -o results \
-    --collections "EcalBarrelClusters, EcalBarrelScFiClusters"
+    --collections "EcalBarrelImagingClusters, EcalBarrelScFiClusters"
 
 # check required python modules
 python -m pip install -r benchmarks/imaging_ecal/requirements.txt

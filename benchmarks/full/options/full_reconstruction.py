@@ -32,7 +32,7 @@ with open('config/emcal_barrel_calibration.json') as f:
 
 print(calib_data)
 
-cb_ecal_sf = float(calib_data['sampling_fraction_img'])
+img_barrel_sf = float(calib_data['sampling_fraction_img'])
 scifi_barrel_sf = float(calib_data['sampling_fraction_scfi'])
 
 # input and output
@@ -222,42 +222,42 @@ ci_ecal_clreco = RecoCoG("ci_ecal_clreco",
         samplingFraction=ci_ecal_sf)
 
 # Central Barrel Ecal (Imaging Cal.)
-cb_ecal_daq = dict(
+img_barrel_daq = dict(
         dynamicRangeADC=3*units.MeV,
         capacityADC=8192,
         pedestalMean=400,
         pedestalSigma=20)   # about 6 keV
 
-cb_ecal_digi = CalHitDigi("cb_ecal_digi",
+img_barrel_digi = CalHitDigi("img_barrel_digi",
         inputHitCollection="EcalBarrelHits",
-        outputHitCollection="EcalBarrelHitsDigi",
+        outputHitCollection="EcalBarrelImagingHitsDigi",
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
-        **cb_ecal_daq)
+        **img_barrel_daq)
 
-cb_ecal_reco = ImCalPixelReco("cb_ecal_reco",
-        inputHitCollection=cb_ecal_digi.outputHitCollection,
-        outputHitCollection="EcalBarrelHitsReco",
+img_barrel_reco = ImCalPixelReco("img_barrel_reco",
+        inputHitCollection=img_barrel_digi.outputHitCollection,
+        outputHitCollection="EcalBarrelImagingHitsReco",
         thresholdFactor=3,  # about 20 keV
         readoutClass="EcalBarrelHits",  # readout class
         layerField="layer",             # field to get layer id
         sectorField="module",           # field to get sector id
-        **cb_ecal_daq)
+        **img_barrel_daq)
 
-cb_ecal_cl = ImagingCluster("cb_ecal_cl",
-        inputHitCollection=cb_ecal_reco.outputHitCollection,
-        outputProtoClusterCollection="EcalBarrelProtoClusters",
+img_barrel_cl = ImagingCluster("img_barrel_cl",
+        inputHitCollection=img_barrel_reco.outputHitCollection,
+        outputProtoClusterCollection="EcalBarrelImagingProtoClusters",
         localDistXY=[2.*units.mm, 2*units.mm],  # same layer
         layerDistEtaPhi=[10*units.mrad, 10*units.mrad],     # adjacent layer
         neighbourLayersRange=2,                 # id diff for adjacent layer
         sectorDist=3.*units.cm)                       # different sector
 
-cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
-        samplingFraction=cb_ecal_sf,
-        inputHitCollection=cb_ecal_cl.inputHitCollection,
-        inputProtoClusterCollection=cb_ecal_cl.outputProtoClusterCollection,
-        outputClusterCollection="EcalBarrelClusters",
-        outputInfoCollection="EcalBarrelClustersInfo",
-        outputLayerCollection="EcalBarrelLayers")
+img_barrel_clreco = ImagingClusterReco("img_barrel_clreco",
+        samplingFraction=img_barrel_sf,
+        inputHitCollection=img_barrel_cl.inputHitCollection,
+        inputProtoClusterCollection=img_barrel_cl.outputProtoClusterCollection,
+        outputClusterCollection="EcalBarrelImagingClusters",
+        outputInfoCollection="EcalBarrelImagingClustersInfo",
+        outputLayerCollection="EcalBarrelImagingLayers")
 
 # Central ECAL SciFi
 scfi_barrel_daq = dict(
@@ -499,7 +499,7 @@ truth_trk_init = TrackParamTruthInit("truth_trk_init",
 
 #vtxcluster_trk_init = TrackParamVertexClusterInit("vtxcluster_trk_init",
 #        inputVertexHits="VertexBarrelRecHits",
-#        inputClusters="EcalBarrelClusters",
+#        inputClusters="EcalBarrelImagingClusters",
 #        outputInitialTrackParameters="InitTrackParamsFromVtxClusters",
 #        maxHitRadius=40.0*units.mm)
 
@@ -568,7 +568,7 @@ ApplicationMgr(
               ecal_digi, ecal_reco, #simple_cluster,
               ce_ecal_digi, ce_ecal_reco, ce_ecal_cl, ce_ecal_clreco,
               ci_ecal_digi, ci_ecal_reco, ci_ecal_merger, ci_ecal_cl, ci_ecal_clreco,
-              cb_ecal_digi, cb_ecal_reco, cb_ecal_cl, cb_ecal_clreco,
+              img_barrel_digi, img_barrel_reco, img_barrel_cl, img_barrel_clreco,
               scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_cl, scfi_barrel_clreco,
               cb_hcal_digi, cb_hcal_reco, cb_hcal_merger, cb_hcal_cl, cb_hcal_clreco,
               ce_hcal_digi, ce_hcal_reco, ce_hcal_merger, ce_hcal_cl, ce_hcal_clreco,

@@ -24,11 +24,11 @@ default_type = {
     'barrel': [
         ['barrel.py'],
         ['draw_clusters.py'],
-        ['EcalBarrelClusters']],
+        ['EcalBarrelImagingClusters']],
 #     'all': [
 #         ['all_ecal.py'],
 #         ['draw_clusters.py'],
-#         ['EcalEndcapNClusters', 'EcalEndcapPClusters', 'EcalBarrelClusters']],
+#         ['EcalEndcapNClusters', 'EcalEndcapPClusters', 'EcalBarrelImagingClusters']],
 }
 
 default_compact = os.path.join(os.environ.get('DETECTOR_PATH',  os.environ.get('DETECTOR_PATH', '')),

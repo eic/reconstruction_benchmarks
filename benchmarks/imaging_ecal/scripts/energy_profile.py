@@ -35,7 +35,7 @@ if __name__ == '__main__':
     parser.add_argument('-e', '--energy', type=float, default=5., dest='energy', help='incident particle energy (GeV)')
     parser.add_argument('-s', '--save', type=str, default='', dest='save', help='path to save profile')
     parser.add_argument('-c', '--color', type=str, default='royalblue', dest='color', help='colors for bar plots')
-    parser.add_argument('-b', '--branch-name', type=str, default='EcalBarrelClustersLayers', dest='branch',
+    parser.add_argument('-b', '--branch-name', type=str, default='EcalBarrelImagingClustersLayers', dest='branch',
                         help='branch name in the root file (outputLayerCollection from ImagingClusterReco)')
     parser.add_argument('-m', '--macros', type=str, default='rootlogon.C', dest='macros',
                         help='root macros to load (accept multiple paths separated by \",\")')
