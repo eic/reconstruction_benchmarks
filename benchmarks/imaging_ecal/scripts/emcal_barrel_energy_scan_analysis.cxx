@@ -53,7 +53,13 @@ void save_canvas(TCanvas* c, std::string var_label, std::string E_label, std::st
   save_canvas(c, label_with_E);
 }
 
-std::tuple <double, double, double, double> extract_sampling_fraction_parameters(std::string particle_label, std::string E_label)
+void set_histo_range(TH1D* h){
+  double up_fit = h->GetMean() + 5*h->GetStdDev();
+  double down_fit = h->GetMean() - 5*h->GetStdDev();
+  h->GetXaxis()->SetRangeUser(down_fit,up_fit);
+}
+
+std::tuple <double, double, double, double, double, double, double, double> extract_sampling_fraction_parameters(std::string particle_label, std::string E_label)
 {
   std::string input_fname = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", particle_label, E_label);
   ROOT::EnableImplicitMT();
@@ -115,7 +121,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 20000},"EdigiImg");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 200000},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
@@ -123,7 +129,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   auto hfsamRecImg = d1.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
 
   auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"ErecScFi");
-  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 20000},"EdigiScFi");
+  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 200000},"EdigiScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
   auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
@@ -140,7 +146,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEthr->SetLineWidth(2);
   hEthr->SetLineColor(kBlue);
   hEthr->DrawClone();
-  c1->SaveAs("results/emcal_barrel_electrons_Ethr.png");
+  save_canvas(c1, "E_thr", E_label, particle_label);
 
   TCanvas* c2 = new TCanvas("c2", "c2", 1400, 1000);
   c2->Divide(2,2);
@@ -148,46 +154,50 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEdigiImg->GetYaxis()->SetTitleOffset(1.4);
   hEdigiImg->SetLineWidth(2);
   hEdigiImg->SetLineColor(kBlue);
+  set_histo_range(hEdigiImg);
   hEdigiImg->DrawClone();
   c2->cd(2);
   hEdigiScFi->GetYaxis()->SetTitleOffset(1.4);
   hEdigiScFi->SetLineWidth(2);
   hEdigiScFi->SetLineColor(kBlue);
+  set_histo_range(hEdigiScFi);
   hEdigiScFi->DrawClone();
   c2->cd(3);
   hErecImg->GetYaxis()->SetTitleOffset(1.4);
   hErecImg->SetLineWidth(2);
   hErecImg->SetLineColor(kBlue);
+  set_histo_range(hErecImg);
   hErecImg->DrawClone();
   c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);
   hErecScFi->SetLineColor(kBlue);
+  set_histo_range(hErecScFi);
   hErecScFi->DrawClone();
   save_canvas(c2, "E_digi_rec", E_label, particle_label);
-
+{
   TCanvas* c3 = new TCanvas("c3", "c3", 1400, 500);
   c3->Divide(2,1);
   c3->cd(1);
   hfsamRecImg->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecImg->SetLineWidth(2);
   hfsamRecImg->SetLineColor(kBlue);
+  set_histo_range(hfsamRecImg);
   hfsamRecImg->DrawClone();
   c3->cd(2);
   hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecScFi->SetLineWidth(2);
   hfsamRecScFi->SetLineColor(kBlue);
+  set_histo_range(hfsamRecScFi);
   hfsamRecScFi->DrawClone();
   save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
+}  
 {
   TCanvas* c5 = new TCanvas("c5", "c5", 700, 500);
-  c5->SetLogy(1);
   hEClusterScFi->GetYaxis()->SetTitleOffset(1.4);
   hEClusterScFi->SetLineWidth(2);
   hEClusterScFi->SetLineColor(kBlue);
-  double up_fit = hEClusterScFi->GetMean() + 5*hEClusterScFi->GetStdDev();
-  double down_fit = hEClusterScFi->GetMean() - 5*hEClusterScFi->GetStdDev();
-  hEClusterScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  set_histo_range(hEClusterScFi);
   hEClusterScFi->DrawClone();
   save_canvas(c5, "EClusterSCFi", E_label, particle_label);
 }
@@ -197,13 +207,11 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   hEClusterImg->GetYaxis()->SetTitleOffset(1.4);
   hEClusterImg->SetLineWidth(2);
   hEClusterImg->SetLineColor(kBlue);
-  double up_fit = hEClusterImg->GetMean() + 5*hEClusterImg->GetStdDev();
-  double down_fit = hEClusterImg->GetMean() - 5*hEClusterImg->GetStdDev();
-  hEClusterImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  set_histo_range(hEClusterImg); 
   hEClusterImg->DrawClone();
   save_canvas(c6, "EClusterImg", E_label, particle_label);
 }
-{
+
   TCanvas* c8 = new TCanvas("c8", "c8", 700, 500);
   hfsamImg->DrawClone();
   hfsamImg->GetYaxis()->SetTitleOffset(1.4);
@@ -213,39 +221,36 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   double down_fit = hfsamImg->GetMean() - 5*hfsamImg->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamImg->GetXaxis()->GetBinUpEdge(1);
   hfsamImg->Fit("gaus", "", "", down_fit, up_fit);
-  hfsamImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  set_histo_range(hfsamImg);
   TF1 *gaus = hfsamImg->GetFunction("gaus");
   gaus->SetLineWidth(2);
   gaus->SetLineColor(kRed);    
-  double mean = gaus->GetParameter(1);
-  double sigma = gaus->GetParameter(2);
-  double mean_err = gaus->GetParError(1);
-  double sigma_err = gaus->GetParError(2);
+  double meanImg = gaus->GetParameter(1);
+  double sigmaImg = gaus->GetParameter(2);
+  double meanImg_err = gaus->GetParError(1);
+  double sigmaImg_err = gaus->GetParError(2);
   save_canvas(c8, "fsamClusterImg", E_label, particle_label);
-}
 
-{ 
   TCanvas* c7 = new TCanvas("c7", "c7", 700, 500);
   hfsamScFi->DrawClone();
   hfsamScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamScFi->SetLineWidth(2);
   hfsamScFi->SetLineColor(kBlue);
   hfsamScFi->Fit("gaus", "", "", 0.01, 0.1);
-  double up_fit = hfsamScFi->GetMean() + 5*hfsamScFi->GetStdDev();
-  double down_fit = hfsamScFi->GetMean() - 5*hfsamScFi->GetStdDev();
+  up_fit = hfsamScFi->GetMean() + 5*hfsamScFi->GetStdDev();
+  down_fit = hfsamScFi->GetMean() - 5*hfsamScFi->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamScFi->GetXaxis()->GetBinUpEdge(1);
   hfsamScFi->Fit("gaus", "", "", down_fit, up_fit);
-  hfsamScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  set_histo_range(hfsamScFi);
   TF1 *gaus = hfsamScFi->GetFunction("gaus");
   gaus->SetLineWidth(2);
   gaus->SetLineColor(kRed);    
-  double mean = gaus->GetParameter(1);
-  double sigma = gaus->GetParameter(2);
-  double mean_err = gaus->GetParError(1);
-  double sigma_err = gaus->GetParError(2);
+  double meanScFi = gaus->GetParameter(1);
+  double sigmaScFi = gaus->GetParameter(2);
+  double meanScFi_err = gaus->GetParError(1);
+  double sigmaScFi_err = gaus->GetParError(2);
   save_canvas(c7, "fsamClusterScFi", E_label, particle_label);
-  return std::make_tuple(mean, sigma, mean_err, sigma_err);
-}
+  return std::make_tuple(meanScFi, sigmaScFi, meanScFi_err, sigmaScFi_err, meanImg, sigmaImg, meanImg_err, sigmaImg_err);
 
 }
 
@@ -270,6 +275,14 @@ std::vector<std::string> read_scanned_energies(std::string input_energies_fname)
     }
 }
 
+void fill_graph_error(TGraphErrors gr_fsam, TGraphErrors gr_fsam_res, double fsam, double fsam_res, double fsam_err, double fsam_res_err, double E) {
+    gr_fsam.SetPoint(gr_fsam.GetN(),E,100*fsam);
+    gr_fsam.SetPointError(gr_fsam.GetN()-1,0., 100*fsam_err);
+    gr_fsam_res.SetPoint(gr_fsam_res.GetN(),E,100.0*(fsam_res/fsam));
+    auto fsam_res_rel_err = 100.0*(sqrt(pow((fsam_res_err/fsamScFi),2)+pow((fsam_err*fsam_res)/(fsam*fsam),2)));
+    gr_fsam_res.SetPointError(gr_fsam_res.GetN()-1,0.,fsam_res_rel_err);
+}
+
 void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
 {
 
@@ -286,38 +299,50 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
 
   auto scanned_energies = read_scanned_energies(fmt::format("sim_output/emcal_barrel_energy_scan_points_{}.txt", particle_label));
     
-  TGraphErrors gr_fsam(scanned_energies.size()-1);
-  TGraphErrors gr_fsam_res(scanned_energies.size()-1);
+  TGraphErrors gr_fsamImg(scanned_energies.size()-1);
+  TGraphErrors gr_fsamImg_res(scanned_energies.size()-1);
+  TGraphErrors gr_fsamScFi(scanned_energies.size()-1);
+  TGraphErrors gr_fsamScFi_res(scanned_energies.size()-1);
 
   for (const auto& E_label : scanned_energies) {
-      auto [fsam, fsam_res, fsam_err, fsam_res_err] = extract_sampling_fraction_parameters(particle_label, E_label);
+      auto [fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err] = extract_sampling_fraction_parameters(particle_label, E_label);
       auto E = std::stod(E_label);
 
-      gr_fsam.SetPoint(gr_fsam.GetN(),E,100*fsam);
-      gr_fsam.SetPointError(gr_fsam.GetN()-1,0., 100*fsam_err);
-      gr_fsam_res.SetPoint(gr_fsam_res.GetN(),E,100.0*(fsam_res/fsam));
-      auto fsam_res_rel_err = 100.0*(sqrt(pow((fsam_res_err/fsam),2)+pow((fsam_err*fsam_res)/(fsam*fsam),2)));
-      gr_fsam_res.SetPointError(gr_fsam_res.GetN()-1,0.,fsam_res_rel_err);
+      fill_graph_error(gr_fsamScFi, gr_fsamScFi_res, fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, E);
+      fill_graph_error(gr_fsamImg, gr_fsamImg_res, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err, E);
   }
     
-  TCanvas* c10 = new TCanvas("c10", "c10", 700, 500);
-  c10->cd();
-  gr_fsam.SetTitle("Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
-  gr_fsam.SetMarkerStyle(20);
-  gr_fsam.Fit("pol0", "", "", 2., 20.);
-  gr_fsam.Draw("APE");
-  save_canvas(c10, fmt::format("emcal_barrel_{}_fsamScFi_scan", particle_label));
-
-  TCanvas* c11 = new TCanvas("c11", "c11", 700, 500);
-  c11->cd();
+  TCanvas* c10 = new TCanvas("c10", "c10", 1400, 500);
+  c10->cd(1);
+  gr_fsamScFi.SetTitle("ScFi Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
+  gr_fsamScFi.SetMarkerStyle(20);
+  gr_fsamScFi.Fit("pol0", "", "", 2., 20.);
+  gr_fsamScFi.Draw("APE");
+  c10->cd(2)
   TF1* func_res = new TF1("func_res", "[0]/sqrt(x) + [1]", 0.25, 20.);
   func_res->SetLineWidth(2);
   func_res->SetLineColor(kRed);
-  gr_fsam_res.SetTitle("Energy Resolution;True Energy [GeV];#Delta E/E [%]");
-  gr_fsam_res.SetMarkerStyle(20);
-  gr_fsam_res.Fit(func_res,"R");
-  gr_fsam_res.Draw("APE");
-  save_canvas(c11,fmt::format("emcal_barrel_{}_fsamScFi_scan_res", particle_label));
+  gr_fsamScFi_res.SetTitle("ScFi Energy Resolution;True Energy [GeV];#Delta E/E [%]");
+  gr_fsamScFi_res.SetMarkerStyle(20);
+  gr_fsamScFi_res.Fit(func_res,"R");
+  gr_fsamScFi_res.Draw("APE");
+  save_canvas(c10, fmt::format("emcal_barrel_{}_fsamScFi_scan", particle_label));
+
+  TCanvas* c11 = new TCanvas("c11", "c11", 1400, 500);
+  c11->cd(1);
+  gr_fsamImg.SetTitle("Img Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
+  gr_fsamImg.SetMarkerStyle(20);
+  gr_fsamImg.Fit("pol0", "", "", 2., 20.);
+  gr_fsamImg.Draw("APE");
+  c11->cd(2)
+  TF1* funcImg_res = new TF1("funcImg_res", "[0]/sqrt(x) + [1]", 0.25, 20.);
+  funcImg_res->SetLineWidth(2);
+  funcImg_res->SetLineColor(kRed);
+  gr_fsamImg_res.SetTitle("Energy Resolution;True Energy [GeV];#Delta E/E [%]");
+  gr_fsamImg_res.SetMarkerStyle(20);
+  gr_fsamImg_res.Fit(funcImg_res,"R");
+  gr_fsamImg_res.Draw("APE");
+  save_canvas(c11, fmt::format("emcal_barrel_{}_fsamImg_scan", particle_label));
 
 }
 
