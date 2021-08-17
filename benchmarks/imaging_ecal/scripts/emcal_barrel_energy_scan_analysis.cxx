@@ -222,6 +222,7 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   double mean_err = gaus->GetParError(1);
   double sigma_err = gaus->GetParError(2);
   save_canvas(c8, "fsamClusterImg", E_label, particle_label);
+  return std::make_tuple(mean, sigma, mean_err, sigma_err);
 }
 
 { 
@@ -244,7 +245,6 @@ std::tuple <double, double, double, double> extract_sampling_fraction_parameters
   double mean_err = gaus->GetParError(1);
   double sigma_err = gaus->GetParError(2);
   save_canvas(c7, "fsamClusterScFi", E_label, particle_label);
-  return std::make_tuple(mean, sigma, mean_err, sigma_err);
 }
 
 }
