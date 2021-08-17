@@ -164,12 +164,13 @@ OPTION_DIR=benchmarks/full/options
 SCRIPT_DIR=benchmarks/full/scripts
 
 # Run Juggler
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${OPTION_DIR}/full_reconstruction.py
+gaudirun.py ${OPTION_DIR}/full_reconstruction.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running reconstruction (juggler)"
   exit 1
 fi
+
+rootls -t "${JUGGLER_REC_FILE}"
 
 # Run analysis scripts
 #python ${SCRIPT_DIR}/full_reconstruction.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results
