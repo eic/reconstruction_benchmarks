@@ -15,7 +15,7 @@ output_rec_file = str(os.environ["JUGGLER_REC_FILE"])
 n_events = str(os.environ["JUGGLER_N_EVENTS"])
 
 geo_service  = GeoSvc("GeoSvc", detectors=["{}.xml".format(detector_name)])
-podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=DEBUG)
+podioevent   = EICDataSvc("EventDataSvc", inputs=[input_sim_file])
 
 from Configurables import PodioInput
 from Configurables import Jug__Digi__PhotoMultiplierDigi as PhotoMultiplierDigi
@@ -26,11 +26,11 @@ from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollectio
 from Configurables import Jug__Base__InputCopier_dd4pod__PhotoMultiplierHitCollection_dd4pod__PhotoMultiplierHitCollection_ as PMTCopier
 
 qe_data = [(1.0, 0.25), (7.5, 0.25),]
-podioinput = PodioInput("PodioReader", collections=["mcparticles", "MRICHHits"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["mcparticles", "MRICHHits"])
 ## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
 # copy these inputs to the output (a bug work around for now...). Note the the output name has a "2" at the end. 
-copier = MCCopier("MCCopier", inputCollection="mcparticles", outputCollection="mcparticles2",OutputLevel=DEBUG) 
-pmtcopier = PMTCopier("PMTCopier", inputCollection="MRICHHits", outputCollection="MRICHHits2",OutputLevel=DEBUG) 
+copier = MCCopier("MCCopier", inputCollection="mcparticles", outputCollection="mcparticles2")
+pmtcopier = PMTCopier("PMTCopier", inputCollection="MRICHHits", outputCollection="MRICHHits2") 
 
 ce_mrich_digi = PhotoMultiplierDigi("ce_mrich_digi",
                                     inputHitCollection="MRICHHits",
@@ -43,7 +43,8 @@ ce_mrich_reco = PhotoMultiplierReco("ce_mrich_reco",
 
 ce_mrich_cl = PhotoRingClusters("ce_mrich_cl",
                                 inputHitCollection="MRICHHitsReco",
-                                outputClusterCollection="MRICHClusters")
+                                outputClusterCollection="MRICHClusters",
+                                OutputLevel=DEBUG)
 
 out = PodioOutput("out", filename=output_rec_file)
 out.outputCommands = ["keep *"]
@@ -57,5 +58,5 @@ ApplicationMgr(
     EvtSel = 'NONE',
     EvtMax = n_events,
     ExtSvc = [podioevent],
-    OutputLevel=DEBUG
+    OutputLevel=WARNING
 )
