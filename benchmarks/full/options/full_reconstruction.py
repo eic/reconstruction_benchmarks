@@ -582,7 +582,7 @@ podout.outputCommands = [
         "keep *Clusters",
         "keep *Layers",
         "drop InitTrackParams",
-        ]
+        ] + [ "drop " + c for c in sim_coll]
 algorithms.append(podout)
 
 ApplicationMgr(
