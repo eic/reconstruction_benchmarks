@@ -456,7 +456,7 @@ algorithms.append(trk_ec_digi)
 
 vtx_b_digi = TrackerDigi("vtx_b_digi",
         inputHitCollection="VertexBarrelHits",
-        outputHitCollection="VertetimeResolution",
+        outputHitCollection="VertexBarrelRawHits",
         timeResolution=8)
 algorithms.append(vtx_b_digi)
 
