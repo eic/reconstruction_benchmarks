@@ -1,0 +1,7 @@
+track_fitting:single_tracks:
+  extends: .rec_benchmark
+  stage: run
+  script:
+    - bash benchmarks/track_fitting/single_tracks.sh
+      
+
