@@ -526,12 +526,12 @@ algorithms.append(truth_trk_init)
 trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         inputSourceLinks = sourcelinker.outputSourceLinks,
         inputMeasurements = sourcelinker.outputMeasurements,
-        inputInitialTrackParameters = "InitTrackParams",
+        inputInitialTrackParameters = truth_trk_init.outputInitialTrackParameters,
         outputTrajectories = "trajectories")
 algorithms.append(trk_find_alg)
 
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
-        inputTrajectories = "trajectories",
+        inputTrajectories = trk_find_alg.outputTrajectories,
         outputParticles = "ReconstructedParticles",
         outputTrackParameters = "outputTrackParameters")
 algorithms.append(parts_from_fit)
