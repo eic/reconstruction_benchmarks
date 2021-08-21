@@ -52,6 +52,8 @@ from Configurables import Jug__Base__InputCopier_dd4pod__CalorimeterHitCollectio
 from Configurables import Jug__Base__InputCopier_dd4pod__TrackerHitCollection_dd4pod__TrackerHitCollection_ as TrkCopier
 from Configurables import Jug__Base__InputCopier_dd4pod__PhotoMultiplierHitCollection_dd4pod__PhotoMultiplierHitCollection_ as PMTCopier
 
+from Configurables import Jug__Base__MC2DummyParticle as MC2DummyParticle
+
 from Configurables import Jug__Digi__PhotoMultiplierDigi as PhotoMultiplierDigi
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
 from Configurables import Jug__Digi__UFSDTrackerDigi as TrackerDigi
@@ -123,6 +125,13 @@ pmtcopier = PMTCopier("PMTCopier",
         inputCollection="DRICHHits",
         outputCollection="DRICHHits2")
 algorithms.append(pmtcopier)
+
+# Generated particles
+dummy = MC2DummyParticle("dummy",
+        inputCollection="mcparticles",
+        outputCollection="GeneratedParticles",
+        smearing=0)
+algorithms.append(dummy)
 
 # Crystal Endcap Ecal
 ce_ecal_daq = dict(
