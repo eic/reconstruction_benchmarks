@@ -19,7 +19,7 @@ using namespace HepMC3;
  */
 void gen_multiple_tracks(int n_events = 100, 
                          const char* out_fname = "multiple_tracks.hepmc",
-                         int n_parts = 2)
+                         int n_parts = 5)
 {
   double cos_theta_min = std::cos( 10.0*(M_PI/180.0));
   double cos_theta_max = std::cos(170.0*(M_PI/180.0));

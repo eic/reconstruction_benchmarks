@@ -87,6 +87,7 @@ int rec_multiple_tracks(const char* fname = "topside/rec_multiple_tracks.root")
   auto df0 = df.Define("isThrown", "mcparticles2.genStatus == 1")
                  .Define("thrownParticles", "mcparticles2[isThrown]")
                  .Define("thrownP", fourvec, {"thrownParticles"})
+                 .Define("nThrown", "thrownParticles.size()")
                  .Define("p_thrown", momentum, {"thrownP"})
                  .Define("theta_thrown", theta, {"thrownP"})
                  .Define("theta0", "theta_thrown[0]")
@@ -106,6 +107,9 @@ int rec_multiple_tracks(const char* fname = "topside/rec_multiple_tracks.root")
 
   auto h_delta_p0  = df0.Histo1D({"h_delta_p0", "Truth Track Init; GeV/c ",  100, -10, 10}, "delta_p0");
 
+  auto h_nProtoTracks = df0.Histo1D({"h_nProtoTracks", "; n ", 10, 0, 10}, "nProtoTracks");
+  auto h_nThrown      = df0.Histo1D({"h_nThrown",      "; n ", 10, 0, 10}, "nThrown");
+
   auto h_delta_p0_over_p = df0.Histo1D({"h_delta_p0_over_p",  "Truth Track Init; delta p/p ",  100, -0.1, 0.1}, "delta_p_over_p0");
 
   auto hNhits_vs_theta = df0.Histo1D({"hNhits_vs_theta", "; #theta [deg.]",   40, 0, 180 }, "theta0", "N_Hits");
@@ -122,6 +126,12 @@ int rec_multiple_tracks(const char* fname = "topside/rec_multiple_tracks.root")
 
   // -----------------------------------------------
   auto c = new TCanvas();
+
+  h_nThrown->SetLineColor(2);
+  h_nThrown->DrawCopy();
+  h_nProtoTracks->DrawCopy("same");
+  c->SaveAs("results/track_finding/rec_multiple_tracks_nProtoTracks.png");
+  c->SaveAs("results/track_finding/rec_multiple_tracks_nProtoTracks.pdf");
 
   h_nTracks->DrawCopy();
   c->SaveAs("results/track_finding/rec_multiple_tracks_nTracks.png");
