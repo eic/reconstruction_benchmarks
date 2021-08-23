@@ -4,4 +4,11 @@ track_fitting:single_tracks:
   script:
     - bash benchmarks/track_fitting/single_tracks.sh
       
+track_fitting:collect:
+  stage: collect
+  needs:
+    - ["track_fitting:single_tracks"]
+  script:
+    - echo "Done collecting artifacts."
+
 
