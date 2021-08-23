@@ -68,6 +68,7 @@ from Configurables import Jug__Reco__TrackParamClusterInit as TrackParamClusterI
 from Configurables import Jug__Reco__TrackParamVertexClusterInit as TrackParamVertexClusterInit
 from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
+from Configurables import Jug__Reco__ParticlesWithTruthPID as ParticlesWithTruthPID
 
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
@@ -541,9 +542,16 @@ algorithms.append(trk_find_alg)
 
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         inputTrajectories = trk_find_alg.outputTrajectories,
-        outputParticles = "ReconstructedParticles",
+        outputParticles = "outputParticles",
         outputTrackParameters = "outputTrackParameters")
 algorithms.append(parts_from_fit)
+
+# Event building
+parts_with_truth_pid = ParticlesWithTruthPID("parts_with_truth_pid",
+        inputMCParticles = "mcparticles",
+        inputTrackParameters = parts_from_fit.outputTrackParameters,
+        outputParticles = "ReconstructedParticles")
+algorithms.append(parts_with_truth_pid)
 
 # DRICH
 drich_digi = PhotoMultiplierDigi("drich_digi",
