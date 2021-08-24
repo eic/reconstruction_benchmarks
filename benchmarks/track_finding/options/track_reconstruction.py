@@ -134,6 +134,7 @@ conformal_find = ConformalXYPeakProtoTracks("conformal_find",
         inputTrackerHits=trk_hit_col.trackingHits,
         outputProtoTracks="outputProtoTracks",
         nProtoTracks="nProtoTracks",
+        nPhiBins=90,
         OutputLevel=DEBUG)
 algorithms.append( conformal_find )
 
