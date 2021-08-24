@@ -129,7 +129,7 @@ trk_hit_col = TrackingHitsCollector("trk_hit_col",
         OutputLevel=DEBUG)
 algorithms.append( trk_hit_col )
 
-# Hit Source linker 
+# track finding
 conformal_find = ConformalXYPeakProtoTracks("conformal_find",
         inputTrackerHits=trk_hit_col.trackingHits,
         outputProtoTracks="outputProtoTracks",
@@ -141,8 +141,7 @@ algorithms.append( conformal_find )
 sourcelinker = TrackerSourceLinker("sourcelinker",
         inputHitCollection=trk_hit_col.trackingHits,
         outputSourceLinks="TrackSourceLinks",
-        outputMeasurements="TrackMeasurements",
-        OutputLevel=DEBUG)
+        outputMeasurements="TrackMeasurements")
 algorithms.append( sourcelinker )
 
 ## Track param init

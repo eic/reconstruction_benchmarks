@@ -87,6 +87,8 @@ then
   fi
 fi
 
+rootls -t ${JUGGLER_REC_FILE}
+
 mkdir -p results/track_finding
 
 root -b -q "benchmarks/track_finding/scripts/rec_multiple_tracks.cxx(\"${JUGGLER_REC_FILE}\")"
