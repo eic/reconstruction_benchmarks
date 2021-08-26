@@ -131,7 +131,8 @@ algorithms.append( trk_hit_col )
 sourcelinker = TrackerSourceLinker("sourcelinker",
         inputHitCollection=trk_hit_col.trackingHits,
         outputSourceLinks="TrackSourceLinks",
-        outputMeasurements="TrackMeasurements")
+        outputMeasurements="TrackMeasurements",
+        OutputLevel=DEBUG)
 algorithms.append( sourcelinker )
 
 ## Track param init
