@@ -105,11 +105,11 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
                  ;
 
   auto htrackingHits_x_vs_y = df0.Histo2D({"htrackingHits_x_vs_y", "; x [mm]; y [mm] ", 100, -600, 600, 100, -600, 600},
-                                    "trackingHits.position().x", "TrackingHits.position().y");
+                                    "trackingHits.position.x", "trackingHits.position.y");
   auto htrackingHits_y_vs_z = df0.Histo2D({"htrackingHits_y_vs_z", "; z [mm]; y [mm]", 100, -1500, 1500, 100, -600, 600},
-                                    "trackingHits.position().z", "TrackingHits.position().y");
+                                    "trackingHits.position.z", "trackingHits.position.y");
   auto htrackingHits_x_vs_z = df0.Histo2D({"htrackingHits_x_vs_z", "; z [mm]; x [mm]", 100, -1500, 1500, 100, -600, 600},
-                                    "trackingHits.position().z", "TrackingHits.position().x");
+                                    "trackingHits.position.z", "trackingHits.position.x");
 
   auto h_nTracks_vs_theta = df0.Histo2D({"h_nTracks_vs_theta", "; #theta; N tracks ", 40,0,180,10, 0, 10}, "theta0","nTracks");
   auto h_nTracks_vs_eta = df0.Histo2D({"h_nTracks_vs_eta", "; #eta; N tracks ", 50,-4,4,10, 0, 10}, "eta0","nTracks");
