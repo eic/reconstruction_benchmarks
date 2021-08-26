@@ -90,6 +90,9 @@ then
   fi
 fi
 
+
+rootls -t  ${JUGGLER_REC_FILE}
+
 mkdir -p results/track_fitting
 
 root -b -q "benchmarks/track_fitting/scripts/rec_single_tracks.cxx(\"${JUGGLER_REC_FILE}\")"

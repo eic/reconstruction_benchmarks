@@ -104,6 +104,13 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
                  .Define("N_EndcapHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerEndcapRecHits"})
                  ;
 
+  auto htrackingHits_x_vs_y = df0.Histo2D({"htrackingHits_x_vs_y", "; x [mm]; y [mm] ", 100, -600, 600, 100, -600, 600},
+                                    "trackingHits.position.x", "trackingHits.position.y");
+  auto htrackingHits_y_vs_z = df0.Histo2D({"htrackingHits_y_vs_z", "; z [mm]; y [mm]", 100, -1500, 1500, 100, -600, 600},
+                                    "trackingHits.position.z", "trackingHits.position.y");
+  auto htrackingHits_x_vs_z = df0.Histo2D({"htrackingHits_x_vs_z", "; z [mm]; x [mm]", 100, -1500, 1500, 100, -600, 600},
+                                    "trackingHits.position.z", "trackingHits.position.x");
+
   auto h_nTracks_vs_theta = df0.Histo2D({"h_nTracks_vs_theta", "; #theta; N tracks ", 40,0,180,10, 0, 10}, "theta0","nTracks");
   auto h_nTracks_vs_eta = df0.Histo2D({"h_nTracks_vs_eta", "; #eta; N tracks ", 50,-4,4,10, 0, 10}, "eta0","nTracks");
 
@@ -143,10 +150,22 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
   c->SaveAs("results/track_fitting/rec_single_tracks_nTracks.png");
   c->SaveAs("results/track_fitting/rec_single_tracks_nTracks.pdf");
 
+
   // -----------------------------------------------
   h_pTracks->DrawCopy();
   c->SaveAs("results/track_fitting/rec_single_tracks_pTracks.png");
   c->SaveAs("results/track_fitting/rec_single_tracks_pTracks.pdf");
+
+  // -----------------------------------------------
+  c = new TCanvas();
+  htrackingHits_x_vs_y->Draw("colz");
+  c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_xy.png");
+
+  htrackingHits_x_vs_z->Draw("colz");
+  c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_xz.png");
+
+  htrackingHits_y_vs_z->Draw("colz");
+  c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_yz.png");
 
   // -----------------------------------------------
   c = new TCanvas();
