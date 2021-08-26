@@ -57,38 +57,40 @@ export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
 echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
 echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 
-## generate the input events
-root -b -q "benchmarks/track_fitting/scripts/gen_single_tracks.cxx(${JUGGLER_N_EVENTS}, \"${JUGGLER_FILE_NAME_TAG}.hepmc\")"
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running script"
-  exit 1
-fi
+### generate the input events
+#root -b -q "benchmarks/track_fitting/scripts/gen_single_tracks.cxx(${JUGGLER_N_EVENTS}, \"${JUGGLER_FILE_NAME_TAG}.hepmc\")"
+#if [[ "$?" -ne "0" ]] ; then
+#  echo "ERROR running script"
+#  exit 1
+#fi
+#
+#echo "Running geant4 simulation"
+### run geant4 simulations
+#npsim --runType batch \
+#  --part.minimalKineticEnergy 1000*GeV  \
+#  -v WARNING \
+#  --numberOfEvents ${JUGGLER_N_EVENTS} \
+#  --compactFile ${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml \
+#  --inputFiles  ${JUGGLER_FILE_NAME_TAG}.hepmc \
+#  --outputFile  ${JUGGLER_SIM_FILE}
+#if [[ "$?" -ne "0" ]] ; then
+#  echo "ERROR running script"
+#  exit 1
+#fi
+#
+#rootls -t ${JUGGLER_SIM_FILE}
+#
+#if [[ -z "${ANALYSIS_ONLY}" ]] ;
+#then
+#  # Need to figure out how to pass file name to juggler from the commandline
+#  xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/track_fitting/options/track_reconstruction.py
+#  if [[ "$?" -ne "0" ]] ; then
+#    echo "ERROR running juggler"
+#    exit 1
+#  fi
+#fi
+#
 
-echo "Running geant4 simulation"
-## run geant4 simulations
-npsim --runType batch \
-  --part.minimalKineticEnergy 1000*GeV  \
-  -v WARNING \
-  --numberOfEvents ${JUGGLER_N_EVENTS} \
-  --compactFile ${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml \
-  --inputFiles  ${JUGGLER_FILE_NAME_TAG}.hepmc \
-  --outputFile  ${JUGGLER_SIM_FILE}
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running script"
-  exit 1
-fi
-
-rootls -t ${JUGGLER_SIM_FILE}
-
-if [[ -z "${ANALYSIS_ONLY}" ]] ;
-then
-  # Need to figure out how to pass file name to juggler from the commandline
-  xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/track_fitting/options/track_reconstruction.py
-  if [[ "$?" -ne "0" ]] ; then
-    echo "ERROR running juggler"
-    exit 1
-  fi
-fi
 
 mkdir -p results/track_fitting
 

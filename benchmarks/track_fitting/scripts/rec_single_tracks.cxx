@@ -157,7 +157,7 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
   c->SaveAs("results/track_fitting/rec_single_tracks_pTracks.pdf");
 
   // -----------------------------------------------
-  auto c = new TCanvas();
+  c = new TCanvas();
   htrackingHits_x_vs_y->Draw("colz");
   c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_xy.png");
 
