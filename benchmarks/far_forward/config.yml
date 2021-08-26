@@ -1,0 +1,6 @@
+tracking_ff:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/far_forward/dummy_ff.sh
