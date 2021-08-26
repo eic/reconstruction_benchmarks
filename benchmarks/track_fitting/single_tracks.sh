@@ -28,8 +28,8 @@ do
       ;;
     --all)
       DO_ALL=2
-      if [[ "${DO_REC}${DO_SIM}${DO_ANALYSIS}" != "" ]] ; then
-        echo "Error: cannot use --all with other arguments." 1>&2;
+      if [[ "${DO_REC}${DO_SIM}${DO_ANALYSIS}" -eq "" ]] ; then
+        echo "Error: cannot use --all with other arguments." 1>&2
         print_the_help
         exit 1
       fi
