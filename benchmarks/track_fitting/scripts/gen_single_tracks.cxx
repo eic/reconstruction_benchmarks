@@ -19,8 +19,13 @@ using namespace HepMC3;
 void gen_single_tracks(int n_events = 100, 
                      const char* out_fname = "single_tracks.hepmc")
 {
-  double cos_theta_min = std::cos( 10.0*(M_PI/180.0));
-  double cos_theta_max = std::cos(170.0*(M_PI/180.0));
+  // Throw flat in cos(theta)
+  //double cos_theta_min = std::cos( 2.0*(M_PI/180.0));
+  //double cos_theta_max = std::cos(178.0*(M_PI/180.0));
+
+  // Throw flat in eta
+  double eta_min = -3.5;
+  double eta_max =  3.5;
 
   WriterAscii hepmc_output(out_fname);
   int events_parsed = 0;
@@ -41,13 +46,15 @@ void gen_single_tracks(int n_events = 100,
         FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
 
     // Define momentum
-    Double_t p     = r1->Uniform(1.0, 10.0);
-    Double_t phi   = r1->Uniform(0.0, 2.0 * M_PI);
-    Double_t costh = r1->Uniform(cos_theta_min, cos_theta_max);
-    Double_t th    = std::acos(costh);
-    Double_t px    = p * std::cos(phi) * std::sin(th);
-    Double_t py    = p * std::sin(phi) * std::sin(th);
-    Double_t pz    = p * std::cos(th);
+    double p     = r1->Uniform(1.0, 10.0);
+    double phi   = r1->Uniform(0.0, 2.0 * M_PI);
+    double eta   = r1->Uniform(eta_min, eta_max);
+    double th    = 2.0*std::atan(std::exp(-eta));
+    //double costh = r1->Uniform(cos_theta_min, cos_theta_max);
+    //double th    = std::acos(costh);
+    double px    = p * std::cos(phi) * std::sin(th);
+    double py    = p * std::sin(phi) * std::sin(th);
+    double pz    = p * std::cos(th);
     // Generates random vectors, uniformly distributed over the surface of a
     // sphere of given radius, in this case momentum.
     // r1->Sphere(px, py, pz, p);
