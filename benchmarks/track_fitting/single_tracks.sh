@@ -28,7 +28,7 @@ do
       ;;
     --all)
       DO_ALL=2
-      if [[ "${DO_REC}${DO_SIM}${DO_ANALYSIS}" != "" ]] ;
+      if [[ "${DO_REC}${DO_SIM}${DO_ANALYSIS}" != "" ]] ; then
         echo "Error: cannot use --all with other arguments." 1>&2;
         print_the_help
         exit 1
@@ -103,7 +103,7 @@ if [[ -n "${DO_SIM}" || -n "${DO_ALL}" ]] ; then
   if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running script"
     exit 1
-  fi
+ fi
 fi
 
 if [[ -n "${DO_REC}" || -n "${DO_ALL}" ]] ; then
