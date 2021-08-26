@@ -138,7 +138,8 @@ algorithms.append( sourcelinker )
 ## Track param init
 truth_trk_init = TrackParamTruthInit("truth_trk_init",
         inputMCParticles="mcparticles",
-        outputInitialTrackParameters="InitTrackParams")
+        outputInitialTrackParameters="InitTrackParams",
+        OutputLevel=DEBUG)
         #OutputLevel=DEBUG)
 algorithms.append( truth_trk_init )
 
@@ -147,8 +148,8 @@ trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         inputSourceLinks = sourcelinker.outputSourceLinks,
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
-        outputTrajectories="trajectories")
-        #OutputLevel=DEBUG)
+        outputTrajectories="trajectories",
+        OutputLevel=DEBUG)
 algorithms.append( trk_find_alg )
 
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
