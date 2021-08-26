@@ -119,10 +119,10 @@ algorithms.append(gem_ec_reco)
 
 trk_hit_col = TrackingHitsCollector("trk_hit_col",
         inputTrackingHits=[
-            str(trk_b_reco.outputHitCollection),
-            str(trk_ec_reco.outputHitCollection),
             str(vtx_b_reco.outputHitCollection),
             str(vtx_ec_reco.outputHitCollection),
+            str(trk_b_reco.outputHitCollection),
+            str(trk_ec_reco.outputHitCollection),
             str(gem_ec_reco.outputHitCollection) ],
         trackingHits="trackingHits")
 algorithms.append( trk_hit_col )
