@@ -1,9 +1,25 @@
-track_fitting:single_tracks:
+track_fitting:sim_single_tracks:
   extends: .rec_benchmark
   stage: run
   script:
-    - bash benchmarks/track_fitting/single_tracks.sh
+    - bash benchmarks/track_fitting/single_tracks.sh --sim
       
+track_fitting:rec_single_tracks:
+  extends: .rec_benchmark
+  stage: benchmarks1
+  needs:
+    - ["track_fitting:sim_single_tracks"]
+  script:
+    - bash benchmarks/track_fitting/single_tracks.sh --rec
+
+track_fitting:single_tracks:
+  extends: .rec_benchmark
+  stage: process
+  needs:
+    - ["track_fitting:rec_single_tracks"]
+  script:
+    - bash benchmarks/track_fitting/single_tracks.sh --analysis
+
 track_fitting:collect:
   stage: collect
   needs:
