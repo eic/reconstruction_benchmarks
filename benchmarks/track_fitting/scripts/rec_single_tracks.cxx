@@ -104,6 +104,9 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
                  .Define("N_EndcapHits", [](std::vector<eic::TrackerHitData> hits) { return hits.size();}, {"TrackerEndcapRecHits"})
                  ;
 
+  auto htrackingHits_x_vs_y = df0.Histo2D({"htrackingHits_x_vs_y", "; x ; y ", 100, -600, 600, 100, -600, 600},
+                                    "trackingHits.position().x", "TrackingHits.position().y");
+
   auto h_nTracks_vs_theta = df0.Histo2D({"h_nTracks_vs_theta", "; #theta; N tracks ", 40,0,180,10, 0, 10}, "theta0","nTracks");
   auto h_nTracks_vs_eta = df0.Histo2D({"h_nTracks_vs_eta", "; #eta; N tracks ", 50,-4,4,10, 0, 10}, "eta0","nTracks");
 
@@ -143,11 +146,17 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
   c->SaveAs("results/track_fitting/rec_single_tracks_nTracks.png");
   c->SaveAs("results/track_fitting/rec_single_tracks_nTracks.pdf");
 
+
   // -----------------------------------------------
   h_pTracks->DrawCopy();
   c->SaveAs("results/track_fitting/rec_single_tracks_pTracks.png");
   c->SaveAs("results/track_fitting/rec_single_tracks_pTracks.pdf");
 
+  // -----------------------------------------------
+  auto c = new TCanvas();
+  htrackingHits_x_vs_y->Draw("colz");
+  c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_xy.png");
+  c->SaveAs("results/track_fitting/rec_single_tracks_trackingHits_xy.pdf");
   // -----------------------------------------------
   c = new TCanvas();
   THStack * hs = new THStack("hs_delta_p","; GeV/c ");
