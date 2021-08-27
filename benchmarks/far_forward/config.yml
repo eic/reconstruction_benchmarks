@@ -3,4 +3,9 @@ tracking_ff:
   stage: run
   timeout: 24 hours
   script:
-    - bash benchmarks/far_forward/dummy_ff.sh
+    - export JUGGLER_N_EVENTS=$((${JUGGLER_N_EVENTS} * 10))
+    - export PARTS="proton"
+    - bash benchmarks/far_forward/dummy_ff.sh --particle ${PARTS}
+      #parallel:
+      #matrix:
+      #- PARTS: ["proton", "neutron", "pion+", "pion-", "kaon+", "kaon-", "photon"]

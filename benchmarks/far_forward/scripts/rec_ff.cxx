@@ -130,7 +130,7 @@ int rec_ff(const std::string& fname = "athena/rec_ff.root", const std::string& p
   auto h_angular = df0.Histo2D({"h_angular", ";#theta_{x} (mrad);#theta_{y} (mrad);", 60, -60, 60, 60, -60, 60},
                                "thx_mrad", "thy_mrad");
   auto h_thetap =
-      df0.Histo2D({"h_thetap", ";#theta_{with ion} (mrad);P (GeV);", 60, 0, 100, 60, -30, 30}, "p_rec", "theta_mrad");
+      df0.Histo2D({"h_thetap", ";P (GeV);#theta_{with ion} (mrad);", 60, 0, 100, 60, -60, 60}, "p_rec", "theta_mrad");
 
   auto c = new TCanvas();
 
