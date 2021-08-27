@@ -52,7 +52,7 @@ ApplicationMgr(
     TopAlg = algorithms,
     EvtSel = 'NONE',
     EvtMax   = n_events,
-    ExtSvc = [podioevent,geo_service],
+    ExtSvc = [podioevent],
     OutputLevel=WARNING
  )
 
