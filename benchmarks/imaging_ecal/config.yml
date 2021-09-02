@@ -24,5 +24,4 @@ imaging_ecal_pion0:
   timeout: 48 hours
   stage: run
   script:
-    - bash benchmarks/imaging_ecal/run_imcal_pion0.sh -t imcal_barrel_pion0 -p "pion0" -n 100
-
+    - bash benchmarks/imaging_ecal/run_emcal_barrel_img.sh -t emcal_barrel_img_pion0 -p "pion0" -n 100
