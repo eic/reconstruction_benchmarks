@@ -139,8 +139,8 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   //hs->Add(h1);
   hs->Draw("nostack, hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/hits_far_forward_protons_n_hits_vs_theta.png");
-  c->SaveAs("results/B0/hits_far_forward_protons_n_hits_vs_theta.pdf");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_n_hits_vs_theta.png");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_n_hits_vs_theta.pdf");
 
   c  = new TCanvas();
   hs = new THStack("theta","; #theta  ");
@@ -161,8 +161,8 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   //hs->Add(h1);
   hs->Draw("nostack hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/hits_far_forward_protons_theta.png");
-  c->SaveAs("results/B0/hits_far_forward_protons_theta.pdf");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_theta.png");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_theta.pdf");
 
   c  = new TCanvas();
   hs = new THStack("hits","; hits  ");
@@ -179,12 +179,12 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   //hs->Add(h1);
   //hs->Draw("nostack hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/hits_far_forward_protons_nhits.png");
-  c->SaveAs("results/B0/hits_far_forward_protons_nhits.pdf");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_nhits.png");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_nhits.pdf");
 
   c = new TCanvas();
   hBarrel_x_vs_y->DrawCopy("colz");
-  c->SaveAs("results/B0/hits_far_forward_protons_xy.png");
-  c->SaveAs("results/B0/hits_far_forward_protons_xy.pdf");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_xy.png");
+  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_xy.pdf");
   return 0;
 }

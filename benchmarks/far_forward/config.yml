@@ -3,4 +3,4 @@ B0_far_forward_protons:
   stage: run
   timeout: 24 hours
   script:
-    - bash benchmarks/B0/far_forward_protons.sh
+    - bash benchmarks/far_forward/far_forward_protons.sh

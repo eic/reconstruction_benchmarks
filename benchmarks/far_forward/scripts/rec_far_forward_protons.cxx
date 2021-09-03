@@ -130,12 +130,12 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   auto c = new TCanvas();
 
   h_nTracks->DrawCopy();
-  c->SaveAs("results/B0/rec_far_forward_protons_nTracks.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_nTracks.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_nTracks.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_nTracks.pdf");
 
   h_pTracks->DrawCopy();
-  c->SaveAs("results/B0/rec_far_forward_protons_pTracks.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_pTracks.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_pTracks.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_pTracks.pdf");
 
   c = new TCanvas();
   THStack * hs = new THStack("hs_delta_p","; GeV/c ");
@@ -151,8 +151,8 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   //hs->Add(h1);
   hs->Draw("nostack");
   c->BuildLegend();
-  c->SaveAs("results/B0/rec_far_forward_protons_delta_p.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_delta_p.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_delta_p.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_delta_p.pdf");
 
   c  = new TCanvas();
   hs = new THStack("hs_delta_p_over_p","; delta p/p ");
@@ -168,8 +168,8 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   //hs->Add(h1);
   hs->Draw("nostack");
   c->BuildLegend();
-  c->SaveAs("results/B0/rec_far_forward_protons_delta_p_over_p.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_delta_p_over_p.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_delta_p_over_p.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_delta_p_over_p.pdf");
 
   c  = new TCanvas();
   hs = new THStack("n_hits","; #theta  ");
@@ -189,8 +189,8 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   //hs->Add(h1);
   hs->Draw("nostack, hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/rec_far_forward_protons_n_hits_vs_theta.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_n_hits_vs_theta.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_n_hits_vs_theta.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_n_hits_vs_theta.pdf");
 
   c  = new TCanvas();
   hs = new THStack("theta","; #theta  ");
@@ -211,8 +211,8 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   //hs->Add(h1);
   hs->Draw("nostack hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/rec_far_forward_protons_theta.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_theta.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_theta.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_theta.pdf");
 
   c  = new TCanvas();
   hs = new THStack("hits","; hits  ");
@@ -229,8 +229,8 @@ int rec_far_forward_protons(const char* fname = "topside/rec_far_forward_protons
   //hs->Add(h1);
   //hs->Draw("nostack hist");
   c->BuildLegend();
-  c->SaveAs("results/B0/rec_far_forward_protons_nhits.png");
-  c->SaveAs("results/B0/rec_far_forward_protons_nhits.pdf");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_nhits.png");
+  c->SaveAs("results/far_forward/B0/rec_far_forward_protons_nhits.pdf");
 
 
   return 0;
