@@ -46,7 +46,7 @@ auto momentum = [](std::vector<ROOT::Math::PxPyPzMVector> const& in) {
 auto theta = [](std::vector<ROOT::Math::PxPyPzMVector> const& in) {
   std::vector<double> result;
   for (size_t i = 0; i < in.size(); ++i) {
-   result.push_back(in[i].Theta()*180/M_PI);
+   result.push_back(in[i].Theta()*1000);
   }
   return result;
 };
@@ -117,7 +117,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   auto hEndcap_Nhits  = df0.Histo1D({"hEndcap_Nhits", "; #theta [deg.]",   20, 0, 20 }, "N_EndcapHits");
   //auto hVtxBarrel_Nhits = df0.Histo1D({"hVtxBarrel_Nhits", "; #theta [deg.]", 20, 0, 20 },  "N_VtxBarrelHits");
 
-  auto hB0_theta = df0.Histo1D({"theta_b0", "; #theta [deg.]",   100, 0, 1.5 }, "theta0");
+  auto hB0_theta = df0.Histo1D({"theta_b0", "; #theta [mrad]",   100, 0, 21.0 }, "theta0");
   //auto hEndcap_Ntheta = df0.Histo1D({"hEndcap_Ntheta", "; #theta [deg.]",   20, 0, 180 }, "theta0");
   //auto hVtxBarrel_Ntheta = df0.Histo1D({"hVtxBarrel_Ntheta", "; #theta [deg.]", 20, 0, 180 }, "theta0");
 
