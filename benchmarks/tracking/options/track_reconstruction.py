@@ -149,7 +149,7 @@ trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParams",#"InitTrackParamsFromClusters", 
         outputTrajectories="trajectories")
-        #OutputLevel=DEBUG)
+        OutputLevel=VERBOSE)
 algorithms.append( trk_find_alg )
 
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
