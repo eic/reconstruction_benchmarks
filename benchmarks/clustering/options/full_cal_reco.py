@@ -58,8 +58,8 @@ sim_coll = [
     "EcalEndcapNHits",
     "EcalEndcapPHits",
     "EcalBarrelHits",
-    "HcalBarrelHits",
     "EcalBarrelScFiHits",
+    "HcalBarrelHits",
     "HcalEndcapPHits",
     "HcalEndcapNHits",
 ]
@@ -133,8 +133,10 @@ ci_ecal_merger = CalHitsMerger("ci_ecal_merger",
         # OutputLevel=DEBUG,
         inputHitCollection=ci_ecal_reco.outputHitCollection,
         outputHitCollection="EcalEndcapPHitsRecoXY",
-        fields=["layer", "slice"],
-        fieldRefNumbers=[1, 0],
+        # fields=["layer", "slice"],
+        # fieldRefNumbers=[1, 0],
+        fields=["fiber_x", "fiber_y"],
+        fieldRefNumbers=[1, 1],
         readoutClass="EcalEndcapPHits")
 
 ci_ecal_cl = IslandCluster("ci_ecal_cl",
