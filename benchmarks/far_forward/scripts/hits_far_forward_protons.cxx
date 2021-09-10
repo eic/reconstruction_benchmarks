@@ -141,7 +141,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
                  .Define("N_EndcapHits", [](std::vector<dd4pod::TrackerHitData> hits) { return hits.size();}, {"TrackerEndcapHits"})
                  //.Define("N_OMD_hits", [](std::vector<dd4pod::TrackerHitData> hits) { return hits.size();}, {"ForwardOffMTrackerHits"})
                  //.Define("N_RP_hits", [](std::vector<dd4pod::TrackerHitData> hits) { return hits.size();}, {"ForwardRomanPotsHits"})
-                 .Define("xy_hit_pos", local_position, {"ForwardRomanPotsHits"})
+                 .Define("xy_hit_pos", local_position, {"ForwardRomanPotHits"})
                  .Define("x_pos", x_pos, {"xy_hit_pos"})
                  .Define("y_pos", y_pos, {"xy_hit_pos"})
                  ;
