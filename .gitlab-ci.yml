@@ -14,17 +14,7 @@ default:
       - .local/share
       - results
       - config
-      - juggler.envbenchmarks:physics:
-  stage: trigger
-  variables:
-    JUGGLER_DETECTOR: "$JUGGLER_DETECTOR"
-    JUGGLER_DETECTOR_VERSION: "$JUGGLER_DETECTOR_VERSION"
-  trigger:
-    project: EIC/benchmarks/physics_benchmarks
-    strategy: depend
-  needs: ["deploy_results"]
-
-
+      - juggler.env
     reports:
       dotenv: juggler.env
 
