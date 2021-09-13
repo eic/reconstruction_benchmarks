@@ -24,7 +24,7 @@ void gen_single_tracks(int n_events = 100,
   //double cos_theta_max = std::cos(178.0*(M_PI/180.0));
 
   // Throw flat in eta
-  double eta_min = -3.5;
+  double eta_min =  2.0;
   double eta_max =  3.5;
 
   WriterAscii hepmc_output(out_fname);
