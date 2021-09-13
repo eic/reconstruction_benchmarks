@@ -6,6 +6,10 @@
 
 #include <iostream>
 
+R__LOAD_LIBRARY(libfmt.so)
+#include "fmt/core.h"
+#include "fmt/color.h"
+
 R__LOAD_LIBRARY(libeicd.so)
 R__LOAD_LIBRARY(libDD4pod.so)
 #include "dd4pod/Geant4ParticleCollection.h"
@@ -143,6 +147,17 @@ int rec_single_tracks(const char* fname = "topside/rec_single_tracks.root")
   auto hHits_Neta   = df0.Histo1D({"hHits_Neta", "; #eta [deg.]",   50, -4, 4 }, "eta0");
   auto hBarrel_Neta = df0.Histo1D({"hBarrel_Neta", "; #eta [deg.]", 50, -4, 4 }, "eta0");
   auto hEndcap_Neta = df0.Histo1D({"hEndcap_Neta", "; #eta [deg.]", 50, -4, 4 }, "eta0");
+
+  auto df_large_eta         = df0.Filter("eta0 > 2.4");
+  auto n_events             = df_large_eta.Count();
+  auto n_events_with_tracks = df_large_eta.Filter("nTracks>0").Count();
+
+  // ------------------
+  // End lazy eval
+  
+  fmt::print("{} events (eta > 2.4) \n",*n_events);
+  fmt::print("{} events (eta > 2.4) with track\n",*n_events_with_tracks);
+
   // -----------------------------------------------
   auto c = new TCanvas();
 
