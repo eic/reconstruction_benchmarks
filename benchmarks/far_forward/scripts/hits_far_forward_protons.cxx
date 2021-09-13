@@ -95,7 +95,7 @@ auto local_position = [](const std::vector<dd4pod::TrackerHitData>& hits) {
       //auto pos1 = cellid_converter.position(h.cellID);
      
       //result.push_back({pos0.x / 10.0 - pos1.x(), pos0.y / 10.0 - pos1.y()});
-      if(pos0.z() < 26500){result.push_back({pos0.x, pos0.y});} //roughly isolate to first layer
+      if(pos0.z < 26500){result.push_back({pos0.x, pos0.y});} //roughly isolate to first layer
     }
     return result;
   };
