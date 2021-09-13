@@ -18,6 +18,8 @@ void gen_far_forward_protons(int n_events = 100,
                      const char* out_fname = "far_forward_protons.hepmc")
 {
 
+  double crossingAngle = -0.025; //-25 mrad crossing angle
+
   double minMomentum = 270.0; //GeV
   double maxMomentum = 275.0; //GeV
   
@@ -55,6 +57,15 @@ void gen_far_forward_protons(int n_events = 100,
     // r1->Sphere(px, py, pz, p);
 
     //std::cout << std::sqrt(px*px + py*py + pz*pz) - p << " is zero? \n";
+
+    //Rotate vector by -25mrad crossing angle
+
+    Double_t s = std::sin(crossingAngle);
+    Double_t c = std::cos(crossingAngle);
+    Double_t zz = pz;
+    Double_t xx = px;
+    pz = c*zz - s*xx;
+    px = s*zz + c*xx;
 
     // type 1 is final state
     // pdgid 11 - proton 938.272 MeV/c^2
