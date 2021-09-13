@@ -95,7 +95,7 @@ auto local_position = [](const std::vector<dd4pod::TrackerHitData>& hits) {
       //auto pos1 = cellid_converter.position(h.cellID);
      
       //result.push_back({pos0.x / 10.0 - pos1.x(), pos0.y / 10.0 - pos1.y()});
-      result.push_back({pos0.x, pos0.y});
+      if(pos0.z() < 26500){result.push_back({pos0.x, pos0.y});} //roughly isolate to first layer
     }
     return result;
   };
@@ -148,7 +148,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
                  .Define("y_pos", y_pos, {"xy_hit_pos"})
                  ;
 
-  auto h_local_pos = df0.Histo2D({"h_local_pos", ";x [mm]; y [mm] ", 100, -2000.0, 2000.0, 100, -100.0, 100.0}, "x_pos", "y_pos");
+  auto h_local_pos = df0.Histo2D({"h_local_pos", ";x [mm]; y [mm] ", 100, -1200.0, -500.0, 100, -100.0, 100.0}, "x_pos", "y_pos");
 
                  
 
@@ -230,7 +230,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   c = new TCanvas();
   //hBarrel_x_vs_y->DrawCopy("colz");
   h_local_pos->DrawCopy("colz");
-  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_xy.png");
-  c->SaveAs("results/far_forward/B0/hits_far_forward_protons_xy.pdf");
+  c->SaveAs("results/far_forward/RomanPot/hits_far_forward_protons_xy.png");
+  c->SaveAs("results/far_forward/RomanPot/hits_far_forward_protons_xy.pdf");
   return 0;
 }

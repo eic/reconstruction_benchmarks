@@ -23,8 +23,8 @@ void gen_far_forward_protons(int n_events = 100,
   double minMomentum = 270.0; //GeV
   double maxMomentum = 275.0; //GeV
   
-  double cos_theta_min = std::cos(0.0); //we need MRAD for the units - syntax is degrees*Pi/180
-  double cos_theta_max = std::cos(0.005); //1.15 degrees = 20mrad FF region is 0.0 to 20.0 mrad
+  double theta_min = 0.0; //we need MRAD for the units - syntax is degrees*Pi/180
+  double theta_max = 0.005; //1.15 degrees = 20mrad FF region is 0.0 to 20.0 mrad
 
   WriterAscii hepmc_output(out_fname);
   int events_parsed = 0;
@@ -47,8 +47,8 @@ void gen_far_forward_protons(int n_events = 100,
     // Define momentum
     Double_t p     = r1->Uniform(minMomentum, maxMomentum);
     Double_t phi   = r1->Uniform(0.0, 2.0 * M_PI);
-    Double_t costh = r1->Uniform(cos_theta_min, cos_theta_max);
-    Double_t th    = std::acos(costh);
+    Double_t th = r1->Uniform(theta_min, theta_max);
+    //Double_t th    = std::acos(costh);
     Double_t px    = p * std::cos(phi) * std::sin(th);
     Double_t py    = p * std::sin(phi) * std::sin(th);
     Double_t pz    = p * std::cos(th);
