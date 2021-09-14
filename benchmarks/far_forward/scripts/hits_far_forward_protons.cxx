@@ -20,7 +20,36 @@ using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
 
 double local_x_offset = -833.3878326;
-double crossingAngle  = -0.025;
+double crossingAngle  = -0.025; //radians
+double _NOM_MOMENTUM_ = 275.0; //GeV
+
+Double base = 2000.0; //2m distance between stations
+
+//define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
+
+double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}, aXRPinv[2][2]; 
+double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}, aYRPinv[2][2];
+
+
+double det = aXRP[0][0]*aXRP[1][1] - aXRP[0][1]*aXRP[1][0]; assert(det);
+    
+aXRPinv[0][0] =  aXRP[1][1]/det;
+aXRPinv[0][1] = -aXRP[0][1]/det;
+aXRPinv[1][0] = -aXRP[1][0]/det;
+aXRPinv[1][1] =  aXRP[0][0]/det;
+
+det = aYRP[0][0]*aYRP[1][1] - aYRP[0][1]*aYRP[1][0]; assert(det);
+aYRPinv[0][0] =  aYRP[1][1]/det;
+aYRPinv[0][1] = -aYRP[0][1]/det;
+aYRPinv[1][0] = -aYRP[1][0]/det;
+aYRPinv[1][1] =  aYRP[0][0]/det;
+
+//extract hit locations from whatever structure. NB: should use ONE hit from the first station, and ONE hit from the second.
+
+double XL[2], YL[2];
+
+
+
 
 auto p_track = [](std::vector<eic::TrackParametersData> const& in) {
   std::vector<double> result;
@@ -97,13 +126,6 @@ auto local_position = [](const std::vector<dd4pod::TrackerHitData>& hits) {
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
-
-      // **This is the most important part.** It provides a way of getting the
-      // geometry information in a flexible way.
-      // The segmentation hit postion:
-      //auto pos1 = cellid_converter.position(h.cellID);
-     
-      //result.push_back({pos0.x / 10.0 - pos1.x(), pos0.y / 10.0 - pos1.y()});
       if(pos0.z < 26500){result.push_back({pos0.x - local_x_offset, pos0.y});} //roughly isolate to first layer
     }
     return result;
@@ -124,6 +146,62 @@ auto x_pos = [](const std::vector<std::array<double, 2>>& xypos) {
     return result;
   };
 
+
+auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const std::vector<dd4pod::TrackerHitData>& hits) {
+    std::vector<std::array<double, 2>> result;
+    for (const auto& h : hits) {
+      // The actual hit position:
+      auto pos0 = (h.position);
+
+      double_t hit0x, hit1x, hit0y, hit1y;
+
+      if(pos0.z < 26500){hit0x = pos0.x - local_x_offset; hit0y = pos0.y;} //roughly isolate to first layer
+      if(pos0.z < 28500 && pos0.z < 28000){hit1x = pos0.x - local_x_offset; hit1y = pos0.y;} //roughly isolate to first layer
+
+      //extract hit, subtract orbit offset – this is to get the hits in the coordinate system of the orbit trajectory
+      double XL[2], YL[2];
+
+      XL[0] = hit0x; YL[0] = hit0y;
+      XL[1] = hit1x; YL[1] = hit1y;
+
+
+      double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
+      double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/base; //- _SY0RP_;
+
+      Xip[0] = Xip[1] = 0.0;
+      Yip[0] = Yip[1] = 0.0;
+
+      //use the hit information and calculated slope at the RP + the transfer matrix inverse to calculate the Polar Angle and deltaP at the IP
+
+      for(unsigned i0=0; i0<2; i0++){
+          for(unsigned i1=0; i1<2; i1++){
+              Xip[i0] += aXRPinv[i0][i1]*Xrp[i1];
+              Yip[i0] += aYRPinv[i0][i1]*Yrp[i1];
+          }
+      }
+
+      //convert polar angles to radians
+      double rsx = Xip[1]/1000., rsy = Yip[1]/1000.; 
+
+      //calculate momentum magnitude from measured deltaP – using thin lens optics.
+      double p = _NOM_MOMENTUM_*(1 + 0.01*Xip[0]); 
+      double norm = sqrt(1.0 + rsx*rsx + rsy*rsy);
+
+      double prec[3]; 
+      prec[0] = p*rsx/norm; 
+      prec[1] = p*rsy/norm; 
+      prec[2] = p/norm;
+
+      double pT_reco = std::sqrt(prec[0]*prec[0] + prec[1]*prec[1]);
+
+      for (size_t i = 0; i < in.size(); ++i) {
+        result.push_back(std::sqrt(in[i].ps.x * in[i].ps.x + in[i].ps.y * in[i].ps.y) - pT_reco);
+      }
+
+
+    }
+    return result;
+  };
 
 int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
 {
@@ -155,13 +233,14 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
                  .Define("xy_hit_pos", local_position, {"ForwardRomanPotHits"})
                  .Define("x_pos", x_pos, {"xy_hit_pos"})
                  .Define("y_pos", y_pos, {"xy_hit_pos"})
+                 .Define("delta_pT_RP", delta_pT_RP, {"abs_pT_smearing"})
                  ;
 
   auto h_local_pos = df0.Histo2D({"h_local_pos", ";x [mm]; y [mm] ", 100, -140.0, 140.0, 100, -100.0, 100.0}, "x_pos", "y_pos");
 
-                 
+  auto h_delta_pT_RP = df0.Histo2D({"abs_pt_smear_RP", "; #Delta p_{T} [GeV/c] ", 100, -1.0, 1.0}, "delta_pT_RP");               
 
-  auto hBarrel_x_vs_y = df0.Histo2D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "TrackerBarrelHits.position.x", "TrackerBarrelHits.position.y");
+  auto hBarrel_x_vs_y = df0.Histo1D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "TrackerBarrelHits.position.x", "TrackerBarrelHits.position.y");
 
   auto hBarrel_N_vs_theta = df0.Histo1D({"hBarrel_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_BarrelHits");
   auto hEndcap_N_vs_theta = df0.Histo1D({"hEndcap_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_EndcapHits");
@@ -241,5 +320,11 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   h_local_pos->DrawCopy("colz");
   c->SaveAs("results/far_forward/RomanPot/hits_far_forward_protons_xy.png");
   c->SaveAs("results/far_forward/RomanPot/hits_far_forward_protons_xy.pdf");
+
+  c = new TCanvas();
+  h_delta_pT_RP->DrawCopy();
+  c->SaveAs("results/far_forward/RomanPot/hits_roman_pots_delta_pT.png");
+  c->SaveAs("results/far_forward/RomanPot/hits_roman_pots_delta_pT.pdf");
+
   return 0;
 }
