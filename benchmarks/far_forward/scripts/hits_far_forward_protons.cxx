@@ -130,7 +130,7 @@ auto x_pos = [](const std::vector<std::array<double, 2>>& xypos) {
   };
 
 
-auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const std::vector<dd4pod::TrackerHitData>& hits) {
+auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const std::vector<dd4pod::TrackerHitData>& hits) {
     std::vector<double> result;
     for (const auto& h : hits) {
       // The actual hit position:
