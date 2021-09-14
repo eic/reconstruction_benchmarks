@@ -237,7 +237,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
                  .Define("xy_hit_pos", local_position, {"ForwardRomanPotHits"})
                  .Define("x_pos", x_pos, {"xy_hit_pos"})
                  .Define("y_pos", y_pos, {"xy_hit_pos"})
-                 .Define("delta_pT_RP", delta_pT_RP, {"thrownParticles", "ForwardRomanPotHits"})
+                 .Define("delta_pT_RP", delta_pT_RP, {"thrownP", "ForwardRomanPotHits"})
                  ;
 
   auto h_local_pos = df0.Histo2D({"h_local_pos", ";x [mm]; y [mm] ", 100, -140.0, 140.0, 100, -100.0, 100.0}, "x_pos", "y_pos");
