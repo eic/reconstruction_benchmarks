@@ -195,7 +195,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       double pT_reco = std::sqrt(prec[0]*prec[0] + prec[1]*prec[1]);
 
       for (size_t i = 0; i < in.size(); ++i) {
-        result.push_back(std::sqrt(in[i].ps.x * in[i].ps.x + in[i].ps.y * in[i].ps.y) - pT_reco);
+        result.push_back(std::sqrt(in[i].Px() * in[i].Px() + in[i].Py() * in[i].Py()) - pT_reco);
       }
 
 
