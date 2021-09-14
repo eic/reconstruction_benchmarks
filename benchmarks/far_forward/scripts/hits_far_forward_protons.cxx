@@ -150,7 +150,7 @@ auto x_pos = [](const std::vector<std::array<double, 2>>& xypos) {
 
 
 auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const std::vector<dd4pod::TrackerHitData>& hits) {
-    std::vector<std::array<double, 2>> result;
+    std::vector<double> result;
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
@@ -240,9 +240,9 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
 
   auto h_local_pos = df0.Histo2D({"h_local_pos", ";x [mm]; y [mm] ", 100, -140.0, 140.0, 100, -100.0, 100.0}, "x_pos", "y_pos");
 
-  auto h_delta_pT_RP = df0.Histo2D({"abs_pt_smear_RP", "; #Delta p_{T} [GeV/c] ", 100, -1.0, 1.0}, "delta_pT_RP");               
+  auto h_delta_pT_RP = df0.Histo1D({"abs_pt_smear_RP", "; #Delta p_{T} [GeV/c] ", 100, -1.0, 1.0}, "delta_pT_RP");               
 
-  auto hBarrel_x_vs_y = df0.Histo1D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "TrackerBarrelHits.position.x", "TrackerBarrelHits.position.y");
+  auto hBarrel_x_vs_y = df0.Histo2D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "TrackerBarrelHits.position.x", "TrackerBarrelHits.position.y");
 
   auto hBarrel_N_vs_theta = df0.Histo1D({"hBarrel_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_BarrelHits");
   auto hEndcap_N_vs_theta = df0.Histo1D({"hEndcap_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_EndcapHits");
