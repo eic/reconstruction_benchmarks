@@ -135,6 +135,10 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
     bool hasHitLayer1 = false;
     bool hasHitLayer2 = false;
+    double_t hit0x = 0.0; 
+    double_t hit1x = 0.0; 
+    double_t hit0y = 0.0; 
+    double_t hit1y = 0.0;
 
     for (const auto& h : hits) {
       // The actual hit position:
@@ -144,7 +148,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " t = " << pos0.t << endl;
 
-      double_t hit0x, hit1x, hit0y, hit1y;
+      
 
       if(pos0.z < 26500){
         hit0x = pos0.x - local_x_offset; 
