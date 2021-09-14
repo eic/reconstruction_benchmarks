@@ -136,6 +136,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       // The actual hit position:
       auto pos0 = (h.position);
 
+      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " t = " << pos0.t << endl;
+
       double_t hit0x, hit1x, hit0y, hit1y;
 
       if(pos0.z < 26500){hit0x = pos0.x - local_x_offset; hit0y = pos0.y;} //roughly isolate to first layer
