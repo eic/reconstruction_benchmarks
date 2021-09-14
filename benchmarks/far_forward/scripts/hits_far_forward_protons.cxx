@@ -132,17 +132,37 @@ auto x_pos = [](const std::vector<std::array<double, 2>>& xypos) {
 
 auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const std::vector<dd4pod::TrackerHitData>& hits) {
     std::vector<double> result;
+
+    bool hasHitLayer1 = false;
+    bool hasHitLayer2 = false;
+
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
 
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " t = " << pos0.t << endl;
+      
+
+      //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " t = " << pos0.t << endl;
 
       double_t hit0x, hit1x, hit0y, hit1y;
 
-      if(pos0.z < 26500){hit0x = pos0.x - local_x_offset; hit0y = pos0.y;} //roughly isolate to first layer
-      if(pos0.z < 28500 && pos0.z < 28000){hit1x = pos0.x - local_x_offset; hit1y = pos0.y;} //roughly isolate to first layer
+      if(pos0.z < 26500){
+        hit0x = pos0.x - local_x_offset; 
+        hit0y = pos0.y;
+        
+        hasHitLayer1 = true;
 
+      } //roughly isolate to first layer
+      if(pos0.z < 28500 && pos0.z < 28000){
+        hit1x = pos0.x - local_x_offset; 
+        hit1y = pos0.y;
+
+        hasHitLayer2 = true;
+      } //roughly isolate to first layer
+      
+    }
+
+    if(hasHitLayer1 && hasHitLayer2){
       double aXRPinv[2][2];
       double aYRPinv[2][2];
 
@@ -199,9 +219,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       for (size_t i = 0; i < in.size(); ++i) {
         result.push_back(std::sqrt(in[i].Px() * in[i].Px() + in[i].Py() * in[i].Py()) - pT_reco);
       }
-
-
     }
+
+    
     return result;
   };
 
