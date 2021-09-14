@@ -20,8 +20,18 @@ using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
 
 
+double local_x_offset = -833.3878326;
+double crossingAngle  = -0.025; //radians
+double _NOM_MOMENTUM_ = 275.0; //GeV
 
+double base = 2000.0; //2m distance between stations
 
+//define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
+
+double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}; 
+   
+double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}; 
+  
 
 
 auto p_track = [](std::vector<eic::TrackParametersData> const& in) {
@@ -131,6 +141,23 @@ auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const s
       if(pos0.z < 26500){hit0x = pos0.x - local_x_offset; hit0y = pos0.y;} //roughly isolate to first layer
       if(pos0.z < 28500 && pos0.z < 28000){hit1x = pos0.x - local_x_offset; hit1y = pos0.y;} //roughly isolate to first layer
 
+      double aXRPinv[2][2];
+      double aYRPinv[2][2];
+
+
+      double det = aXRP[0][0]*aXRP[1][1] - aXRP[0][1]*aXRP[1][0];
+      
+      aXRPinv[0][0] =  aXRP[1][1]/det;
+      aXRPinv[0][1] = -aXRP[0][1]/det;
+      aXRPinv[1][0] = -aXRP[1][0]/det;
+      aXRPinv[1][1] =  aXRP[0][0]/det;
+
+      det = aYRP[0][0]*aYRP[1][1] - aYRP[0][1]*aYRP[1][0];
+      aYRPinv[0][0] =  aYRP[1][1]/det;
+      aYRPinv[0][1] = -aYRP[0][1]/det;
+      aYRPinv[1][0] = -aYRP[1][0]/det;
+      aYRPinv[1][1] =  aYRP[0][0]/det;
+
       //extract hit, subtract orbit offset – this is to get the hits in the coordinate system of the orbit trajectory
       double XL[2], YL[2];
 
@@ -179,36 +206,9 @@ auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const s
 int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
 {
 
-  double local_x_offset = -833.3878326;
-  double crossingAngle  = -0.025; //radians
-  double _NOM_MOMENTUM_ = 275.0; //GeV
+  
 
-  double base = 2000.0; //2m distance between stations
-
-  //define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
-
-  double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}; 
-  double aXRPinv[2][2]; 
-  double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}; 
-  double aYRPinv[2][2];
-
-
-  double det = aXRP[0][0]*aXRP[1][1] - aXRP[0][1]*aXRP[1][0];
-      
-  aXRPinv[0][0] =  aXRP[1][1]/det;
-  aXRPinv[0][1] = -aXRP[0][1]/det;
-  aXRPinv[1][0] = -aXRP[1][0]/det;
-  aXRPinv[1][1] =  aXRP[0][0]/det;
-
-  det = aYRP[0][0]*aYRP[1][1] - aYRP[0][1]*aYRP[1][0];
-  aYRPinv[0][0] =  aYRP[1][1]/det;
-  aYRPinv[0][1] = -aYRP[0][1]/det;
-  aYRPinv[1][0] = -aYRP[1][0]/det;
-  aYRPinv[1][1] =  aYRP[0][0]/det;
-
-  //extract hit locations from whatever structure. NB: should use ONE hit from the first station, and ONE hit from the second.
-
-  double XL[2], YL[2];
+ 
 
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", fname);
