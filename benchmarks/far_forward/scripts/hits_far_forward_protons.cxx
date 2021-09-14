@@ -54,9 +54,9 @@ auto theta = [](std::vector<ROOT::Math::PxPyPzMVector> const& in) {
     Double_t c = std::cos(-crossingAngle);
     Double_t zz = in[i].Pz();
     Double_t xx = in[i].Px();
-    pz = c*zz - s*xx;
-    px = s*zz + c*xx;
-    transFourVect.SetPxPyPzE(in[i].Px(), in[i].Py(), in[i].Pz(), in[i].E());
+    Double_t pz = c*zz - s*xx;
+    Double_t px = s*zz + c*xx;
+    transFourVect.SetPxPyPzE(px, in[i].Py(), pz, in[i].E());
 
     result.push_back(transFourVect.Theta()*1000);
   }
