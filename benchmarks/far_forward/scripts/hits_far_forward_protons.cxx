@@ -19,36 +19,7 @@ R__LOAD_LIBRARY(libDD4pod.so)
 using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
 
-double local_x_offset = -833.3878326;
-double crossingAngle  = -0.025; //radians
-double _NOM_MOMENTUM_ = 275.0; //GeV
 
-double base = 2000.0; //2m distance between stations
-
-//define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
-
-double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}; 
-double aXRPinv[2][2]; 
-double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}; 
-double aYRPinv[2][2];
-
-
-double det = aXRP[0][0]*aXRP[1][1] - aXRP[0][1]*aXRP[1][0];
-    
-aXRPinv[0][0] =  aXRP[1][1]/det;
-aXRPinv[0][1] = -aXRP[0][1]/det;
-aXRPinv[1][0] = -aXRP[1][0]/det;
-aXRPinv[1][1] =  aXRP[0][0]/det;
-
-det = aYRP[0][0]*aYRP[1][1] - aYRP[0][1]*aYRP[1][0];
-aYRPinv[0][0] =  aYRP[1][1]/det;
-aYRPinv[0][1] = -aYRP[0][1]/det;
-aYRPinv[1][0] = -aYRP[1][0]/det;
-aYRPinv[1][1] =  aYRP[0][0]/det;
-
-//extract hit locations from whatever structure. NB: should use ONE hit from the first station, and ONE hit from the second.
-
-double XL[2], YL[2];
 
 
 
@@ -207,6 +178,37 @@ auto delta_pT_RP = [](std::vector<dd4pod::Geant4ParticleData> const& in, const s
 
 int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
 {
+
+  double local_x_offset = -833.3878326;
+  double crossingAngle  = -0.025; //radians
+  double _NOM_MOMENTUM_ = 275.0; //GeV
+
+  double base = 2000.0; //2m distance between stations
+
+  //define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
+
+  double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}; 
+  double aXRPinv[2][2]; 
+  double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}; 
+  double aYRPinv[2][2];
+
+
+  double det = aXRP[0][0]*aXRP[1][1] - aXRP[0][1]*aXRP[1][0];
+      
+  aXRPinv[0][0] =  aXRP[1][1]/det;
+  aXRPinv[0][1] = -aXRP[0][1]/det;
+  aXRPinv[1][0] = -aXRP[1][0]/det;
+  aXRPinv[1][1] =  aXRP[0][0]/det;
+
+  det = aYRP[0][0]*aYRP[1][1] - aYRP[0][1]*aYRP[1][0];
+  aYRPinv[0][0] =  aYRP[1][1]/det;
+  aYRPinv[0][1] = -aYRP[0][1]/det;
+  aYRPinv[1][0] = -aYRP[1][0]/det;
+  aYRPinv[1][1] =  aYRP[0][0]/det;
+
+  //extract hit locations from whatever structure. NB: should use ONE hit from the first station, and ONE hit from the second.
+
+  double XL[2], YL[2];
 
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", fname);
