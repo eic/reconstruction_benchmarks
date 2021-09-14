@@ -14,7 +14,7 @@ using namespace HepMC3;
 /** Generate protons in the far forward region.
  *  This is for testing detectors in the B0 tracker.
  */
-void gen_far_forward_protons(int n_events = 100, 
+void gen_far_forward_protons(int n_events = 1000, 
                      const char* out_fname = "far_forward_protons.hepmc")
 {
 
