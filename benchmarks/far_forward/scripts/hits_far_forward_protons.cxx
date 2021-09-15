@@ -110,7 +110,11 @@ auto local_position = [](const std::vector<dd4pod::TrackerHitData>& hits) {
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
-      if(pos0.z < 26500){result.push_back({pos0.x - local_x_offset, pos0.y});} //roughly isolate to first layer
+      auto pidCode = h.g4ID;
+      if(pidCode == 1){
+        result.push_back({pos0.x - local_x_offset_station_1, pos0.y});
+        continue;  
+      } //roughly isolate to first layer
     }
     return result;
   };
