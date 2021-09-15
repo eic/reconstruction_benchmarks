@@ -140,15 +140,22 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     double_t hit0y = 0.0; 
     double_t hit1y = 0.0;
 
+    double_t eventReset = 0;
+
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
       auto mom0 = h.momentum;
       auto pidCode = h.g4ID;
       auto eDep = h.energyDeposit;
+      
+      //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
+      //std::cout << "Mom. Information: " << "Px = " << mom0.x << "  Py = " << mom0.y << " Pz = " << mom0.z << " E Dep. = " << eDep <<  endl;
 
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
-      std::cout << "Mom. Information: " << "Px = " << mom0.x << "  Py = " << mom0.y << " Pz = " << mom0.z << " E Dep. = " << eDep <<  endl;
+      if(pidCode != 1){continue;}
+
+      eventReset++;
+      cout << "good hit counter = " << eventReset << endl;
 
       if(pos0.z < 26500){
         hit0x = pos0.x - local_x_offset; 
@@ -157,7 +164,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
         hasHitLayer1 = true;
 
       } //roughly isolate to first layer
-      if(pos0.z < 28500 && pos0.z < 28000){
+      if(pos0.z < 28500 && pos0.z < 27000){
         hit1x = pos0.x - local_x_offset; 
         hit1y = pos0.y;
 
