@@ -143,9 +143,12 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
+      auto mom0 = h.momentum;
       auto pidCode = h.g4ID;
+      auto eDep = h.energyDeposit;
 
       std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
+      std::cout << "Mom. Information: " << "Px = " << mom0.x << "  Py = " << mom0.y << " Pz = " << mom0.z << " E Dep. = " << eDep <<  endl;
 
       if(pos0.z < 26500){
         hit0x = pos0.x - local_x_offset; 
