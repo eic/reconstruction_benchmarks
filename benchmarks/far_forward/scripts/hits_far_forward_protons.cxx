@@ -148,6 +148,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     int eventReset = 0;
     double hitx[100];
     double hity[100];
+    double hitz[100];
 
     for (const auto& h : hits) {
       // The actual hit position:
@@ -164,12 +165,13 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       if(eventReset < 2) {hitx[eventReset] = pos0.x - local_x_offset_station_1;}
       else{hitx[eventReset] = pos0.x - local_x_offset_station_2;}
       
-      hity[eventReset] = pos0.y;      
+      hity[eventReset] = pos0.y;
+      hitz[eventReset] = pos0.z;      
 
-      eventReset++;
+      
       cout << "good hit counter = " << eventReset << endl;
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
-
+      std::cout << "Hit Information: " << "x = " << hitx[eventReset] << "  y = " << hity[eventReset] << " z = " << pos0.z << " PID = " << pidCode << endl;
+      eventReset++;
       
       
     }
@@ -195,9 +197,11 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       //extract hit, subtract orbit offset – this is to get the hits in the coordinate system of the orbit trajectory
       double XL[2], YL[2];
 
-      XL[0] = hitx[1]; YL[0] = hity[1];
-      XL[1] = hitx[2]; YL[1] = hity[2];
+      XL[0] = hitx[0]; YL[0] = hity[0];
+      XL[1] = hitx[3]; YL[1] = hity[3];
       
+      std::cout << "deltaZ = " << hitz[3] - hitz[0] << endl;
+
       double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
       double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/base; //- _SY0RP_;
 
