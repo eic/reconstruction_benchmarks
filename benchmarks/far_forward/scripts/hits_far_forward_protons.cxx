@@ -149,7 +149,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       auto pidCode = h.g4ID;
       auto eDep = h.energyDeposit;
       
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
+      //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
       //std::cout << "Mom. Information: " << "Px = " << mom0.x << "  Py = " << mom0.y << " Pz = " << mom0.z << " E Dep. = " << eDep <<  endl;
 
       if(pidCode != 1){continue;}
