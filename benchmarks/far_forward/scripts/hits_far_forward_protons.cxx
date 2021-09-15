@@ -140,7 +140,7 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     double_t hit0y = 0.0; 
     double_t hit1y = 0.0;
 
-    double_t eventReset = 0;
+    int_t eventReset = 0;
     double hitx[100];
     double hity[100];
 
