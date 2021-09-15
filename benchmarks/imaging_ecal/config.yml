@@ -51,7 +51,7 @@ imaging_ecal_energy_scan_ph:
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 100 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
   parallel:
     matrix:
-      - ENERGY: ["0.5"]
+      - ENERGY: ["0.5", "1", "2", "5", "10"]
         PARTICLE: [photon]
 
 imaging_ecal_energy_scan_analysis_electrons:
@@ -65,7 +65,6 @@ imaging_ecal_energy_scan_analysis_electrons:
   script:
     - ls -lhtR sim_output/
     - root -b -q 'benchmarks/imaging_ecal/scripts/emcal_barrel_energy_scan_analysis.cxx+("electron")'
-    # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
 
 imaging_ecal_energy_scan_analysis_photons:
   extends: .rec_benchmark
@@ -78,7 +77,6 @@ imaging_ecal_energy_scan_analysis_photons:
   script:
     - ls -lhtR sim_output/
     - root -b -q 'benchmarks/imaging_ecal/scripts/emcal_barrel_energy_scan_analysis.cxx+("photon")'
-    # - root -b -q 'benchmarks/imaging_ecal/scripts/energy_scan_analysis.cxx+'
 
 
 imaging_ecal:results:

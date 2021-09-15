@@ -156,25 +156,25 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEdigiImg->SetLineWidth(2);
   hEdigiImg->SetLineColor(kBlue);
   hEdigiImg->DrawClone();
-  set_histo_range(hEdigiImg);
+  set_histo_range(hEdigiImg.GetPtr());
   c2->cd(2);
   hEdigiScFi->GetYaxis()->SetTitleOffset(1.4);
   hEdigiScFi->SetLineWidth(2);
   hEdigiScFi->SetLineColor(kBlue);
   hEdigiScFi->DrawClone();
-  set_histo_range(hEdigiScFi);
+  set_histo_range(hEdigiScFi.GetPtr());
   c2->cd(3);
   hErecImg->GetYaxis()->SetTitleOffset(1.4);
   hErecImg->SetLineWidth(2);
   hErecImg->SetLineColor(kBlue);
   hErecImg->DrawClone();
-  set_histo_range(hErecImg);
+  set_histo_range(hErecImg.GetPtr());
   c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);
   hErecScFi->SetLineColor(kBlue);
   hErecScFi->DrawClone();
-  set_histo_range(hErecScFi);
+  set_histo_range(hErecScFi.GetPtr());
   save_canvas(c2, "E_digi_rec", E_label, particle_label);
 {
   TCanvas* c3 = new TCanvas("c3", "c3", 1400, 500);
@@ -184,13 +184,13 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamRecImg->SetLineWidth(2);
   hfsamRecImg->SetLineColor(kBlue);
   hfsamRecImg->DrawClone();
-  set_histo_range(hfsamRecImg);
+  set_histo_range(hfsamRecImg.GetPtr());
   c3->cd(2);
   hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecScFi->SetLineWidth(2);
   hfsamRecScFi->SetLineColor(kBlue);
   hfsamRecScFi->DrawClone();
-  set_histo_range(hfsamRecScFi);
+  set_histo_range(hfsamRecScFi.GetPtr());
   save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
 }  
 {
@@ -199,7 +199,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEClusterScFi->SetLineWidth(2);
   hEClusterScFi->SetLineColor(kBlue);
   hEClusterScFi->DrawClone();
-  set_histo_range(hEClusterScFi);
+  set_histo_range(hEClusterScFi.GetPtr());
   save_canvas(c5, "EClusterSCFi", E_label, particle_label);
 }
 {
@@ -209,7 +209,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEClusterImg->SetLineWidth(2);
   hEClusterImg->SetLineColor(kBlue);
   hEClusterImg->DrawClone();
-  set_histo_range(hEClusterImg); 
+  set_histo_range(hEClusterImg.GetPtr()); 
   save_canvas(c6, "EClusterImg", E_label, particle_label);
 }
 
@@ -222,7 +222,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   double down_fit = hfsamImg->GetMean() - 5*hfsamImg->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamImg->GetXaxis()->GetBinUpEdge(1);
   hfsamImg->Fit("gaus", "", "", down_fit, up_fit);
-  set_histo_range(hfsamImg);
+  set_histo_range(hfsamImg.GetPtr());
   TF1 *gausImg = hfsamImg->GetFunction("gaus");
   gausImg->SetLineWidth(2);
   gausImg->SetLineColor(kRed);    
@@ -242,7 +242,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   down_fit = hfsamScFi->GetMean() - 5*hfsamScFi->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamScFi->GetXaxis()->GetBinUpEdge(1);
   hfsamScFi->Fit("gaus", "", "", down_fit, up_fit);
-  set_histo_range(hfsamScFi);
+  set_histo_range(hfsamScFi.GetPtr());
   TF1 *gaus = hfsamScFi->GetFunction("gaus");
   gaus->SetLineWidth(2);
   gaus->SetLineColor(kRed);    
