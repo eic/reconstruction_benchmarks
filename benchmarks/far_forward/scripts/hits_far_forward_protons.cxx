@@ -141,6 +141,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     double_t hit1y = 0.0;
 
     double_t eventReset = 0;
+    double hitx[100];
+    double hity[100];
 
     for (const auto& h : hits) {
       // The actual hit position:
@@ -154,27 +156,18 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       if(pidCode != 1){continue;}
 
+      hitx[eventReset] = pos0.x;
+      hity[eventReset] = pos0.y;      
+
       eventReset++;
-      cout << "good hit counter = " << eventReset << endl;
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
+      //cout << "good hit counter = " << eventReset << endl;
+      //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
 
-      if(pos0.z < 26500){
-        hit0x = pos0.x - local_x_offset; 
-        hit0y = pos0.y;
-        
-        hasHitLayer1 = true;
-
-      } //roughly isolate to first layer
-      if(pos0.z < 28500 && pos0.z < 27000){
-        hit1x = pos0.x - local_x_offset; 
-        hit1y = pos0.y;
-
-        hasHitLayer2 = true;
-      } //roughly isolate to first layer
+      
       
     }
 
-    if(hasHitLayer1 && hasHitLayer2){
+    if(eventReset == 4){
       double aXRPinv[2][2];
       double aYRPinv[2][2];
 
@@ -195,8 +188,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       //extract hit, subtract orbit offset – this is to get the hits in the coordinate system of the orbit trajectory
       double XL[2], YL[2];
 
-      XL[0] = hit0x; YL[0] = hit0y;
-      XL[1] = hit1x; YL[1] = hit1y;
+      XL[0] = hitx[0]; YL[0] = hity[0];
+      XL[1] = hitx[3]; YL[1] = hity[3];
 
 
       double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
