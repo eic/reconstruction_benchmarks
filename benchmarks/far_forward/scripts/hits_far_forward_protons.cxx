@@ -236,6 +236,18 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", fname);
 
+  dd4hep::Detector& detector = dd4hep::Detector::getInstance();
+  detector.fromCompact("roman_pots_eRD24_design.xml");
+  dd4hep::rec::CellIDPositionConverter cellid_converter(detector);
+
+  fmt::print("--------------------------\n");
+  fmt::print("ID specification:\n");
+  auto decoder = detector.readout("ForwardRomanPotHits").idSpec().decoder();
+  fmt::print("{}\n", decoder->fieldDescription());
+  auto layer_index = decoder->index("layer");
+  fmt::print(" \"layer\" index is {}.\n", layer_index);
+
+
   auto df0 = df.Define("isThrown", "mcparticles.genStatus == 1")
                  .Define("thrownParticles", "mcparticles[isThrown]")
                  .Define("thrownP", fourvec, {"thrownParticles"})
