@@ -160,8 +160,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       hity[eventReset] = pos0.y;      
 
       eventReset++;
-      //cout << "good hit counter = " << eventReset << endl;
-      //std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
+      cout << "good hit counter = " << eventReset << endl;
+      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
 
       
       
@@ -188,10 +188,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       //extract hit, subtract orbit offset – this is to get the hits in the coordinate system of the orbit trajectory
       double XL[2], YL[2];
 
-      XL[0] = hitx[0]; YL[0] = hity[0];
-      XL[1] = hitx[3]; YL[1] = hity[3];
-
-
+      XL[0] = hitx[1]; YL[0] = hity[1];
+      XL[1] = hitx[2]; YL[1] = hity[2];
+      
       double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
       double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/base; //- _SY0RP_;
 
