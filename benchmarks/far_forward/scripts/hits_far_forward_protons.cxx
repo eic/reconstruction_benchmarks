@@ -20,7 +20,8 @@ using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
 
 
-double local_x_offset = -833.3878326;
+double local_x_offset_station_1 = -833.3878326;
+double local_x_offset_station_2 = -924.342804;
 double crossingAngle  = -0.025; //radians
 double _NOM_MOMENTUM_ = 275.0; //GeV
 
@@ -156,7 +157,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       if(pidCode != 1){continue;}
 
-      hitx[eventReset] = pos0.x;
+      if(eventReset < 2) {hitx[eventReset] = pos0.x - local_x_offset_station_1;}
+      else{hitx[eventReset] = pos0.x - local_x_offset_station_2;}
+      
       hity[eventReset] = pos0.y;      
 
       eventReset++;
