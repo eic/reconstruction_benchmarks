@@ -200,7 +200,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       XL[0] = hitx[0]; YL[0] = hity[0];
       XL[1] = hitx[3]; YL[1] = hity[3];
       
-      std::cout << "deltaZ = " << hitz[3] - hitz[0] << endl;
+      std::cout << "deltaZ(outer) = " << hitz[3] - hitz[0] << endl;
+      std::cout << "deltaZ(inner) = " << hitz[2] - hitz[1] << endl;
 
       double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
       double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/base; //- _SY0RP_;
@@ -222,7 +223,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       //calculate momentum magnitude from measured deltaP – using thin lens optics.
       double p = _NOM_MOMENTUM_*(1 + 0.01*Xip[0]); 
-      double norm = sqrt(1.0 + rsx*rsx + rsy*rsy);
+      double norm = std::sqrt(1.0 + rsx*rsx + rsy*rsy);
+
+      std::cout << "Momentum norm = " << norm << endl;
 
       double prec[3]; 
       prec[0] = p*rsx/norm; 
@@ -234,9 +237,17 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       //std:cout << "MC Momentum = " << in[i].P() << " Reco Momentum = " << p_reco << endl; 
 
+      ROOT::Math::PxPyPzMVector transFourVect;
       for (size_t i = 0; i < in.size(); ++i) {
-        result.push_back(std::sqrt(in[i].Px() * in[i].Px() + in[i].Py() * in[i].Py()) - pT_reco);
-        std:cout << "MC Momentum = " << in[i].P() << " Reco Momentum = " << p_reco << endl;
+        Double_t s = std::sin(-crossingAngle);
+        Double_t c = std::cos(-crossingAngle);
+        Double_t zz = in[i].Pz();
+        Double_t xx = in[i].Px();
+        Double_t pz = c*zz - s*xx;
+        Double_t px = s*zz + c*xx;
+        transFourVect.SetPxPyPzE(px, in[i].Py(), pz, in[i].E());
+        result.push_back(transFourVect.Pt() - pT_reco);
+        std:cout << "MC Momentum = " << transFourVect.P() << " Reco Momentum = " << p_reco << endl;
       }
     }
 
