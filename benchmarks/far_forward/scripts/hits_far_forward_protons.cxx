@@ -143,9 +143,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
     for (const auto& h : hits) {
       // The actual hit position:
       auto pos0 = (h.position);
-      auto cell = h.cellID;
+      auto pidCode = h.g4ID;
 
-      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " CellID = " << cell << endl;
+      std::cout << "Hit Information: " << "x = " << pos0.x << "  y = " << pos0.y << " z = " << pos0.z << " PID = " << pidCode << endl;
 
       if(pos0.z < 26500){
         hit0x = pos0.x - local_x_offset; 
@@ -236,17 +236,7 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.root")
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", fname);
 
-  dd4hep::Detector& detector = dd4hep::Detector::getInstance();
-  detector.fromCompact("roman_pots_eRD24_design.xml");
-  dd4hep::rec::CellIDPositionConverter cellid_converter(detector);
-
-  fmt::print("--------------------------\n");
-  fmt::print("ID specification:\n");
-  auto decoder = detector.readout("ForwardRomanPotHits").idSpec().decoder();
-  fmt::print("{}\n", decoder->fieldDescription());
-  auto layer_index = decoder->index("layer");
-  fmt::print(" \"layer\" index is {}.\n", layer_index);
-
+  
 
   auto df0 = df.Define("isThrown", "mcparticles.genStatus == 1")
                  .Define("thrownParticles", "mcparticles[isThrown]")
