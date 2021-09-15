@@ -203,8 +203,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       std::cout << "deltaZ(outer) = " << hitz[3] - hitz[0] << endl;
       std::cout << "deltaZ(inner) = " << hitz[2] - hitz[1] << endl;
 
-      double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/base; //- _SX0RP_;
-      double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/base; //- _SY0RP_;
+      double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/(hitz[3] - hitz[0]); //- _SX0RP_;
+      double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/(hitz[3] - hitz[0]); //- _SY0RP_;
 
       Xip[0] = Xip[1] = 0.0;
       Yip[0] = Yip[1] = 0.0;
@@ -248,6 +248,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
         transFourVect.SetPxPyPzE(px, in[i].Py(), pz, in[i].E());
         result.push_back(transFourVect.Pt() - pT_reco);
         std:cout << "MC Momentum = " << transFourVect.P() << " Reco Momentum = " << p_reco << endl;
+        std:cout << "MC Px  = " << transFourVect.Px() << " Reco Px = " << prec[0] << endl;
+        std:cout << "MC Py  = " << transFourVect.Py() << " Reco Py = " << prec[1] << endl;
       }
     }
 
