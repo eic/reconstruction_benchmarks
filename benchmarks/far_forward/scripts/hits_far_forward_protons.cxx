@@ -247,9 +247,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
         Double_t px = s*zz + c*xx;
         transFourVect.SetPxPyPzE(px, in[i].Py(), pz, in[i].E());
         result.push_back(transFourVect.Pt() - pT_reco);
-        std:cout << "MC Momentum = " << transFourVect.P() << " Reco Momentum = " << p_reco << endl;
-        std:cout << "MC Px  = " << transFourVect.Px() << " Reco Px = " << prec[0] << endl;
-        std:cout << "MC Py  = " << transFourVect.Py() << " Reco Py = " << prec[1] << endl;
+        std::cout << "MC Momentum = " << transFourVect.P() << " Reco Momentum = " << p_reco << endl;
+        std::cout << "MC Px  = " << transFourVect.Px() << " Reco Px = " << prec[0] << endl;
+        std::cout << "MC Py  = " << transFourVect.Py() << " Reco Py = " << prec[1] << endl;
       }
     }
 
