@@ -20,7 +20,7 @@ void gen_far_forward_protons(int n_events = 1000,
 
   double crossingAngle = -0.025; //-25 mrad crossing angle
 
-  double minMomentum = 270.0; //GeV
+  double minMomentum = 273.0; //GeV
   double maxMomentum = 275.0; //GeV
   
   double theta_min = 0.0; //we need MRAD for the units - syntax is degrees*Pi/180
@@ -45,9 +45,9 @@ void gen_far_forward_protons(int n_events = 1000,
         FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
 
     // Define momentum
-    Double_t p     = 275.0;//r1->Uniform(minMomentum, maxMomentum);
-    Double_t phi   = 0.5 * M_PI; //r1->Uniform(0.0, 2.0 * M_PI);
-    Double_t th = 0.0035; //r1->Uniform(theta_min, theta_max);
+    Double_t p     = r1->Uniform(minMomentum, maxMomentum);
+    Double_t phi   = r1->Uniform(0.0, 2.0 * M_PI);
+    Double_t th = r1->Uniform(theta_min, theta_max);
     //Double_t th    = std::acos(costh);
     Double_t px    = p * std::cos(phi) * std::sin(th);
     Double_t py    = p * std::sin(phi) * std::sin(th);
