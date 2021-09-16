@@ -162,8 +162,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       if(pidCode != 1){continue;}
 
-      if(eventReset < 2) {hitx[eventReset] = pos0.x;}// - local_x_offset_station_1;}
-      else{hitx[eventReset] = pos0.x;} //- local_x_offset_station_2;}
+      if(eventReset < 2) {hitx[eventReset] = pos0.x - local_x_offset_station_1;}
+      else{hitx[eventReset] = pos0.x - local_x_offset_station_2;}
       
       hity[eventReset] = pos0.y;
       hitz[eventReset] = pos0.z;      
