@@ -170,7 +170,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
 
       
       cout << "good hit counter = " << eventReset << endl;
-      std::cout << "Hit Information: " << "x = " << hitx[eventReset] << "  y = " << hity[eventReset] << " z = " << pos0.z << " PID = " << pidCode << endl;
+      std::cout << "Hit Information: " << "x = " << hitx[eventReset] << "  y = " << hity[eventReset] << " z = " << pos0.z << " PID = " << pidCode; 
+      std::cout << " E Dep. = " << eDep <<  endl;
       eventReset++;
       
       
@@ -198,10 +199,9 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       double XL[2], YL[2];
 
       XL[0] = hitx[0]; YL[0] = hity[0];
-      XL[1] = hitx[3]; YL[1] = hity[3];
+      XL[1] = hitx[2]; YL[1] = hity[2];
       
-      std::cout << "deltaZ(outer) = " << hitz[3] - hitz[0] << endl;
-      std::cout << "deltaZ(inner) = " << hitz[2] - hitz[1] << endl;
+      std::cout << "deltaZ(outer) = " << hitz[2] - hitz[0] << endl;
 
       double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/(hitz[3] - hitz[0]); //- _SX0RP_;
       double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/(hitz[3] - hitz[0]); //- _SY0RP_;
