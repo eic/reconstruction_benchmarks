@@ -47,7 +47,7 @@ void gen_far_forward_protons(int n_events = 1000,
     // Define momentum
     Double_t p     = 275.0; //r1->Uniform(minMomentum, maxMomentum);
     Double_t phi   = 1.0*M_PI; //r1->Uniform(0.0, 2.0 * M_PI);
-    Double_t th = 0.0025; //r1->Uniform(theta_min, theta_max);
+    Double_t th = 0.002; //r1->Uniform(theta_min, theta_max);
     //Double_t th    = std::acos(costh);
     Double_t px    = p * std::cos(phi) * std::sin(th);
     Double_t py    = p * std::sin(phi) * std::sin(th);
