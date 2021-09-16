@@ -30,7 +30,6 @@ double base = 2000.0; //2m distance between stations
 //define transfer matrices here – two 2x2 matrices for x and y – only valid for the Roman Pots – NOT OMD!!
 
 double aXRP[2][2] = {{2.102403743, 29.11067626}, {0.186640381, 0.192604619}}; 
-   
 double aYRP[2][2] = {{0.0000159900, 3.94082098}, {0.0000079946, -0.1402995}}; 
   
 
@@ -113,7 +112,7 @@ auto local_position = [](const std::vector<dd4pod::TrackerHitData>& hits) {
       auto pidCode = h.g4ID;
       if(pidCode == 1){
         result.push_back({pos0.x - local_x_offset_station_1, pos0.y});
-        continue;  
+        break;  
       } //roughly isolate to first layer
     }
     return result;
