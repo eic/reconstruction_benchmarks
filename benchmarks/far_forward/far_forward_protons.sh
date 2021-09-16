@@ -55,6 +55,7 @@ if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
   export JUGGLER_N_EVENTS=1000
 fi
 
+export JUGGLER_N_EVENTS=1
 
 export JUGGLER_FILE_NAME_TAG="far_forward_protons"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
