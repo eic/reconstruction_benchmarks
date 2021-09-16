@@ -85,6 +85,13 @@ then
     --numberOfEvents ${JUGGLER_N_EVENTS} \
     --compactFile ${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml \
     --inputFiles  ${JUGGLER_FILE_NAME_TAG}.hepmc \
+    --field.eps_min 1e-06 \
+    --field.eps_max 1e-05 \
+    --field.min_chord_step 0.001*mm \
+    --field.delta_one_step 0.0001*mm \
+    --field.delta_intersection 0.00001*mm \
+    --field.delta_chord 0.025*mm \
+    --field.stepper "ClassicalRK4" \
     --outputFile  ${JUGGLER_SIM_FILE}
   if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running script"
