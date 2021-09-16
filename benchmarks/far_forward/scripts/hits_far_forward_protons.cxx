@@ -22,6 +22,8 @@ using namespace ROOT::VecOps;
 
 double local_x_offset_station_1 = -833.3878326;
 double local_x_offset_station_2 = -924.342804;
+double local_x_slope_offset = -0.00622147;
+double local_y_slope_offset = -0.0451035;
 double crossingAngle  = -0.025; //radians
 double _NOM_MOMENTUM_ = 275.0; //GeV
 
@@ -202,8 +204,8 @@ auto delta_pT_RP = [](std::vector<ROOT::Math::PxPyPzMVector> const& in, const st
       
       std::cout << "deltaZ(outer) = " << hitz[2] - hitz[0] << endl;
 
-      double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = 1000*(XL[1] - XL[0])/(hitz[3] - hitz[0]); //- _SX0RP_;
-      double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = 1000*(YL[1] - YL[0])/(hitz[3] - hitz[0]); //- _SY0RP_;
+      double Xrp[2], Xip[2]; Xrp[0] = XL[1]; Xrp[1] = (1000*(XL[1] - XL[0])/(hitz[3] - hitz[0])) - local_x_slope_offset; //- _SX0RP_;
+      double Yrp[2], Yip[2]; Yrp[0] = YL[1]; Yrp[1] = (1000*(YL[1] - YL[0])/(hitz[3] - hitz[0])) - local_y_slope_offset; //- _SY0RP_;
 
       Xip[0] = Xip[1] = 0.0;
       Yip[0] = Yip[1] = 0.0;
