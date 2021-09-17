@@ -170,7 +170,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hErecImg->SetLineWidth(2);
   hErecImg->SetLineColor(kBlue);
   hErecImg->DrawClone();
-  set_histo_range(hErecImg);
+  //set_histo_range(hErecImg);
   c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);

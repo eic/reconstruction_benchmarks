@@ -83,15 +83,15 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
     auto p = input[2];
     auto momentum = TMath::Sqrt(p.ps.x * p.ps.x + p.ps.y * p.ps.y + p.ps.z * p.ps.z);
     return momentum;
-  }
+  };
 
   // Smeared Momentum [GeV/c]
   auto momentum_smeared = [](const double momentum) {
     TRandom *smear = new TRandom();
     auto sigma_relative = 0.005;
-    auto sigma = smear->Gauss(0, sigma_relative*momentum);
+    auto sigma = smear->Gaus(0, sigma_relative*momentum);
     return momentum + sigma;
-  }
+  };
 
   // Reconstructed Energy [GeV]
   auto Erec = [](const std::vector<eic::CalorimeterHitData>& evt) {
