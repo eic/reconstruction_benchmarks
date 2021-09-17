@@ -61,7 +61,7 @@ void set_histo_range(TH1D* h)
   h->GetXaxis()->SetRangeUser(down_fit,up_fit);
 }
 
-std::tuple <double, double, double, double, double, double, double, double> extract_sampling_fraction_parameters(std::string E_label)
+std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_label)
 {
   std::string input_fname_electron = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", electron, E_label);
   ROOT::EnableImplicitMT();
@@ -234,7 +234,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   save_canvas(c4, "EoverPRecScFi", E_label, "electron_pion");
 
 
-  return std::make_tuple(meanScFi, sigmaScFi, meanScFi_err, sigmaScFi_err, meanImg, sigmaImg, meanImg_err, sigmaImg_err);
+  return std::make_tuple(0.), 0.);
 
 }
 
@@ -288,13 +288,13 @@ void emcal_barrel_energy_scan_analysis_pi_e(std::string particle_label = "electr
   // TGraphErrors gr_fsamScFi(scanned_energies.size()-1);
   // TGraphErrors gr_fsamScFi_res(scanned_energies.size()-1);
 
-  // for (const auto& E_label : scanned_energies) {
-  //     auto [fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err] = extract_sampling_fraction_parameters(particle_label, E_label);
-  //     auto E = std::stod(E_label);
+  for (const auto& E_label : scanned_energies) {
+      auto [pi_sup, pi_sum_rec] = extract_sampling_fraction_parameters(E_label);
+      auto E = std::stod(E_label);
 
-  //     fill_graph_error(gr_fsamScFi, gr_fsamScFi_res, fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, E);
-  //     fill_graph_error(gr_fsamImg, gr_fsamImg_res, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err, E);
-  // }
+      // fill_graph_error(gr_fsamScFi, gr_fsamScFi_res, fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, E);
+      // fill_graph_error(gr_fsamImg, gr_fsamImg_res, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err, E);
+  }
     
   // TCanvas* c10 = new TCanvas("c10", "c10", 1400, 500);
   // c10->cd(1);

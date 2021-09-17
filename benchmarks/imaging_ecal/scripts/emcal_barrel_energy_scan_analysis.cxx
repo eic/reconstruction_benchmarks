@@ -185,7 +185,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamRecImg->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecImg->SetLineWidth(2);
   hfsamRecImg->SetLineColor(kBlue);
-  auto up_fit = hfsamRecImgi->GetMean() + 5*hfsamRecImg->GetStdDev();
+  auto up_fit = hfsamRecImg->GetMean() + 5*hfsamRecImg->GetStdDev();
   auto down_fit = hfsamRecImg->GetMean() - 5*hfsamRecImg->GetStdDev();
   hfsamRecImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
   //set_histo_range(hfsamRecImg);
@@ -195,8 +195,8 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamRecScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamRecScFi->SetLineWidth(2);
   hfsamRecScFi->SetLineColor(kBlue);
-  auto up_fit = hfsamRecScFi->GetMean() + 5*hfsamRecScFi->GetStdDev();
-  auto down_fit = hfsamRecScFi->GetMean() - 5*hfsamRecScFi->GetStdDev();
+  up_fit = hfsamRecScFi->GetMean() + 5*hfsamRecScFi->GetStdDev();
+  down_fit = hfsamRecScFi->GetMean() - 5*hfsamRecScFi->GetStdDev();
   hfsamRecScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   //set_histo_range(hfsamRecScFi);
   hfsamRecScFi->DrawClone();
@@ -211,7 +211,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   //set_histo_range(hEClusterScFi);
   auto up_fit = hEClusterScFi->GetMean() + 5*hEClusterScFi->GetStdDev();
   auto down_fit = hEClusterScFi->GetMean() - 5*hEClusterScFi->GetStdDev();
-  hEClusterScFi->GetXaxis()->SetRangeUser(down_fit,up_fit)
+  hEClusterScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hEClusterScFi->DrawClone();
   
   save_canvas(c5, "EClusterSCFi", E_label, particle_label);
