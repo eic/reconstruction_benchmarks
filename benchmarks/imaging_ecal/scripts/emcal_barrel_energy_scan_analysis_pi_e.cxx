@@ -63,13 +63,13 @@ void set_histo_range(TH1D* h)
 
 std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_label)
 {
-  std::string input_fname_electron = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", electron, E_label);
+  std::string input_fname_electron = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", "electron", E_label);
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame d0("events", input_fname_electron);
 
-  std::string input_fname_pionm = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", pion-, E_label);
+  std::string input_fname_pionm = fmt::format("sim_output/rec_emcal_barrel_{}_{}.root", "pion-", E_label);
   ROOT::EnableImplicitMT();
-  ROOT::RDataFrame d2("events", input_fname_pionm)
+  ROOT::RDataFrame d2("events", input_fname_pionm);
 
   // Thrown Energy [GeV]
   auto Ethr = [](std::vector<dd4pod::Geant4ParticleData> const& input) {
@@ -86,9 +86,10 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
   }
 
   // Smeared Momentum [GeV/c]
-  auto momentum_smeared = [](const double momentum, const double sigma_relative) {
-    TRandom smear();
-    auto sigma = smear.Gauss(0, sigma_relative*momentum);
+  auto momentum_smeared = [](const double momentum) {
+    TRandom *smear = new TRandom();
+    auto sigma_relative = 0.005;
+    auto sigma = smear->Gauss(0, sigma_relative*momentum);
     return momentum + sigma;
   }
 
@@ -119,27 +120,27 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
   // Define variables
   auto delectron = d0.Define("Ethr", Ethr, {"mcparticles2"})
               .Define("mom", momentum, {"mcparticles2"})
-              .Define("mom_smeared", momentum_smeared, {"mom", 0.005})
+              .Define("mom_smeared", momentum_smeared, {"mom"})
               .Define("ErecImg", Erec, {"RecoEcalBarrelImagingHits"})
               .Define("ErecScFi", Erec, {"EcalBarrelScFiHitsReco"})
               .Define("NClusterImg", ncluster, {"EcalBarrelImagingClusters"})
               .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
               .Define("EClusterImg", Ecluster, {"EcalBarrelImagingClusters"})
               .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
-              .Define("E_over_p_ClusterScFi", E_over_p, {"EClusterScFi, mom_smeared"})
-              .Define("E_over_p_RecoScFi", E_over_p, {"ERecScFi, mom_smeared"});
+              .Define("E_over_p_ClusterScFi", E_over_mom, {"EClusterScFi, mom_smeared"})
+              .Define("E_over_p_RecoScFi", E_over_mom, {"ERecScFi, mom_smeared"});
 
   auto dpion = d2.Define("Ethr", Ethr, {"mcparticles2"})
               .Define("mom", momentum, {"mcparticles2"})
-              .Define("mom_smeared", momentum_smeared, {"mom", 0.005})
+              .Define("mom_smeared", momentum_smeared, {"mom"})
               .Define("ErecImg", Erec, {"RecoEcalBarrelImagingHits"})
               .Define("ErecScFi", Erec, {"EcalBarrelScFiHitsReco"})
               .Define("NClusterImg", ncluster, {"EcalBarrelImagingClusters"})
               .Define("NClusterScFi", ncluster, {"EcalBarrelScFiClusters"})
               .Define("EClusterImg", Ecluster, {"EcalBarrelImagingClusters"})
               .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
-              .Define("E_over_p_ClusterScFi", E_over_p, {"EClusterScFi, mom_smeared"})
-              .Define("E_over_p_RecoScFi", E_over_p, {"ERecScFi, mom_smeared"});            
+              .Define("E_over_p_ClusterScFi", E_over_mom, {"EClusterScFi, mom_smeared"})
+              .Define("E_over_p_RecoScFi", E_over_mom, {"ERecScFi, mom_smeared"});            
 
   // Define Histograms
   
@@ -154,8 +155,8 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
 
   auto hEClusterScFi_el = delectron.Histo1D({"hEClusterScFi_el", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi").GetPtr();
   auto hNClusterScFi_el = delectron.Histo1D({"hNClusterScFi_el", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi").GetPtr();
-  auto hEoverPScFi_el = delectron.Histo1D({"hfsamScFi_el", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi").GetPtr();
-  auto hEoverPRecScFi_el = delectron.Histo1D({"hfsamRecScFi_el", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi").GetPtr();
+  auto hEoverPScFi_el = delectron.Histo1D({"hEoverPScFi_el", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"E_over_p_ClusterScFi").GetPtr();
+  auto hEoverPRecScFi_el = delectron.Histo1D({"hEoverPRecScFi_el", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"E_over_p_RecoScFi").GetPtr();
 
   auto hEthr_pion = dpion.Histo1D({"hEthr_pion", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
   auto hMom_pion = dpion.Histo1D({"hMom_pion", "Thrown Momentum; Thrown Momentum [GeV/c]; Events", 100, 0.0, 25.0},"mom");
@@ -168,8 +169,8 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
 
   auto hEClusterScFi_pion = dpion.Histo1D({"hEClusterScFi_pion", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi").GetPtr();
   auto hNClusterScFi_pion = dpion.Histo1D({"hNClusterScFi_pion", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi").GetPtr();
-  auto hEoverPScFi_pion = dpion.Histo1D({"hfsamScFi_pion", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi").GetPtr();
-  auto hEoverPRecScFi_pion = dpion.Histo1D({"hfsamRecScFi_pion", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi").GetPtr();
+  auto hEoverPScFi_pion = dpion.Histo1D({"hEoverPScFi_pion", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"E_over_p_ClusterScFi").GetPtr();
+  auto hEoverPRecScFi_pion = dpion.Histo1D({"hEoverPRecScFi_pion", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"E_over_p_RecoScFi").GetPtr();
 
 
   // Event Counts
@@ -228,13 +229,13 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
   hEoverPRecScFi_el->GetYaxis()->SetTitleOffset(1.4);
   hEoverPRecScFi_el->SetLineWidth(2);
   hEoverPRecScFi_el->SetLineColor(kBlue);
-  hEoverPRecScFii_el->DrawClone();
+  hEoverPRecScFi_el->DrawClone();
   hEoverPRecScFi_pion->SetLineColor(kRed);
   hEoverPRecScFi_pion->DrawClone("same");
   save_canvas(c4, "EoverPRecScFi", E_label, "electron_pion");
 
 
-  return std::make_tuple(0.), 0.);
+  return std::make_tuple(0., 0.);
 
 }
 
