@@ -24,6 +24,8 @@ from Configurables import Jug__Reco__TrackerSourcesLinker as TrackerSourcesLinke
 #from Configurables import Jug__Reco__TrackingHitsSourceLinker as TrackingHitsSourceLinker
 from Configurables import Jug__Reco__TrackParamTruthInit as TrackParamTruthInit
 
+from Configurables import Jug__Reco__FarForwardParticles as FarForwardParticles
+
 from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
 from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
@@ -62,6 +64,11 @@ ffi_romanpot_reco = TrackerHitReconstruction("ffi_romanpot_reco",
         outputHitCollection = "ForwardRomanPotRecHits")
 algorithms.append(ffi_romanpot_reco)
 
+ffi_romanpot_parts = FarForwardParticles("ffi_romanpot_parts",
+        inputCollection = ffi_romanpot_reco.outputHitCollection,
+        outputCollection = "ForwardRomanPotParticles")
+algorithms.append(ffi_romanpot_parts)
+
 ## Off momentum tracker
 ffi_offmtracker_digi = TrackerDigi("ffi_offmtracker_digi",
         inputHitCollection = "ForwardOffMTrackerHits",
@@ -71,8 +78,13 @@ algorithms.append(ffi_offmtracker_digi)
 
 ffi_offmtracker_reco = TrackerHitReconstruction("ffi_offmtracker_reco",
         inputHitCollection = ffi_offmtracker_digi.outputHitCollection,
-        outputHitCollection = "ForwardOffMTrackerRedHits")
+        outputHitCollection = "ForwardOffMTrackerRecHits")
 algorithms.append(ffi_offmtracker_reco)
+
+ffi_offmtracker_parts = FarForwardParticles("ffi_offmtracker_parts",
+        inputCollection = ffi_offmtracker_reco.outputHitCollection,
+        outputCollection = "ForwardOffMTrackerParticles")
+algorithms.append(ffi_offmtracker_parts)
 
 ## B0 tracker
 trk_b0_digi = TrackerDigi("trk_b0_digi",
