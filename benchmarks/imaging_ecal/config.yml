@@ -78,7 +78,7 @@ imaging_ecal_energy_scan_analysis_photons:
     - ls -lhtR sim_output/
     - root -b -q 'benchmarks/imaging_ecal/scripts/emcal_barrel_energy_scan_analysis.cxx+("photon")'
 
-  imaging_ecal_energy_scan_analysis_electrons_pions:
+imaging_ecal_energy_scan_analysis_electrons_pions:
   extends: .rec_benchmark
   stage: process
   timeout: 24 hours
