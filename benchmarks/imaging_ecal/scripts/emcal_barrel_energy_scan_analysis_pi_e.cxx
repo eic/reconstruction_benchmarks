@@ -128,7 +128,7 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
               .Define("EClusterImg", Ecluster, {"EcalBarrelImagingClusters"})
               .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
               .Define("E_over_p_ClusterScFi", E_over_mom, {"EClusterScFi", "mom_smeared"})
-              .Define("E_over_p_RecoScFi", E_over_mom, {"ERecScFi", "mom_smeared"});
+              .Define("E_over_p_RecoScFi", E_over_mom, {"ErecScFi", "mom_smeared"});
 
   auto dpion = d2.Define("Ethr", Ethr, {"mcparticles2"})
               .Define("mom", momentum, {"mcparticles2"})
@@ -140,7 +140,7 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
               .Define("EClusterImg", Ecluster, {"EcalBarrelImagingClusters"})
               .Define("EClusterScFi", Ecluster, {"EcalBarrelScFiClusters"})
               .Define("E_over_p_ClusterScFi", E_over_mom, {"EClusterScFi", "mom_smeared"})
-              .Define("E_over_p_RecoScFi", E_over_mom, {"ERecScFi", "mom_smeared"});            
+              .Define("E_over_p_RecoScFi", E_over_mom, {"ErecScFi", "mom_smeared"});            
 
   // Define Histograms
   
