@@ -18,8 +18,8 @@ parser.add_argument('-n', '--numberOfEvents', dest='nev', type=int, default=100,
 parser.add_argument('-t', '--nametag', type=str, default='IMCAL_ML', help='Name tag for output files.')
 parser.add_argument('--seed', type=int, default=-1, help='Random seed to scripts.')
 parser.add_argument('--process', type=str, default='sim, rec, tag', help='Processes to be executed (sim, rec, tag).')
-parser.add_argument('--numberOfLayers', dest='nlayer', type=int, default=20, help='number of layers in ML data.')
-parser.add_argument('--numberOfHits', dest='nhit', type=int, default=20, help='number of hits in ML data.')
+parser.add_argument('--numberOfLayers', dest='nlayer', type=int, default=9, help='number of layers in ML data.')
+parser.add_argument('--numberOfHits', dest='nhit', type=int, default=50, help='number of hits in ML data.')
 parser.add_argument('--particles', type=str, default='electron', help='Partcile names, separated by \",\".')
 parser.add_argument('--pmin', type=float, default=0.5, help='Minimum momentum of particles.')
 parser.add_argument('--pmax', type=float, default=10, help='Maximum momentum of particles.')
@@ -78,7 +78,10 @@ if 'rec' in procs:
     os.environ['IMCAL_ML_N_HITS'] = '{}'.format(args.nhit)
 
     juggler_xenv = os.path.join(os.environ.get('JUGGLER_INTALL_PREFIX', '../local'), 'Juggler.xenv')
-    rec_cmd = ['xenv', '-x', juggler_xenv, 'gaudirun.py', os.path.join(sdir, 'options', 'imaging_ml_data.py')]
+    rec_cmd = [
+        'xenv', '-x', juggler_xenv,   # v35+ do not need xenv anymore
+        'gaudirun.py', os.path.join(sdir, 'options', 'imaging_ml_data.py')
+    ]
     return_code = subprocess.run(rec_cmd).returncode
     print(return_code)
     if return_code is not None and return_code < 0:
@@ -90,6 +93,7 @@ if 'rec' in procs:
 if 'tag' in procs:
     tag_cmd = ['python', os.path.join(sdir, 'scripts', 'prepare_tf_dataset.py'), rec_file,
             '-o', tag_dir,
+            '--branch', 'EcalBarrelImagingHitsML',
             '--shape', '{nlayer},{nhit},3'.format(**kwargs)]
     return_code = subprocess.run(tag_cmd).returncode
     print(return_code)

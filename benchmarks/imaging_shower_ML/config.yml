@@ -3,8 +3,7 @@ ml_shower:tagging_epi :
   when: manual
   stage: benchmarks1
   script:
-    - python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epi -n 100000 
-      --particles "electron,pion-,pion-" --pmin 0.5 --pmax 10
+    - python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epi --particles "electron,pion-,pion-" --pmin 0.5 --pmax 10 -n 100000
 
 ml_shower:tagging_e :
   extends: .rec_benchmark
