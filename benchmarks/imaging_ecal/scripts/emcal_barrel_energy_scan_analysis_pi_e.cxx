@@ -144,19 +144,19 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
 
   // Define Histograms
   
-  auto hEthr_el = delectron.Histo1D({"hEthr_el", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hMom_el = delectron.Histo1D({"hMom_el", "Thrown Momentum; Thrown Momentum [GeV/c]; Events", 100, 0.0, 25.0},"mom");
-  auto hMomSmeared_el = delectron.Histo1D({"hMom_el", "Thrown Momentum Smeared; Thrown Momentum Smeared [GeV/c]; Events", 100, 0.0, 25.0},"mom_smeared");
+  auto hEthr_el = delectron.Histo1D({"hEthr_el", "Thrown Energy; Thrown Energy [GeV]; Events", 1000, 0.0, 11.0},"Ethr");
+  auto hMom_el = delectron.Histo1D({"hMom_el", "Thrown Momentum; Thrown Momentum [GeV/c]; Events", 1000, 0.0, 11.0},"mom");
+  auto hMomSmeared_el = delectron.Histo1D({"hMom_el", "Thrown Momentum Smeared; Thrown Momentum Smeared [GeV/c]; Events", 1000, 0.0, 11.0},"mom_smeared");
   
   // auto hEClusterImg_el = delectron.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   // auto hNClusterImg_el = delectron.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
   // auto hEoverPImg_el = delectron.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamClusterImg");
   // auto hEoverPRecImg_el = delectron.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
 
-  auto hEClusterScFi_el = delectron.Histo1D({"hEClusterScFi_el", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
-  auto hNClusterScFi_el = delectron.Histo1D({"hNClusterScFi_el", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
-  auto hEoverPScFi_el = delectron.Histo1D({"hEoverPScFi_el", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"E_over_p_ClusterScFi");
-  auto hEoverPRecScFi_el = delectron.Histo1D({"hEoverPRecScFi_el", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"E_over_p_RecoScFi");
+  auto hEClusterScFi_el = delectron.Histo1D({"hEClusterScFi_el", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 11.0},"EClusterScFi");
+  auto hNClusterScFi_el = delectron.Histo1D({"hNClusterScFi_el", "Number of Clusters; # of Clusters; Events", 10, 0, 10}, "NClusterScFi");
+  auto hEoverPScFi_el = delectron.Histo1D({"hEoverPScFi_el", "Cluster Energy/E true; Cluster Energy/E true; Events", 480, 0., 1.2},"E_over_p_ClusterScFi");
+  auto hEoverPRecScFi_el = delectron.Histo1D({"hEoverPRecScFi_el", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 100, 0.0, 0.25},"E_over_p_RecoScFi");
 
   auto hEthr_pion = dpion.Histo1D({"hEthr_pion", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
   auto hMom_pion = dpion.Histo1D({"hMom_pion", "Thrown Momentum; Thrown Momentum [GeV/c]; Events", 100, 0.0, 25.0},"mom");
@@ -167,9 +167,9 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
   // auto hEoverPImg_pion = dpion.Histo1D({"hfsamImg", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.0, 1.5},"fsamClusterImg");
   // auto hEoverPRecImg_pion = dpion.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
 
-  auto hEClusterScFi_pion = dpion.Histo1D({"hEClusterScFi_pion", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
-  auto hNClusterScFi_pion = dpion.Histo1D({"hNClusterScFi_pion", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
-  auto hEoverPScFi_pion = dpion.Histo1D({"hEoverPScFi_pion", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"E_over_p_ClusterScFi");
+  auto hEClusterScFi_pion = dpion.Histo1D({"hEClusterScFi_pion", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 11.0},"EClusterScFi");
+  auto hNClusterScFi_pion = dpion.Histo1D({"hNClusterScFi_pion", "Number of Clusters; # of Clusters; Events", 10, 0, 10}, "NClusterScFi");
+  auto hEoverPScFi_pion = dpion.Histo1D({"hEoverPScFi_pion", "Cluster Energy/E true; Cluster Energy/E true; Events", 480, 0., 1.2},"E_over_p_ClusterScFi");
   auto hEoverPRecScFi_pion = dpion.Histo1D({"hEoverPRecScFi_pion", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"E_over_p_RecoScFi");
 
 
@@ -178,31 +178,37 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
   std::cout << "Number of Thrown Electron Events: " << (*nevents_thrown) << "\n";
 
   // Draw Histograms
-  TCanvas* c1 = new TCanvas("c1", "c1", 700, 500);
-  c1->Divide(2,2);
-  c1->SetLogy(1);
-  c1->cd(1);
-  hEthr_el->GetYaxis()->SetTitleOffset(1.4);
-  hEthr_el->SetLineWidth(2);
-  hEthr_el->SetLineColor(kBlue);
-  hEthr_el->DrawClone();
-  hEthr_pion->SetLineColor(kRed);
-  hEthr_pion->DrawClone("same");
-  c1->cd(2);
-  hMom_el->GetYaxis()->SetTitleOffset(1.4);
-  hMom_el->SetLineWidth(2);
-  hMom_el->SetLineColor(kBlue);
-  hMom_el->DrawClone();
-  hMom_pion->SetLineColor(kRed);
-  hMom_pion->DrawClone("same");
-  c1->cd(3);
-  hMomSmeared_el->GetYaxis()->SetTitleOffset(1.4);
-  hMomSmeared_el->SetLineWidth(2);
-  hMomSmeared_el->SetLineColor(kBlue);
-  hMomSmeared_el->DrawClone();
-  hMomSmeared_pion->SetLineColor(kRed);
-  hMomSmeared_pion->DrawClone("same");
-  save_canvas(c1, "gen", E_label, "electron_pion");
+  {
+    TCanvas* c1 = new TCanvas("c1", "c1", 700, 500);
+    c1->Divide(2,2);
+    c1->SetLogy(1);
+    c1->cd(1);
+    auto h = hEthr_el->DrawCopy();
+    h->GetYaxis()->SetTitleOffset(1.4);
+    h->SetLineWidth(2);
+    h->SetLineColor(kBlue);
+    auto h_pion = hEthr_pion->DrawCopy("same");
+    h_pion->SetLineColor(kRed);
+    c1->cd(2);
+    hMom_el->GetYaxis()->SetTitleOffset(1.4);
+    hMom_el->SetLineWidth(2);
+    hMom_el->SetLineColor(kBlue);
+    hMom_el->DrawClone();
+    auto up_fit = hMom_el->GetMean() + 5*hMom_el->GetStdDev();
+    auto down_fit = hMom_el->GetMean() - 5*hMom_el->GetStdDev();
+    hMom_el->GetXaxis()->SetRangeUser(down_fit,up_fit);
+    hMom_pion->SetLineColor(kRed);
+    hMom_pion->DrawClone("same");
+    c1->cd(3);
+    hMomSmeared_el->GetYaxis()->SetTitleOffset(1.4);
+    hMomSmeared_el->SetLineWidth(2);
+    hMomSmeared_el->SetLineColor(kBlue);
+    hMomSmeared_el->DrawClone();
+    hMomSmeared_el->GetXaxis()->SetRangeUser(down_fit,up_fit);
+    hMomSmeared_pion->SetLineColor(kRed);
+    hMomSmeared_pion->DrawClone("same");
+    save_canvas(c1, "gen", E_label, "electron_pion");
+  }
 
   TCanvas* c2 = new TCanvas("c2", "c2", 1400, 1000);
   hNClusterScFi_el->GetYaxis()->SetTitleOffset(1.4);
