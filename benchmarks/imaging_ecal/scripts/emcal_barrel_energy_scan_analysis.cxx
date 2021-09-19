@@ -122,7 +122,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 200000},"EdigiImg");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 1000000},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
@@ -130,7 +130,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   auto hfsamRecImg = d1.Histo1D({"hfsamRecImg", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.1},"fsamRecImg");
 
   auto hErecScFi = d1.Histo1D({"hErecScFi", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 15.0},"ErecScFi");
-  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 200000},"EdigiScFi");
+  auto hEdigiScFi = d1.Histo1D({"hEdigiScFi", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 1000000},"EdigiScFi");
   auto hEClusterScFi = d1.Histo1D({"hEClusterScFi", "Cluster Energy; Cluster Energy [GeV]; Events", 500, 0.0, 25.0},"EClusterScFi");
   auto hNClusterScFi = d1.Histo1D({"hNClusterScFi", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterScFi");
   auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
@@ -156,28 +156,37 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEdigiImg->SetLineWidth(2);
   hEdigiImg->SetLineColor(kBlue);
   hEdigiImg->DrawClone();
-  //set_histo_range(hEdigiImg);
-  
+  hEdigiImg->SetLineColor(kBlue);
+  auto up_fit = hEdigiImg->GetMean() + 5*hEdigiImg->GetStdDev();
+  auto down_fit = hEdigiImg->GetMean() - 5*hEdigiImg->GetStdDev();
+  hEdigiImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
   c2->cd(2);
   hEdigiScFi->GetYaxis()->SetTitleOffset(1.4);
   hEdigiScFi->SetLineWidth(2);
   hEdigiScFi->SetLineColor(kBlue);
-  //set_histo_range(hEdigiScFi);
+  up_fit = hEdigiScFi->GetMean() + 5*hEdigiScFi->GetStdDev();
+  down_fit = hEdigiScFi->GetMean() - 5*hEdigiScFi->GetStdDev();
+  hEdigiScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hEdigiScFi->DrawClone();
-  
   c2->cd(3);
   hErecImg->GetYaxis()->SetTitleOffset(1.4);
   hErecImg->SetLineWidth(2);
   hErecImg->SetLineColor(kBlue);
   hErecImg->DrawClone();
-  //set_histo_range(hErecImg);
+  up_fit = hErecImg->GetMean() + 5*hErecImg->GetStdDev();
+  down_fit = hErecImg->GetMean() - 5*hErecImg->GetStdDev();
+  hErecImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
   c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);
   hErecScFi->SetLineColor(kBlue);
-  //set_histo_range(hErecScFi);
+  up_fit = hErecScFi->GetMean() + 5*hErecScFi->GetStdDev();
+  down_fit = hErecScFi->GetMean() - 5*hErecScFi->GetStdDev();
+  hErecScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hErecScFi->DrawClone();
   save_canvas(c2, "E_digi_rec", E_label, particle_label);
+
+
 {
   TCanvas* c3 = new TCanvas("c3", "c3", 1400, 500);
   c3->Divide(2,1);
@@ -188,7 +197,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   auto up_fit = hfsamRecImg->GetMean() + 5*hfsamRecImg->GetStdDev();
   auto down_fit = hfsamRecImg->GetMean() - 5*hfsamRecImg->GetStdDev();
   hfsamRecImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
-  //set_histo_range(hfsamRecImg);
   hfsamRecImg->DrawClone();
   
   c3->cd(2);
@@ -198,7 +206,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   up_fit = hfsamRecScFi->GetMean() + 5*hfsamRecScFi->GetStdDev();
   down_fit = hfsamRecScFi->GetMean() - 5*hfsamRecScFi->GetStdDev();
   hfsamRecScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
-  //set_histo_range(hfsamRecScFi);
   hfsamRecScFi->DrawClone();
   
   save_canvas(c3, "fsam_digi_rec", E_label, particle_label);
@@ -208,7 +215,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEClusterScFi->GetYaxis()->SetTitleOffset(1.4);
   hEClusterScFi->SetLineWidth(2);
   hEClusterScFi->SetLineColor(kBlue);
-  //set_histo_range(hEClusterScFi);
   auto up_fit = hEClusterScFi->GetMean() + 5*hEClusterScFi->GetStdDev();
   auto down_fit = hEClusterScFi->GetMean() - 5*hEClusterScFi->GetStdDev();
   hEClusterScFi->GetXaxis()->SetRangeUser(down_fit,up_fit);
@@ -225,7 +231,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   auto up_fit = hEClusterImg->GetMean() + 5*hEClusterImg->GetStdDev();
   auto down_fit = hEClusterImg->GetMean() - 5*hEClusterImg->GetStdDev();
   hEClusterImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
-  //set_histo_range(hEClusterImg);
   hEClusterImg->DrawClone();
    
   save_canvas(c6, "EClusterImg", E_label, particle_label);
@@ -235,10 +240,9 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamImg->GetYaxis()->SetTitleOffset(1.4);
   hfsamImg->SetLineWidth(2);
   hfsamImg->SetLineColor(kBlue);
-  //set_histo_range(hfsamImg);
   hfsamImg->DrawClone();
-  auto up_fit = hfsamImg->GetMean() + 5*hfsamImg->GetStdDev();
-  auto down_fit = hfsamImg->GetMean() - 5*hfsamImg->GetStdDev();
+  up_fit = hfsamImg->GetMean() + 5*hfsamImg->GetStdDev();
+  down_fit = hfsamImg->GetMean() - 5*hfsamImg->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamImg->GetXaxis()->GetBinUpEdge(1);
   hfsamImg->Fit("gaus", "", "", down_fit, up_fit);
   hfsamImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
@@ -256,7 +260,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamScFi->GetYaxis()->SetTitleOffset(1.4);
   hfsamScFi->SetLineWidth(2);
   hfsamScFi->SetLineColor(kBlue);
-  //set_histo_range(hfsamScFi);
   hfsamScFi->DrawClone();
   hfsamScFi->Fit("gaus", "", "", 0.01, 0.1);
   up_fit = hfsamScFi->GetMean() + 5*hfsamScFi->GetStdDev();
