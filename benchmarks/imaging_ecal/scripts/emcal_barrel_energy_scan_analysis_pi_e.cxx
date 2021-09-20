@@ -204,7 +204,7 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
       }
       std::cout << "efficiency cut bin: " << efficiency_cut_bin << " efficiency: " << 1. - (helectron->Integral(1,efficiency_cut_bin))/(*ngen_helectron) << std::endl;
       auto ngen_hpion = dpions.Count();
-      auto pion_suppresion = hpion->Integral(efficiency_cut_bin, nbins)/(*ngen_hpion);
+      auto pion_suppresion = (*ngen_hpion)/hpion->Integral(efficiency_cut_bin, nbins);
       std::cout << "pion supression: " << pion_suppresion << std::endl;
     }
 
@@ -283,17 +283,18 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
       helectron->SetLineWidth(2);
       helectron->SetLineColor(kBlue);
       helectron->DrawClone();
+      auto up_range = helectron->GetMean() + 3*helectron->GetStdDev();
+      auto down_range = helectron->GetMean() - 3*helectron->GetStdDev();
+      // h->SetLineWidth(2);
+      // h->SetLineColor(kBlue);
+    
+      helectron->GetXaxis()->SetRange(helectron->GetXaxis()->GetBinUpEdge(1), up_range); // skip 0th bin 
       hpion->SetLineColor(kRed);
       hpion->DrawClone("same");
 
       // auto h = hEsim_layer->DrawCopy();
 
-      // auto up_range = h->GetMean() + 3*h->GetStdDev();
-      // auto down_range = h->GetMean() - 3*h->GetStdDev();
-      // h->SetLineWidth(2);
-      // h->SetLineColor(kBlue);
-    
-      // h->GetXaxis()->SetRange(h->GetXaxis()->GetBinUpEdge(1), up_range); // skip 0th bin 
+
       // auto mean_layer = h->GetMean();
       // auto rms_layer = h->GetStdDev();
       // h->GetXaxis()->SetRange(); // reset the range
