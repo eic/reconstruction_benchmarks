@@ -37,7 +37,7 @@ imaging_ecal_energy_scan_e:
     - bash benchmarks/imaging_ecal/run_emcal_barrel.sh -t emcal_barrel_${PARTICLE}_${ENERGY} -n 200 -p "${PARTICLE}" -e "${ENERGY}" && echo "${ENERGY}" >> "$E_file"
   parallel:
     matrix:
-      - ENERGY: ["2", "5", "10"]
+      - ENERGY: ["2"]
         PARTICLE: [electron, pion-]
 
 imaging_ecal_energy_scan_ph:
