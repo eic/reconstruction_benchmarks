@@ -94,7 +94,9 @@ if 'tag' in procs:
     tag_cmd = ['python', os.path.join(sdir, 'scripts', 'prepare_tf_dataset.py'), rec_file,
             '-o', tag_dir,
             '--branch', 'EcalBarrelImagingHitsML',
-            '--shape', '{nlayer},{nhit},3'.format(**kwargs)]
+            '--shape', '{nlayer}, {nhit}'.format(**kwargs),
+            '--features', 'energy, eta, phi',
+            ]
     return_code = subprocess.run(tag_cmd).returncode
     print(return_code)
     if return_code is not None and return_code < 0:

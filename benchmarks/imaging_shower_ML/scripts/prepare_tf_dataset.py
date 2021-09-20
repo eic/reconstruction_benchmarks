@@ -52,8 +52,10 @@ if __name__ == '__main__':
                          help='root macros to load (accept multiple paths separated by \",\")')
     parser.add_argument('--topo-range', type=float, default=1000.0, dest='topo_range',
                         help='half range for projection plot (mrad)')
-    parser.add_argument('--shape', type=str, default="20, 20, 3", dest='shape',
-                        help='shape of data (3D), default (20, 20, 3)')
+    parser.add_argument('--shape', type=str, default='20, 20', dest='shape',
+                        help='shape of data (Nlayer, Nhits), default (20, 20)')
+    parser.add_argument('--features', type=str, default='energy, eta, phi',
+                        help='features of hit data, default (eta, phi, energy)')
     parser.add_argument('--branch', type=str, default='EcalBarrelImagingHitsML', help='name of data branch')
     args = parser.parse_args()
 
@@ -64,7 +66,8 @@ if __name__ == '__main__':
     rdf = ROOT.RDataFrame("events", args.file)
     df = flatten_collection(rdf, args.branch, ['energy', 'position.x', 'position.y', 'position.z'])
     df.rename(columns={c: c.replace(args.branch + '.', '') for c in df.columns}, inplace=True)
-    df.loc[:, 'r'] = np.sqrt(np.square(df['position.x'].values) + np.square(df['position.y'].values) + np.square(df['position.z'].values))
+    df.loc[:, 'rc'] = np.sqrt(np.square(df['position.x'].values) + np.square(df['position.y'].values))
+    df.loc[:, 'r'] = np.sqrt(np.square(df['rc'].values) + np.square(df['position.z'].values))
     df.loc[:, 'theta'] = np.arccos(df['position.z'].values/df['r'].values)
     df.loc[:, 'phi'] = np.arctan2(df['position.y'].values, df['position.x'].values)
     df.loc[:, 'eta'] = -np.log(np.tan(df['theta'].values/2.))
@@ -84,6 +87,7 @@ if __name__ == '__main__':
 
     event_group = df.groupby('event')
     df.loc[:, 'logw'] = 0.
+    # energy = 0 means no hits
     mask = df['energy'] > 0.
     df.loc[mask, 'logw'] = np.log(df.loc[mask, 'energy'].values / df.loc[mask, 'etotal'].values) + 6.2
     df.loc[:, 'logw'] = df['logw'].clip(0)
@@ -99,10 +103,19 @@ if __name__ == '__main__':
     trg = args.topo_range / 1000.
     df.loc[mask, 'eta'] = (df.loc[mask, 'eta'].values - df.loc[mask, 'eta_mean'].values + trg) / (2.*trg)
     df.loc[mask, 'phi'] = ((df.loc[mask, 'phi'].values - df.loc[mask, 'phi_mean'].values)/np.pi + trg) / (2.*trg)
+    df.loc[~mask, 'eta'] = 0.
+    df.loc[~mask, 'phi'] = 0.
+    df.loc[~mask, 'rc'] = 0.
+    # scale by 2 meter, which keeps barrel region well under 1.0
+    df.loc[:, 'rc'] = df['rc'].values / 2000.0
+
+    # features and data-shape
+    featcols = [f.strip() for f in args.features.split(',')]
+    dshape = [int(i.strip()) for i in args.shape.split(',')]
+    dshape.append(len(featcols))
 
     event_ids = df['event'].unique()
-    data = df.set_index('event')[['eta', 'phi', 'energy']].clip(0, 1).values\
-             .reshape([len(event_ids)] + [int(i.strip()) for i in args.shape.split(',')])
+    data = df.set_index('event')[featcols].clip(0, 1).values.reshape([len(event_ids)] + dshape)
     tags = dfm.loc[event_ids, ['pdgID', 'ps.x', 'ps.y', 'ps.z', 'mass']]
 
     """ TEST
