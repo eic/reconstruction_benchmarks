@@ -9,6 +9,7 @@ from GaudiKernel.SystemOfUnits import MeV, GeV, mm, cm, mrad
 from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
+from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
 from Configurables import Jug__Reco__ImagingPixelMerger as MLDataMerger
 from Configurables import Jug__Reco__ImagingPixelDataSorter as MLDataSorter
 
@@ -96,8 +97,17 @@ scfi_barrel_reco = CalHitReco("scfi_barrel_reco",
         localDetFields=["system", "module"], # use local coordinates in each module (stave)
         **scfi_barrel_daq)
 
-scfi_barrel_ml = MLDataSorter("scfi_barrel_ml",
+# merge hits in different layer (projection to local x-y plane)
+scfi_barrel_merger = CalHitsMerger("scfi_barrel_merger",
+        # OutputLevel=DEBUG,
         inputHitCollection=scfi_barrel_reco.outputHitCollection,
+        outputHitCollection="EcalBarrelScFiGridReco",
+        fields=["fiber"],
+        fieldRefNumbers=[1],
+        readoutClass="EcalBarrelScFiHits")
+
+scfi_barrel_ml = MLDataSorter("scfi_barrel_ml",
+        inputHitCollection=scfi_barrel_merger.outputHitCollection,
         outputHitCollection="EcalBarrelScFiHitsML",
         numberOfLayers=9,
         numberOfHits=50)
@@ -107,7 +117,7 @@ podout.outputCommands = ['keep *']
 ApplicationMgr(
     TopAlg=[podin, copier,
             cb_ecal_digi, cb_ecal_reco, cb_ecal_merger, cb_ecal_ml,
-            scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_ml,
+            scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_ml,
             podout],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],

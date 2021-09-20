@@ -106,9 +106,10 @@ if 'tag' in procs:
 
     # scfi layers
     tag_cmd = ['python', os.path.join(sdir, 'scripts', 'prepare_tf_dataset.py'), rec_file,
-            '-o', tag_dir,
+            '-o', tag_dir + '_scfi',
             '--branch', 'EcalBarrelScFiHitsML',
-            '--shape', '{}, {}'.format(20 - kwargs['nlayer'], kwargs['nhit']),
+            '--shape', '{nlayer}, {nhit}'.format(**kwargs),
+            # '--shape', '{}, {}'.format(20 - kwargs['nlayer'], kwargs['nhit']),
             '--features', 'energy, rc, eta, phi',
             '--null-columns', 'eta',
             ]

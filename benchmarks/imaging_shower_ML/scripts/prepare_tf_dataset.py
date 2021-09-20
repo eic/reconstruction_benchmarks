@@ -57,7 +57,7 @@ if __name__ == '__main__':
     parser.add_argument('--features', type=str, default='energy, eta, phi',
                         help='features of hit data, default (eta, phi, energy)')
     parser.add_argument('--branch', type=str, default='EcalBarrelImagingHitsML', help='name of data branch')
-    parser.add_argument('--null-columns' type=str, default='', help='make the columns zeros')
+    parser.add_argument('--null-columns', type=str, default='', help='make the columns zeros')
     args = parser.parse_args()
 
     os.makedirs(args.outdir, exist_ok=True)
