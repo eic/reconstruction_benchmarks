@@ -20,7 +20,7 @@ void gen_far_forward_protons(int n_events = 1000,
 
   double crossingAngle = -0.025; //-25 mrad crossing angle
 
-  double minMomentum = 273.0; //GeV
+  double minMomentum = 274.0; //GeV
   double maxMomentum = 275.0; //GeV
   
   double theta_min = 0.0; //we need MRAD for the units - syntax is degrees*Pi/180
