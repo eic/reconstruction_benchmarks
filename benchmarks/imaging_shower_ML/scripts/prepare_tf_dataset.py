@@ -57,6 +57,7 @@ if __name__ == '__main__':
     parser.add_argument('--features', type=str, default='energy, eta, phi',
                         help='features of hit data, default (eta, phi, energy)')
     parser.add_argument('--branch', type=str, default='EcalBarrelImagingHitsML', help='name of data branch')
+    parser.add_argument('--null-columns' type=str, default='', help='make the columns zeros')
     args = parser.parse_args()
 
     os.makedirs(args.outdir, exist_ok=True)
@@ -108,6 +109,11 @@ if __name__ == '__main__':
     df.loc[~mask, 'rc'] = 0.
     # scale by 2 meter, which keeps barrel region well under 1.0
     df.loc[:, 'rc'] = df['rc'].values / 2000.0
+
+    # null specified columns (for scfi which does not have eta info)
+    nullcols = [c.strip() for c in args.null_columns.split(',')]
+    for col in nullcols:
+        df.loc[:, col] = 0.
 
     # features and data-shape
     featcols = [f.strip() for f in args.features.split(',')]
