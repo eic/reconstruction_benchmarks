@@ -65,7 +65,7 @@ if __name__ == '__main__':
 
     # read data and mcparticles
     rdf = ROOT.RDataFrame("events", args.file)
-    df = flatten_collection(rdf, args.branch, ['energy', 'position.x', 'position.y', 'position.z'])
+    df = flatten_collection(rdf, args.branch, ['layer', 'energy', 'position.x', 'position.y', 'position.z'])
     df.rename(columns={c: c.replace(args.branch + '.', '') for c in df.columns}, inplace=True)
     df.loc[:, 'rc'] = np.sqrt(np.square(df['position.x'].values) + np.square(df['position.y'].values))
     df.loc[:, 'r'] = np.sqrt(np.square(df['rc'].values) + np.square(df['position.z'].values))
@@ -109,6 +109,7 @@ if __name__ == '__main__':
     df.loc[~mask, 'rc'] = 0.
     # scale by 2 meter, which keeps barrel region well under 1.0
     df.loc[:, 'rc'] = df['rc'].values / 2000.0
+    df.loc[df['layer'] >= 100, 'eta'] = 0.
 
     # null specified columns (for scfi which does not have eta info)
     nullcols = [c.strip() for c in args.null_columns.split(',')]

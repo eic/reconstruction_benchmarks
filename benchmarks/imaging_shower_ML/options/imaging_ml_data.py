@@ -12,6 +12,7 @@ from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
 from Configurables import Jug__Reco__ImagingPixelMerger as MLDataMerger
 from Configurables import Jug__Reco__ImagingPixelDataSorter as MLDataSorter
+from Configurables import Jug__Reco__ImagingPixelDataCombiner as MLDataCombiner
 
 
 # input arguments through environment variables
@@ -40,84 +41,95 @@ copier = MCCopier('MCCopier',
         outputCollection='mcparticles2')
 
 # Central Barrel Ecal (Imaging Cal.)
-cb_ecal_daq = dict(
+becal_img_daq = dict(
         dynamicRangeADC=3*MeV,
         capacityADC=8192,
         pedestalMean=400,
         pedestalSigma=20)   # about 6 keV
 
-cb_ecal_digi = CalHitDigi("cb_ecal_digi",
-        inputHitCollection="EcalBarrelHits",
-        outputHitCollection="EcalBarrelImagingHitsDigi",
+becal_img_digi = CalHitDigi('becal_img_digi',
+        inputHitCollection='EcalBarrelHits',
+        outputHitCollection='EcalBarrelImagingHitsDigi',
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
-        **cb_ecal_daq)
+        **becal_img_daq)
 
-cb_ecal_reco = CalHitReco("cb_ecal_reco",
-        inputHitCollection=cb_ecal_digi.outputHitCollection,
-        outputHitCollection="EcalBarrelImagingHitsReco",
+becal_img_reco = CalHitReco('becal_img_reco',
+        inputHitCollection=becal_img_digi.outputHitCollection,
+        outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=3,  # about 20 keV
-        readoutClass="EcalBarrelHits",  # readout class
-        layerField="layer",             # field to get layer id
-        sectorField="module",           # field to get sector id
-        **cb_ecal_daq)
+        readoutClass='EcalBarrelHits',  # readout class
+        layerField='layer',             # field to get layer id
+        sectorField='module',           # field to get sector id
+        **becal_img_daq)
 
-cb_ecal_merger = MLDataMerger("cb_ecal_merger",
-        inputHitCollection=cb_ecal_reco.outputHitCollection,
-        outputHitCollection="EcalBarrelImagingHitsSeg",
+becal_img_merger = MLDataMerger('becal_img_merger',
+        inputHitCollection=becal_img_reco.outputHitCollection,
+        outputHitCollection='EcalBarrelImagingHitsSeg',
         etaSize=0.001,
         phiSize=0.001)
 
-cb_ecal_ml = MLDataSorter("cb_ecal_ml",
-        inputHitCollection=cb_ecal_merger.outputHitCollection,
-        outputHitCollection="EcalBarrelImagingHitsML",
+becal_img_sorter = MLDataSorter('becal_img_sorter',
+        inputHitCollection=becal_img_merger.outputHitCollection,
+        outputHitCollection='EcalBarrelImagingHitsML',
         numberOfLayers=9,
         numberOfHits=50)
 
 
 #Central ECAL SciFi
 # use the same daq_setting for digi/reco pair
-scfi_barrel_daq = dict(
+becal_scfi_daq = dict(
         dynamicRangeADC=50.*MeV,
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=10)
 
-scfi_barrel_digi = CalHitDigi("scfi_barrel_digi",
-        inputHitCollection="EcalBarrelScFiHits",
-        outputHitCollection="EcalBarrelScFiHitsDigi",
-        **scfi_barrel_daq)
+becal_scfi_digi = CalHitDigi('becal_scfi_digi',
+        inputHitCollection='EcalBarrelScFiHits',
+        outputHitCollection='EcalBarrelScFiHitsDigi',
+        **becal_scfi_daq)
 
-scfi_barrel_reco = CalHitReco("scfi_barrel_reco",
-        inputHitCollection=scfi_barrel_digi.outputHitCollection,
-        outputHitCollection="EcalBarrelScFiHitsReco",
+becal_scfi_reco = CalHitReco('becal_scfi_reco',
+        inputHitCollection=becal_scfi_digi.outputHitCollection,
+        outputHitCollection='EcalBarrelScFiHitsReco',
         thresholdFactor=5.0,
-        readoutClass="EcalBarrelScFiHits",
-        layerField="layer",
-        sectorField="module",
-        localDetFields=["system", "module"], # use local coordinates in each module (stave)
-        **scfi_barrel_daq)
+        readoutClass='EcalBarrelScFiHits',
+        layerField='layer',
+        sectorField='module',
+        localDetFields=['system', 'module'], # use local coordinates in each module (stave)
+        **becal_scfi_daq)
 
 # merge hits in different layer (projection to local x-y plane)
-scfi_barrel_merger = CalHitsMerger("scfi_barrel_merger",
+becal_scfi_merger = CalHitsMerger('becal_scfi_merger',
         # OutputLevel=DEBUG,
-        inputHitCollection=scfi_barrel_reco.outputHitCollection,
-        outputHitCollection="EcalBarrelScFiGridReco",
-        fields=["fiber"],
+        inputHitCollection=becal_scfi_reco.outputHitCollection,
+        outputHitCollection='EcalBarrelScFiGridReco',
+        fields=['fiber'],
         fieldRefNumbers=[1],
-        readoutClass="EcalBarrelScFiHits")
+        readoutClass='EcalBarrelScFiHits')
 
-scfi_barrel_ml = MLDataSorter("scfi_barrel_ml",
-        inputHitCollection=scfi_barrel_merger.outputHitCollection,
-        outputHitCollection="EcalBarrelScFiHitsML",
+becal_scfi_sorter = MLDataSorter('becal_scfi_sorter',
+        inputHitCollection=becal_scfi_merger.outputHitCollection,
+        outputHitCollection='EcalBarrelScFiHitsML',
         numberOfLayers=9,
         numberOfHits=50)
 
-podout.outputCommands = ['keep *']
+# combine layers
+becal_combiner = MLDataCombiner('becal_combiner',
+        inputHitCollection1=becal_img_sorter.outputHitCollection,
+        inputHitCollection2=becal_scfi_sorter.outputHitCollection,
+        outputHitCollection='EcalBarrelHitsCombinedML',
+        rule='interlayer')
+
+podout.outputCommands = [
+        'drop *',
+        'keep mcparticles2',
+        'keep EcalBarrel*ML']
 
 ApplicationMgr(
     TopAlg=[podin, copier,
-            cb_ecal_digi, cb_ecal_reco, cb_ecal_merger, cb_ecal_ml,
-            scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_ml,
+            becal_img_digi, becal_img_reco, becal_img_merger, becal_img_sorter,
+            becal_scfi_digi, becal_scfi_reco, becal_scfi_merger, becal_scfi_sorter,
+            becal_combiner,
             podout],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],

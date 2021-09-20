@@ -91,6 +91,7 @@ if 'rec' in procs:
 
 
 if 'tag' in procs:
+    """
     # imaging layers
     tag_cmd = ['python', os.path.join(sdir, 'scripts', 'prepare_tf_dataset.py'), rec_file,
             '-o', tag_dir,
@@ -112,6 +113,19 @@ if 'tag' in procs:
             # '--shape', '{}, {}'.format(20 - kwargs['nlayer'], kwargs['nhit']),
             '--features', 'energy, rc, eta, phi',
             '--null-columns', 'eta',
+            ]
+    return_code = subprocess.run(tag_cmd).returncode
+    print(return_code)
+    if return_code is not None and return_code < 0:
+        print("ERROR running ML data tagging!")
+        exit(return_code)
+    """
+    # combined
+    tag_cmd = ['python', os.path.join(sdir, 'scripts', 'prepare_tf_dataset.py'), rec_file,
+            '-o', tag_dir + '_combined',
+            '--branch', 'EcalBarrelHitsCombinedML',
+            '--shape', '{}, {}'.format(kwargs['nlayer']*2, kwargs['nhit']),
+            '--features', 'energy, rc, eta, phi',
             ]
     return_code = subprocess.run(tag_cmd).returncode
     print(return_code)
