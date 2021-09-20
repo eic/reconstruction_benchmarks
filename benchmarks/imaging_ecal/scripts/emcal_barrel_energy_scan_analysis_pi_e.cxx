@@ -204,7 +204,7 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
       auto layer_edep = 0.0;
       for (const auto& i: evt) {
         if (i.layer == layer) {
-          layer_edep += i.energyDeposit;
+          layer_edep += i.energy;
         }
       }
       return layer_edep;
