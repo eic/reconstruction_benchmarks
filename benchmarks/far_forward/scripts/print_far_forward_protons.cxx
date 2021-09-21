@@ -21,6 +21,8 @@ int print_far_forward_protons(const char* fname = "topside/rec_far_forward_proto
 {
   ROOT::RDataFrame df("events", fname);
 
+  //Test Gaudi Roman Pots Reco
+
   auto df0 = df.Range(10);
 
   auto d1 = df0.Display(
