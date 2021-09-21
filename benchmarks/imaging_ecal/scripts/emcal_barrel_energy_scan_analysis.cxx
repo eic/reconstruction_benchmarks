@@ -199,8 +199,8 @@ std::tuple <double, double, double, double, double, double, double, double> extr
               .Define("EClusInfoImgPhi", EClusInfoImgPhi, {"EcalBarrelImagingClustersInfo"})
               .Define("EClusInfoImgEta", EClusInfoImgEta, {"EcalBarrelImagingClustersInfo"})
               .Define("DeltaTheta",deltaTheta,{"Thetathr","EClusInfoImgTheta"})
-              .Define("DeltaPhi",deltaTheta,{"Phithr","EClusInfoImgPhi"})
-              .Define("DeltaEta",deltaTheta,{"Etathr","EClusInfoImgEta"});
+              .Define("DeltaPhi",deltaPhi,{"Phithr","EClusInfoImgPhi"})
+              .Define("DeltaEta",deltaEta,{"Etathr","EClusInfoImgEta"});
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
@@ -284,25 +284,25 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hDeltaPhi->SetLineWidth(2);
   hDeltaPhi->SetLineColor(kBlue);
   hDeltaPhi->DrawClone();
-  up_fit = hDeltaPhi->GetMean() + 5*hDeltaPhi->GetStdDev();
-  down_fit = hDeltaPhi->GetMean() - 5*hDeltaPhi->GetStdDev();
-  hDeltaPhi->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  //up_fit = hDeltaPhi->GetMean() + 5*hDeltaPhi->GetStdDev();
+  //down_fit = hDeltaPhi->GetMean() - 5*hDeltaPhi->GetStdDev();
+  //hDeltaPhi->GetXaxis()->SetRangeUser(down_fit,up_fit);
   c2R->cd(2);
   hDeltaTheta->GetYaxis()->SetTitleOffset(1.4);
   hDeltaTheta->SetLineWidth(2);
   hDeltaTheta->SetLineColor(kBlue);
-  up_fit = hDeltaTheta->GetMean() + 5*hDeltaTheta->GetStdDev();
-  down_fit = hDeltaTheta->GetMean() - 5*hDeltaTheta->GetStdDev();
-  hDeltaTheta->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  //up_fit = hDeltaTheta->GetMean() + 5*hDeltaTheta->GetStdDev();
+  //down_fit = hDeltaTheta->GetMean() - 5*hDeltaTheta->GetStdDev();
+  //hDeltaTheta->GetXaxis()->SetRangeUser(down_fit,up_fit);
   hDeltaTheta->DrawClone();
   c2R->cd(3);
   hDeltaEta->GetYaxis()->SetTitleOffset(1.4);
   hDeltaEta->SetLineWidth(2);
   hDeltaEta->SetLineColor(kBlue);
   hDeltaEta->DrawClone();
-  up_fit = hDeltaEta->GetMean() + 5*hDeltaEta->GetStdDev();
-  down_fit = hDeltaEta->GetMean() - 5*hDeltaEta->GetStdDev();
-  hDeltaEta->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  //up_fit = hDeltaEta->GetMean() + 5*hDeltaEta->GetStdDev();
+  //down_fit = hDeltaEta->GetMean() - 5*hDeltaEta->GetStdDev();
+  //hDeltaEta->GetXaxis()->SetRangeUser(down_fit,up_fit);
   save_canvas(c2R, "spatial_res", E_label, particle_label);
 
 {
@@ -379,7 +379,6 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hfsamScFi->SetLineWidth(2);
   hfsamScFi->SetLineColor(kBlue);
   hfsamScFi->DrawClone();
-  hfsamScFi->Fit("gaus", "", "", 0.01, 0.1);
   up_fit = hfsamScFi->GetMean() + 5*hfsamScFi->GetStdDev();
   down_fit = hfsamScFi->GetMean() - 5*hfsamScFi->GetStdDev();
   if(down_fit <=0 ) down_fit = hfsamScFi->GetXaxis()->GetBinUpEdge(1);
@@ -451,6 +450,7 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
   for (const auto& E_label : scanned_energies) {
       auto [fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err] = extract_sampling_fraction_parameters(particle_label, E_label);
       auto E = std::stod(E_label);
+      cout << E << " fSam ScFi: " << fsamScFi << " +/- " << fsamScFi_err << endl;
 
       fill_graph_error(gr_fsamScFi, gr_fsamScFi_res, fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, E);
       fill_graph_error(gr_fsamImg, gr_fsamImg_res, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err, E);
