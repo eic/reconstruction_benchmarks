@@ -218,15 +218,17 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   auto hfsamScFi = d1.Histo1D({"hfsamScFi", "Cluster Energy/E true; Cluster Energy/E true; Events", 100, 0.8, 1.2},"fsamClusterScFi");
   auto hfsamRecScFi = d1.Histo1D({"hfsamRecScFi", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi");
 
-  auto d2 = d0.Filter("NClusterImg==1");
+  auto d2 = d1.Filter("NClusterImg==1");
   auto hDeltaPhi = d2.Histo1D({"hDeltaPhi", "Phi resolution; (Phi true - Phi reco)/Phi true; Events", 700, -3.5, 3.5},"DeltaPhi");
   auto hDeltaTheta = d2.Histo1D({"hDeltaTheta", "Theta resolution; (Theta true - Theta reco)/Theta true; Events", 700, -3.5, 3.5},"DeltaTheta");
   auto hDeltaEta = d2.Histo1D({"hDeltaEta", "Eta resolution; (Eta true - Eta reco)/Eta true; Events", 700, -3.5, 3.5},"DeltaEta");
   
   // Event Counts
   auto nevents_thrown = d1.Count();
+  auto nevents_1cluster = d2.Count();
 
   std::cout << "Number of Thrown Events: " << (*nevents_thrown) << "\n";
+  std::cout << "Number of Events with 1 Cluster: " << (*nevents_1cluster) << "\n";
 
   // Draw Histograms
   TCanvas* c1 = new TCanvas("c1", "c1", 700, 500);

@@ -202,7 +202,8 @@ std::tuple <double, double> extract_sampling_fraction_parameters(std::string E_l
           break;
         }
       }
-      std::cout << "efficiency cut bin: " << efficiency_cut_bin << " efficiency: " << 1. - (helectron->Integral(1,efficiency_cut_bin))/(*ngen_helectron) << std::endl;
+      std::cout << "efficiency cut bin: " << efficiency_cut_bin << " cut value: " << helectron->GetXaxis()->GetBinCenter(efficiency_cut_bin)
+      << " efficiency: " << 1. - (helectron->Integral(1,efficiency_cut_bin))/(*ngen_helectron) << std::endl;
       auto ngen_hpion = dpions.Count();
       auto pion_suppresion = (*ngen_hpion)/hpion->Integral(efficiency_cut_bin, nbins);
       std::cout << "pion supression: " << pion_suppresion << std::endl;
