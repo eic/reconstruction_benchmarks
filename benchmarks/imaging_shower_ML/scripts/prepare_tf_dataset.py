@@ -109,7 +109,8 @@ if __name__ == '__main__':
     df.loc[~mask, 'rc'] = 0.
     # scale by 2 meter, which keeps barrel region well under 1.0
     df.loc[:, 'rc'] = df['rc'].values / 2000.0
-    df.loc[df['layer'] >= 100, 'eta'] = 0.
+    df.loc[:, 'layer_type'] = np.floor(df['layer']/100.).astype(int)
+    df.loc[df['layer_type'] == 1, 'eta'] = 0.
 
     # null specified columns (for scfi which does not have eta info)
     nullcols = [c.strip() for c in args.null_columns.split(',')]
