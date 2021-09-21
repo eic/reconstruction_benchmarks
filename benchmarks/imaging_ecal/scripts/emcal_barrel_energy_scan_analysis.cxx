@@ -219,8 +219,8 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   auto hfsamRecScFi = d1.Histo1D({"hfsamRecScFi", "Reco Hits Energy/E true; Reco Hits Energy/E true; Events", 50, 0.0, 0.25},"fsamRecScFi");
 
   auto d2 = d1.Filter("NClusterImg==1");
-  auto hDeltaPhi = d2.Histo1D({"hDeltaPhi", "Phi resolution; (Phi true - Phi reco)/Phi true; Events", 700, -3.5, 3.5},"DeltaPhi");
-  auto hDeltaTheta = d2.Histo1D({"hDeltaTheta", "Theta resolution; (Theta true - Theta reco)/Theta true; Events", 700, -3.5, 3.5},"DeltaTheta");
+  auto hDeltaPhi = d2.Histo1D({"hDeltaPhi", "Phi resolution; (Phi true - Phi reco)/Phi true; Events", 700, -0.1, 0.1},"DeltaPhi");
+  auto hDeltaTheta = d2.Histo1D({"hDeltaTheta", "Theta resolution; (Theta true - Theta reco)/Theta true; Events", 700, -0.1, 0.1},"DeltaTheta");
   auto hDeltaEta = d2.Histo1D({"hDeltaEta", "Eta resolution; (Eta true - Eta reco)/Eta true; Events", 700, -3.5, 3.5},"DeltaEta");
   
   // Event Counts
@@ -442,10 +442,10 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
 
   auto scanned_energies = read_scanned_energies(fmt::format("sim_output/emcal_barrel_energy_scan_points_{}.txt", particle_label));
     
-  TGraphErrors gr_fsamImg(scanned_energies.size()-1);
-  TGraphErrors gr_fsamImg_res(scanned_energies.size()-1);
-  TGraphErrors gr_fsamScFi(scanned_energies.size()-1);
-  TGraphErrors gr_fsamScFi_res(scanned_energies.size()-1);
+  TGraphErrors gr_fsamImg(scanned_energies.size());
+  TGraphErrors gr_fsamImg_res(scanned_energies.size());
+  TGraphErrors gr_fsamScFi(scanned_energies.size());
+  TGraphErrors gr_fsamScFi_res(scanned_energies.size());
 
   for (const auto& E_label : scanned_energies) {
       auto [fsamScFi, fsamScFi_res, fsamScFi_err, fsamScFi_res_err, fsamImg, fsamImg_res, fsamImg_err, fsamImg_res_err] = extract_sampling_fraction_parameters(particle_label, E_label);
@@ -457,10 +457,11 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
   }
     
   TCanvas* c10 = new TCanvas("c10", "c10", 1400, 500);
+  c10->Divide(2,1);
   c10->cd(1);
   gr_fsamScFi.SetTitle("ScFi Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
   gr_fsamScFi.SetMarkerStyle(20);
-  gr_fsamScFi.Fit("pol0", "", "", 2., 20.);
+  gr_fsamScFi.Fit("pol0", "", "", 2., 10.);
   gr_fsamScFi.Draw("APE");
   c10->cd(2);
   TF1* func_res = new TF1("func_res", "[0]/sqrt(x) + [1]", 0.25, 20.);
@@ -473,13 +474,14 @@ void emcal_barrel_energy_scan_analysis(std::string particle_label = "electron")
   save_canvas(c10, fmt::format("emcal_barrel_{}_fsamScFi_scan", particle_label));
 
   TCanvas* c11 = new TCanvas("c11", "c11", 1400, 500);
+  c11->Divide(2,1)
   c11->cd(1);
   gr_fsamImg.SetTitle("Img Cluster Energy/E true Scan;True Energy [GeV];Cluster Energy/E true [%]");
   gr_fsamImg.SetMarkerStyle(20);
-  gr_fsamImg.Fit("pol0", "", "", 2., 20.);
+  gr_fsamImg.Fit("pol0", "", "", 2., 10.);
   gr_fsamImg.Draw("APE");
   c11->cd(2);
-  TF1* funcImg_res = new TF1("funcImg_res", "[0]/sqrt(x) + [1]", 0.25, 20.);
+  TF1* funcImg_res = new TF1("funcImg_res", "[0]/sqrt(x) + [1]", 0.25, 10.);
   funcImg_res->SetLineWidth(2);
   funcImg_res->SetLineColor(kRed);
   gr_fsamImg_res.SetTitle("Energy Resolution;True Energy [GeV];#Delta E/E [%]");
