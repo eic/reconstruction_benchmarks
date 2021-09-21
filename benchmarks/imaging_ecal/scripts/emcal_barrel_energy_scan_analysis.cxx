@@ -204,7 +204,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
 
   // Define Histograms
   auto hEthr = d1.Histo1D({"hEthr", "Thrown Energy; Thrown Energy [GeV]; Events", 100, 0.0, 25.0},"Ethr");
-  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 1000, 0, 1000000},"EdigiImg");
+  auto hEdigiImg = d1.Histo1D({"hEdigiImg", "Digi energy deposit; Amplitude [QCD]; Events", 500, 0, 1000000},"EdigiImg");
   auto hErecImg = d1.Histo1D({"hErecImg", "Reconstructed energy deposit; Energy Deposit [GeV]; Events", 500, 0.0, 0.5},"ErecImg");
   auto hEClusterImg = d1.Histo1D({"hEClusterImg", "Cluster Energy; Cluster Energy [GeV]; Events", 200, 0.0, 25.0},"EClusterImg");
   auto hNClusterImg = d1.Histo1D({"hNClusterImg", "Number of Clusters; # of Clusters; Events", 100, 0.0, 100.0}, "NClusterImg");
@@ -249,7 +249,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hEdigiImg->SetLineColor(kBlue);
   auto up_fit = hEdigiImg->GetMean() + 5*hEdigiImg->GetStdDev();
   auto down_fit = hEdigiImg->GetMean() - 5*hEdigiImg->GetStdDev();
-  hEdigiImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  hEdigiImg->GetXaxis()->SetRangeUser(0,up_fit);
   c2->cd(2);
   hEdigiScFi->GetYaxis()->SetTitleOffset(1.4);
   hEdigiScFi->SetLineWidth(2);
@@ -265,7 +265,7 @@ std::tuple <double, double, double, double, double, double, double, double> extr
   hErecImg->DrawClone();
   up_fit = hErecImg->GetMean() + 5*hErecImg->GetStdDev();
   down_fit = hErecImg->GetMean() - 5*hErecImg->GetStdDev();
-  hErecImg->GetXaxis()->SetRangeUser(down_fit,up_fit);
+  hErecImg->GetXaxis()->SetRangeUser(0,up_fit);
   c2->cd(4);
   hErecScFi->GetYaxis()->SetTitleOffset(1.4);
   hErecScFi->SetLineWidth(2);
