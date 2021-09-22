@@ -24,6 +24,7 @@ parser.add_argument('--particles', type=str, default='electron', help='Partcile 
 parser.add_argument('--pmin', type=float, default=0.5, help='Minimum momentum of particles.')
 parser.add_argument('--pmax', type=float, default=10, help='Maximum momentum of particles.')
 parser.add_argument('--compact', type=str, default=default_compact, help='Path to detector compact file.')
+parser.add_argument('--combine-method', type=str, default='interlayer', help='Path to detector compact file.')
 
 args = parser.parse_args()
 kwargs = vars(args)
@@ -76,6 +77,7 @@ if 'rec' in procs:
     os.environ['JUGGLER_N_EVENTS'] = '{}'.format(args.nev)
     os.environ['IMCAL_ML_N_LAYERS'] = '{}'.format(args.nlayer)
     os.environ['IMCAL_ML_N_HITS'] = '{}'.format(args.nhit)
+    os.environ['IMCAL_ML_COMBINE'] = '{}'.format(args.combine_method)
 
     juggler_xenv = os.path.join(os.environ.get('JUGGLER_INTALL_PREFIX', '../local'), 'Juggler.xenv')
     rec_cmd = [
@@ -125,7 +127,7 @@ if 'tag' in procs:
             '-o', tag_dir + '_combined',
             '--branch', 'EcalBarrelHitsCombinedML',
             '--shape', '{}, {}'.format(kwargs['nlayer']*2, kwargs['nhit']),
-            '--features', 'energy, rc, eta, phi',
+            '--features', 'layer_type, energy, rc, eta, phi',
             ]
     return_code = subprocess.run(tag_cmd).returncode
     print(return_code)

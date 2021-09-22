@@ -20,6 +20,7 @@ kwargs = dict()
 kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '')
 kwargs['output'] = os.environ.get('JUGGLER_REC_FILE', '')
 kwargs['compact'] = os.environ.get('JUGGLER_COMPACT_PATH', '')
+kwargs['combine'] = os.environ.get('IMCAL_ML_COMBINE', 'concatenate')
 kwargs['nev'] = int(os.environ.get('JUGGLER_N_EVENTS', -1))
 
 if kwargs['nev'] < 1:
@@ -119,8 +120,7 @@ becal_combiner = MLDataCombiner('becal_combiner',
         inputHitCollection2=becal_scfi_sorter.outputHitCollection,
         outputHitCollection='EcalBarrelHitsCombinedML',
         layerIncrement=100,
-        # rule='interlayer')
-        rule='concatenate')
+        rule=kwargs['combine'])
 
 podout.outputCommands = [
         'drop *',
