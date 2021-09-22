@@ -119,8 +119,8 @@ becal_combiner = MLDataCombiner('becal_combiner',
         inputHitCollection2=becal_scfi_sorter.outputHitCollection,
         outputHitCollection='EcalBarrelHitsCombinedML',
         layerIncrement=100,
-        rule='interlayer')
-        # rule='concatenate')
+        # rule='interlayer')
+        rule='concatenate')
 
 podout.outputCommands = [
         'drop *',

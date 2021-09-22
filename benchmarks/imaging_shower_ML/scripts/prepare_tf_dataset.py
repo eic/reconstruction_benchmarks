@@ -24,7 +24,7 @@ def flatten_collection(rdf, collection, cols=None, event_colname='event'):
     for n, vals in data.items():
         # make sure ints are not converted to floats
         typename = vals[0].__class__.__name__.lower()
-        dtype = np.int64 if 'int' in typename or 'long' in typename else np.float64
+        dtype = np.int64 if 'int' in typename or 'long' in typename else np.float32
         # type safe creation
         data[n] = np.asarray([v for vec in vals for v in vec], dtype=dtype)
     # build data frame
@@ -41,6 +41,15 @@ def load_root_macros(arg_macros):
             ROOT.gROOT.Macro(path)
         else:
             print('\"{}\" does not exist, skip loading it.'.format(path))
+
+
+def cartesian_to_polar(x, y, z):
+    r = np.sqrt(x**2 + y**2 + z**2)
+    rc = np.sqrt(x**2 + y**2)
+    theta = np.arccos(z / r)
+    phi = np.arctan2(y, x)
+    eta = -np.log(np.tan(theta / 2.))
+    return r, theta, phi, rc, eta
 
 
 if __name__ == '__main__':
@@ -67,11 +76,13 @@ if __name__ == '__main__':
     rdf = ROOT.RDataFrame("events", args.file)
     df = flatten_collection(rdf, args.branch, ['layer', 'energy', 'position.x', 'position.y', 'position.z'])
     df.rename(columns={c: c.replace(args.branch + '.', '') for c in df.columns}, inplace=True)
-    df.loc[:, 'rc'] = np.sqrt(np.square(df['position.x'].values) + np.square(df['position.y'].values))
-    df.loc[:, 'r'] = np.sqrt(np.square(df['rc'].values) + np.square(df['position.z'].values))
-    df.loc[:, 'theta'] = np.arccos(df['position.z'].values/df['r'].values)
-    df.loc[:, 'phi'] = np.arctan2(df['position.y'].values, df['position.x'].values)
-    df.loc[:, 'eta'] = -np.log(np.tan(df['theta'].values/2.))
+
+    r, theta, phi, rc, eta = cartesian_to_polar(*df[['position.x', 'position.y', 'position.z']].values.T)
+    df.loc[:, 'r'] = r
+    df.loc[:, 'theta'] = theta
+    df.loc[:, 'phi'] = phi
+    df.loc[:, 'rc'] = rc
+    df.loc[:, 'eta'] = eta
 
     dfm = flatten_collection(rdf, 'mcparticles2', ['genStatus', 'pdgID', 'ps.x', 'ps.y', 'ps.z', 'mass'])
     dfm.rename(columns={c: c.replace('mcparticles2.', '') for c in dfm.columns}, inplace=True)
@@ -79,6 +90,12 @@ if __name__ == '__main__':
     dfm = dfm[dfm['genStatus'].isin([0, 1])]
     # NOTE: assumed single particles
     dfm = dfm.groupby('event').first()
+    p, theta, phi, pT, eta = cartesian_to_polar(*dfm[['ps.x', 'ps.y', 'ps.z']].values.T)
+    dfm.loc[:, 'p'] = p
+    dfm.loc[:, 'theta'] = theta
+    dfm.loc[:, 'phi'] = phi
+    dfm.loc[:, 'pT'] = pT
+    dfm.loc[:, 'eta'] = eta
 
     # energy unit is in GeV, this put 1.0 = 5 MeV, which is enough for imaging pixels
     df.loc[:, 'energy'] = df['energy']*200
@@ -124,7 +141,8 @@ if __name__ == '__main__':
 
     event_ids = df['event'].unique()
     data = df.set_index('event')[featcols].clip(0, 1).values.reshape([len(event_ids)] + dshape)
-    tags = dfm.loc[event_ids, ['pdgID', 'ps.x', 'ps.y', 'ps.z', 'mass']]
+    tags = dfm.loc[event_ids, ['pdgID', 'p', 'pT', 'eta', 'phi', 'mass']]
+    tags.loc[:, 'Emeas'] = event_group['energy'].sum()
 
     """ TEST
     from matplotlib import pyplot as plt
