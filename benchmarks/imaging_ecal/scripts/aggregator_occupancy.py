@@ -29,7 +29,6 @@ def load_root_macros(arg_macros):
 def flatten_collection(rdf, collection, cols=None):
     if not cols:
         cols = [str(c) for c in rdf.GetColumnNames() if str(c).startswith('{}.'.format(collection))]
-        cols += [str(c) for c in rdf.GetColumnNames() if str(c).startswith('{}Info.'.format(collection))]
     else:
         cols = ['{}.{}'.format(collection, c) for c in cols]
     if not cols:

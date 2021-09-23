@@ -82,7 +82,7 @@ scfi_barrel_clreco = RecoCoG("scfi_barrel_clreco",
        inputHitCollection=scfi_barrel_cl.inputHitCollection,
        inputProtoClusterCollection=scfi_barrel.outputProtoClusterCollection,
        outputClusterCollection="EcalBarrelScFiClusters",
-       outputInfoCollection="EcalBarrelScFiClustersInfo",
+       mcHits="EcalBarrelScFiHits",
        logWeightBase=6.2,
        samplingFraction=kwargs['sf'])
 

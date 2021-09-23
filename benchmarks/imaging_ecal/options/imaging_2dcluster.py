@@ -85,7 +85,7 @@ imcal_barrel_clreco = RecoCoG('imcal_barrel_clreco',
         inputHitCollection=imcal_barrel_cl.inputHitCollection,
         inputProtoClusterCollection = imcal_barrel_cl.outputProtoClusterCollection,
         outputClusterCollection='EcalBarrelImagingClusters',
-        outputInfoCollection='EcalBarrelImagingClustersInfo',
+        mcHits="EcalBarrelHits",
         logWeightBase=6.2,
         samplingFraction=kwargs['img_sf'])
 

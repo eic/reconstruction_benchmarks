@@ -26,7 +26,6 @@ def load_root_macros(arg_macros):
 def flatten_collection(rdf, collection, cols=None):
     if not cols:
         cols  = [str(c) for c in rdf.GetColumnNames() if str(c).startswith('{}.'.format(collection))]
-        cols += [str(c) for c in rdf.GetColumnNames() if str(c).startswith('{}Info.'.format(collection))]
     else:
         cols = ['{}.{}'.format(collection, c) for c in cols]
     if not cols:
@@ -93,8 +92,6 @@ if __name__ == '__main__':
     ]
     for coll in [c.strip() for c in args.coll.split(',')]:
         df = flatten_collection(rdf_rec, coll)
-        # Get eta from info table
-        df[coll + '.eta'] = df[coll + 'Info.eta']
         fig, axs = plt.subplots(2, 2, figsize=(12, 8), dpi=160)
         ncl = df.groupby('event')['{}.ID.value'.format(coll)].nunique().values
         axs[0][0].hist(ncl, weights=np.repeat(1./float(ncl.shape[0]), ncl.shape[0]),

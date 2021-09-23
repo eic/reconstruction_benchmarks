@@ -86,7 +86,7 @@ cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
         inputProtoClusterCollection=cb_ecal_cl.outputProtoClusterCollection,
         outputClusterCollection="EcalBarrelImagingClusters",
         outputLayerCollection="EcalBarrelImagingLayers",
-        outputInfoCollection="EcalBarrelImagingClustersInfo")
+        mcHits="EcalBarrelHits")
 
 podout.outputCommands = ['drop *',
         'keep mcparticles2',

@@ -85,7 +85,7 @@ clusterreco = ImagingClusterReco("imcal_clreco",
         inputProtoClusterCollection=imcalcluster.outputProtoClusterCollection,
         outputLayerCollection="EcalBarrelImagingClustersLayers",
         outputClusterCollection="EcalBarrelImagingClusters",
-        outputInfoCollection="EcalBarrelImagingClustersInfo",
+        mcHits="EcalBarrelHits",
         samplingFraction=sf)
 
 out.outputCommands = ["keep *"]

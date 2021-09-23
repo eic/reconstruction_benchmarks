@@ -106,7 +106,7 @@ ce_ecal_clreco = RecoCoG("ce_ecal_clreco",
         inputHitCollection=ce_ecal_cl.inputHitCollection,
         inputProtoClusterCollection=ce_ecal_cl.outputProtoClusterCollection,
         outputClusterCollection="EcalEndcapNClusters",
-        outputInfoCollection="EcalEndcapNClustersInfo",
+        mcHits="EcalEndcapNHits",
         samplingFraction=0.998,      # this accounts for a small fraction of leakage
         logWeightBase=4.6)
 
@@ -151,7 +151,7 @@ ci_ecal_clreco = RecoCoG("ci_ecal_clreco",
         inputHitCollection=ci_ecal_cl.inputHitCollection,
         inputProtoClusterCollection=ci_ecal_cl.outputProtoClusterCollection,
         outputClusterCollection="EcalEndcapPClusters",
-        outputInfoCollection="EcalEndcapPClustersInfo",
+        mcHits="EcalEndcapPHits",
         logWeightBase=6.2,
         samplingFraction=ci_ecal_sf)
 
@@ -189,8 +189,8 @@ cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
         samplingFraction=cb_ecal_sf,
         inputHitCollection=cb_ecal_cl.inputHitCollection,
         inputProtoClusterCollection=cb_ecal_cl.outputProtoClusterCollection,
+        mcHits="EcalBarrelHits",
         outputClusterCollection="EcalBarrelImagingClusters",
-        outputInfoCollection="EcalBarrelImagingClustersInfo",
         outputLayerCollection="EcalBarrelImagingLayers")
 
 #Central ECAL SciFi
@@ -237,7 +237,7 @@ scfi_barrel_clreco = RecoCoG("scfi_barrel_clreco",
        inputHitCollection=scfi_barrel_cl.inputHitCollection,
        inputProtoClusterCollection=scfi_barrel_cl.outputProtoClusterCollection,
        outputClusterCollection="EcalBarrelScFiClusters",
-       outputInfoCollection="EcalBarrelScFiClustersInfo",
+       mcHits="EcalBarrelScFiHits",
        logWeightBase=6.2,
        samplingFraction= scifi_barrel_sf)
 
@@ -281,7 +281,7 @@ cb_hcal_clreco = RecoCoG("cb_hcal_clreco",
         inputHitCollection=cb_hcal_cl.inputHitCollection,
         inputProtoClusterCollection=cb_hcal_cl.outputProtoClusterCollection,
         outputClusterCollection="HcalBarrelClusters",
-        outputInfoCollection="HcalBarrelClustersInfo",
+        mcHits="HcalBarrelHits",
         logWeightBase=6.2,
         samplingFraction=cb_hcal_sf)
 
@@ -321,7 +321,7 @@ ci_hcal_clreco = RecoCoG("ci_hcal_clreco",
         inputHitCollection=ci_hcal_cl.inputHitCollection,
         inputProtoClusterCollection=ci_hcal_cl.outputProtoClusterCollection,
         outputClusterCollection="HcalEndcapPClusters",
-        outputInfoCollection="HcalEndcapPClustersInfo",
+        mcHits="HcalEndcapPHits",
         logWeightBase=6.2,
         samplingFraction=ci_hcal_sf)
 
@@ -361,7 +361,7 @@ ce_hcal_clreco = RecoCoG("ce_hcal_clreco",
         inputHitCollection=ce_hcal_cl.inputHitCollection,
         inputProtoClusterCollection=ce_hcal_cl.outputProtoClusterCollection,
         outputClusterCollection="HcalEndcapNClusters",
-        outputInfoCollection="HcalEndcapNClustersInfo",
+        mcHits="HcalEndcapNHits",
         logWeightBase=6.2,
         samplingFraction=ce_hcal_sf)
 
