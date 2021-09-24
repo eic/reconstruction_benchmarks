@@ -98,4 +98,10 @@ fi
 mkdir -p results/far_forward
 mkdir -p results/far_forward/zdc
 
+echo "Running analysis root scripts"
+root -b -q "benchmarks/far_forward/scripts/analysis_zdc_neutrons.cxx(\"${JUGGLER_SIM_FILE}\")"
+if [[ "$?" -ne "0" ]] ; then
+  echo "ERROR running root analysis script"
+  exit 1
+fi
 
