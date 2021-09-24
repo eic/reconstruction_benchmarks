@@ -20,7 +20,6 @@ from Configurables import Jug__Digi__UFSDTrackerDigi as TrackerDigi
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerReco
 
 from Configurables import Jug__Reco__TrackerSourceLinker as TrackerSourceLinker
-from Configurables import Jug__Reco__TrackerSourcesLinker as TrackerSourcesLinker
 #from Configurables import Jug__Reco__TrackingHitsSourceLinker as TrackingHitsSourceLinker
 from Configurables import Jug__Reco__TrackParamTruthInit as TrackParamTruthInit
 
@@ -98,8 +97,8 @@ trk_b0_reco = TrackerReco("trk_b_reco",
         outputHitCollection="B0TrackerRecHits")
 algorithms.append(trk_b0_reco)
 
-sourcelinker = TrackerSourcesLinker("trk_srcslnkr",
-        inputHitCollections=[trk_b0_reco.outputHitCollection],
+sourcelinker = TrackerSourceLinker("trk_srcslnkr",
+        inputHitCollection=trk_b0_reco.outputHitCollection,
         outputSourceLinks="B0TrackerSourceLinks",
         outputMeasurements="B0TrackerMeasurements",
         OutputLevel=INFO)
