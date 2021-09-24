@@ -63,6 +63,16 @@ if [[ ! -n  "${E_end}" ]] ; then
   export E_end=0.25
 fi
 
+if [[ ! -n "${ZDC_SI_SAMP_FRAC}" ]] ; then
+  export ZDC_SI_SAMP_FRAC=1.0
+fi
+
+if [[ ! -n "${ZDC_SCI_SAMP_FRAC}" ]] ; then
+  export ZDC_SCI_SAMP_FRAC=1.0
+fi
+
+export DETECTOR_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml
+
 export JUGGLER_FILE_NAME_TAG="zdc_photons"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
 
@@ -91,6 +101,17 @@ then
     --outputFile  ${JUGGLER_SIM_FILE}
   if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running npdet: Geant4 simulation"
+    exit 1
+  fi
+fi
+
+rootls -t ${JUGGLER_SIM_FILE}
+
+if [[ -z "${ANALYSIS_ONLY}" ]] ;
+then
+  xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/far_forward/options/zdc_reconstruction.py
+  if [[ "$?" -ne "0" ]] ; then
+    echo "ERROR running juggler"
     exit 1
   fi
 fi
