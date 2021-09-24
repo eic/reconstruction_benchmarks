@@ -126,7 +126,7 @@ void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.ro
   auto hThetathr  = d1.Histo1D({"hThetathr", "Thrown Theta; #theta_{thr} [mrad]; Events", 100, 0.0, 5.0}, "Thetathr");
   auto hEtathr    = d1.Histo1D({"hEtathr", "Thrown Eta; #eta_{thr}; Events", 100, 6.0, 15.0}, "Etathr");
   auto hEsimPbWO4 = d1.Histo1D({"hEsimPbWO4", "Simulated Energy; E_{sim} [GeV]; Events", 100, 0.0, 0.25}, "EsimPbWO4");
-  auto hfsamSiPb  = d1.Histo1D({"hfsamSiPb", "Sampling Fraction; Sampling Fraction; Events", 100, 0.0, 10.0}, "fsamSiPb");
+  auto hfsamSciPb  = d1.Histo1D({"hfsamSciPb", "Sampling Fraction; Sampling Fraction; Events", 100, 0.0, 1.0}, "fsamSciPb");
 
   // Event Counts
   auto nevents_thrown = d1.Count();
@@ -169,17 +169,18 @@ void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.ro
   {
     TCanvas* c5 = new TCanvas("c5", "c5");
     c5->SetLogy(1);
-    auto h = hfsamSiPb->DrawCopy();
+    auto h = hfsamSciPb->DrawCopy();
     h->SetLineColor(kBlue);
     h->SetLineWidth(2);
-    double up_fit   = h->GetMean() + 5*h->GetStdDev();
-    double down_fit = h->GetMean() - 5*h->GetStdDev();
-    h->Fit("gaus", "", "", down_fit, up_fit);
-    h->GetXaxis()->SetRangeUser(0.,up_fit * 1.2);
+    //double up_fit   = h->GetMean() + 5*h->GetStdDev();
+    //double down_fit = h->GetMean() - 5*h->GetStdDev();
+    //h->Fit("gaus", "", "", down_fit, up_fit);
+    //h->GetXaxis()->SetRangeUser(0.,up_fit * 1.2);
+    h->Fit("gaus");
     TF1 *gaus = h->GetFunction("gaus");
     gaus->SetLineWidth(2);
     gaus->SetLineColor(kRed);
-    c5->SaveAs("results/far_forward/zdc/zdc_neutron_fsamSiPb.png");
-    c5->SaveAs("results/far_forward/zdc/zdc_neutron_fsamSiPb.pdf");
+    c5->SaveAs("results/far_forward/zdc/zdc_neutron_fsamSciPb.png");
+    c5->SaveAs("results/far_forward/zdc/zdc_neutron_fsamSciPb.pdf");
   }
 }
