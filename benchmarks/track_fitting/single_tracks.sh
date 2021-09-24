@@ -143,4 +143,3 @@ if [[ -n "${DO_ANALYSIS}" || -n "${DO_ALL}" ]] ; then
   fi
 
 fi
-
