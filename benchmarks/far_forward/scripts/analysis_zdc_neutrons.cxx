@@ -126,7 +126,7 @@ void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.ro
   auto hThetathr  = d1.Histo1D({"hThetathr", "Thrown Theta; #theta_{thr} [mrad]; Events", 100, 0.0, 5.0}, "Thetathr");
   auto hEtathr    = d1.Histo1D({"hEtathr", "Thrown Eta; #eta_{thr}; Events", 100, 6.0, 15.0}, "Etathr");
   auto hEsimPbWO4 = d1.Histo1D({"hEsimPbWO4", "Simulated Energy; E_{sim} [GeV]; Events", 100, 0.0, 0.25}, "EsimPbWO4");
-  auto hfsamSiPb  = d1.Histo1D({"hfsamSiPb", "Sampling Fraction; Sampling Fraction; Events", 100, 0.0, 0.001}, "fsamSiPb");
+  auto hfsamSiPb  = d1.Histo1D({"hfsamSiPb", "Sampling Fraction; Sampling Fraction; Events", 100, 0.0, 10.0}, "fsamSiPb");
 
   // Event Counts
   auto nevents_thrown = d1.Count();
