@@ -78,7 +78,7 @@ SciPb_digi = CalHitDigi('SciPb_digi',
 PbWO4_reco = CalHitReco('PbWO4_reco',
         inputHitCollection=PbWO4_digi.outputHitCollection,
         outputHitCollection='RecoffiZDCPbWO4Hits',
-        readoutClass='ffiZDCPbWO4Hits',
+        readoutClass='ffi_ZDC_ECAL_Hits',
         localDetFields=['system'])
 
 # Merging hits
