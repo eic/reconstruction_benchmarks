@@ -82,14 +82,14 @@ PbWO4_reco = CalHitReco('PbWO4_reco',
         localDetFields=['system'])
 
 # Merging hits
-PbWO4_merger = CalHitsMerge('PbWO4_merger',
-        inputHitCollection=PbWO4_reco.outputHitCollection,
-        outputHitCollection='MergeffiZDCPbWO4Hits',
-        readoutClass='ffi_ZDC_ECAL_Hits')
+#PbWO4_merger = CalHitsMerge('PbWO4_merger',
+#        inputHitCollection=PbWO4_reco.outputHitCollection,
+#        outputHitCollection='MergeffiZDCPbWO4Hits',
+#        readoutClass='ffi_ZDC_ECAL_Hits')
 
 # Clustering
 PbWO4_cl = IslandCluster('PbWO4_cl',
-        inputHitCollection=PbWO4_merger.outputHitCollection,
+        inputHitCollection=PbWO4_reco.outputHitCollection,
         outputProtoClusterCollection='ProtoClusterffiZDCPbWO4',
         minClusterCenterEdep=1.*MeV,
         minClusterHitEdep=0.1*MeV,
@@ -108,7 +108,7 @@ ApplicationMgr(
     TopAlg=[podin, mc_copier, PbWO4_copier, SiPb_copier, SciPb_copier,
         PbWO4_digi, SiPb_digi, SciPb_digi, 
         PbWO4_reco,
-        PbWO4_merger, 
+        #PbWO4_merger, 
         PbWO4_cl, 
         PbWO4_clreco,
         podout],
