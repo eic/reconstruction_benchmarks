@@ -84,7 +84,8 @@ PbWO4_reco = CalHitReco('PbWO4_reco',
 # Merging hits
 PbWO4_merger = CalHitsMerge('PbWO4_merger',
         inputHitCollection=PbWO4_reco.outputHitCollection,
-        outputHitCollection='MergeffiZDCPbWO4Hits')
+        outputHitCollection='MergeffiZDCPbWO4Hits',
+        readoutClass='ffi_ZDC_ECAL_Hits')
 
 # Clustering
 PbWO4_cl = IslandCluster('PbWO4_cl',
