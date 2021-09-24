@@ -4,3 +4,10 @@ B0_far_forward_protons:
   timeout: 24 hours
   script:
     - bash benchmarks/far_forward/far_forward_protons.sh
+
+ZDC_far_forward_photons:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/far_forward/zdc_photons.sh
