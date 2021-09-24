@@ -13,8 +13,6 @@
 #include <iostream>
 #include <math.h>
 #include <random>
-#include <Vector3D.h>
-#include <Math/GenVector/RotationY.h>
 
 using namespace HepMC3;
 using namespace ROOT::Math;
