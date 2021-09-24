@@ -63,7 +63,7 @@ if [[ ! -n  "${E_end}" ]] ; then
   export E_end=0.25
 fi
 
-export JUGGLER_FILE_NAME_TAG="zdc_photonss"
+export JUGGLER_FILE_NAME_TAG="zdc_photons"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
 
 export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.root"

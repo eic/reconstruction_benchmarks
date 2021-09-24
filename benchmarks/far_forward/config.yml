@@ -11,3 +11,11 @@ ZDC_far_forward_photons:
   timeout: 24 hours
   script:
     - bash benchmarks/far_forward/run_zdc_photons.sh
+
+ZDC_far_forward_neutrons:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/far_forward/run_zdc_neutrons.sh
+
