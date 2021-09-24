@@ -74,10 +74,23 @@ echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 
 if [[ -z "${REC_ONLY}" && -z "${ANALYSIS_ONLY}" ]] ;
 then
-  ## generate the input events
+  echo "Generating input events"
   root -b -q "benchmarks/far_forward/scripts/gen_zdc_photons.cxx(${JUGGLER_N_EVENTS}, ${E_start}, ${E_end}, \"${JUGGLER_FILE_NAME_TAG}.hepmc\")"
   if [[ "$?" -ne "0" ]] ; then
-    echo "ERROR running script"
+    echo "ERROR running script: generating input events"
+    exit 1
+  fi
+
+  echo "Running Geant4 simulation"
+  npsim --runType batch \
+    --part.minimalKineticEnergy 0.5*MeV  \
+    -v WARNING \
+    --numberOfEvents ${JUGGLER_N_EVENTS} \
+    --compactFile ${DETECTOR_PATH}/${JUGGLER_DETECTOR}.xml \
+    --inputFiles  ${JUGGLER_FILE_NAME_TAG}.hepmc \
+    --outputFile  ${JUGGLER_SIM_FILE}
+  if [[ "$?" -ne "0" ]] ; then
+    echo "ERROR running npdet: Geant4 simulation"
     exit 1
   fi
 fi
