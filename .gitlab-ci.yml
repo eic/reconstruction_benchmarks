@@ -38,6 +38,7 @@ common:setup:
       echo "COMMON_BENCH_VERSION = ${COMMON_BENCH_VERSION}" 
       git clone -b "${COMMON_BENCH_VERSION}" https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
   script:
+    - |
       export JUGGLER_DETECTOR_VERSION="98-update-barrel-and-endcap-tof"
       echo "JUGGLER_DETECTOR         = ${JUGGLER_DETECTOR}"
       echo "JUGGLER_DETECTOR_VERSION = ${JUGGLER_DETECTOR_VERSION}"
