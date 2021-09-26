@@ -145,7 +145,7 @@ algorithms.append(tof_forward_reco)
 tof_backward_reco = TrackerHitReconstruction("tof_backward_reco",
         inputHitCollection=tof_backward_digi.outputHitCollection,
         outputHitCollection="BackwardTOFRecHits")
-algorithms.append(tof_forward_reco)
+algorithms.append(tof_backward_reco)
 
 trk_hit_col = TrackingHitsCollector("trk_hit_col",
         inputTrackingHits=[
