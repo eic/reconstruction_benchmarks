@@ -73,7 +73,7 @@ common:detector:
 include: 
 #  - local: 'benchmarks/ecal/config.yml'
   - local: 'benchmarks/track_finding/config.yml'
-#  - local: 'benchmarks/track_fitting/config.yml'
+  - local: 'benchmarks/track_fitting/config.yml'
 #  - local: 'benchmarks/tracking/config.yml'
 #  - local: 'benchmarks/clustering/config.yml'
     #  - local: 'benchmarks/rich/config.yml'
