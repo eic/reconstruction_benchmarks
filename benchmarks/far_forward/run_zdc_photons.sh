@@ -126,3 +126,11 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
+root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
+if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
+  # file must be less than 10 MB to upload
+  if [[ "${root_filesize}" -lt "10000000" ]] ; then
+    cp ${JUGGLER_SIM_FILE} results/far_forward/zdc/.
+    cp ${JUGGLER_REC_FILE} results/far_forward/zdc/.
+  fi
+fi
