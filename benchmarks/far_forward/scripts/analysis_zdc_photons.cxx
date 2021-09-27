@@ -121,7 +121,8 @@ void analysis_zdc_photons(const char* input_fname = "sim_zdc_uniform_photon.root
 	      .Define("fsamSiPb",  fsam,     {"EsimSiPb","Ethr"})
 	      .Define("fsamSciPb", fsam,     {"EsimSciPb","Ethr"})
 	      ;
-  std::cout<<"ROOTFILECONTENTS"<<input_fname.ls()<<std::endl;
+  //std::cout<<"ROOTFILECONTENTS"<<input_fname.ls()<<std::endl;
+  
   // Define Histograms
   auto hEthr      = d1.Histo1D({"hEthr", "Thrown Energy; E_{thr} [GeV]; Events", 100, 0.0, 0.3}, "Ethr");
   auto hThetathr  = d1.Histo1D({"hThetathr", "Thrown Theta; #theta_{thr} [mrad]; Events", 100, 0.0, 5.0}, "Thetathr");
