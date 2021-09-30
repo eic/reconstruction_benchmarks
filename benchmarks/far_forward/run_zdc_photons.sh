@@ -56,11 +56,11 @@ if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
 fi
 
 if [[ ! -n  "${E_start}" ]] ; then
-  export E_start=0.05
+  export E_start=10.0
 fi
 
 if [[ ! -n  "${E_end}" ]] ; then
-  export E_end=0.25
+  export E_end=10.01
 fi
 
 if [[ ! -n "${ZDC_SI_SAMP_FRAC}" ]] ; then
