@@ -4,6 +4,8 @@ default:
   before_script:
     - source .local/bin/env.sh
   interruptible: true
+  tags:
+    - phy-scratch
   artifacts:
     expire_in: 3 days
     paths:
