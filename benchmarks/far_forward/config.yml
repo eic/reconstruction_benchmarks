@@ -3,4 +3,5 @@ B0_far_forward_protons:
   stage: run
   timeout: 24 hours
   script:
+    - compile_analyses.py far_forward
     - bash benchmarks/far_forward/far_forward_protons.sh
