@@ -36,6 +36,7 @@ from Configurables import Jug__Reco__TrackParamVertexClusterInit as TrackParamVe
 
 from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
+from Configurables import Jug__Reco__TrajectoryFromTrackFit as TrajectoryFromTrackFit
 
 from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
@@ -153,6 +154,12 @@ parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         outputTrackParameters="outputTrackParameters")
         #OutputLevel=DEBUG)
 algorithms.append( parts_from_fit )
+
+trajs_from_fit = TrajectoryFromTrackFit("trajs_from_fit",
+inputTrajectories = trk_find_alg.outputTrajectories,
+outputTrajectoryParameters = "outputTrajectoryParameters")
+        #OutputLevel=DEBUG)
+algorithms.append(trajs_from_fit)
 
 #types = []
 ## this printout is useful to check that the type information is passed to python correctly
