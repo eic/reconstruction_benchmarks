@@ -37,7 +37,7 @@ def load_root_macros(arg_macros):
 
 
 # read mc particles from root file
-def get_mcp_data(path, evnums=None, branch='mcparticles2'):
+def get_mcp_data(path, evnums=None, branch='mcparticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -61,7 +61,7 @@ def get_mcp_data(path, evnums=None, branch='mcparticles2'):
 
 
 # read mc particles from root file
-def get_mcp_simple(path, evnums=None, branch='mcparticles2'):
+def get_mcp_simple(path, evnums=None, branch='mcparticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -86,7 +86,7 @@ def get_mcp_simple(path, evnums=None, branch='mcparticles2'):
 #######################################
 # read all mc particles from root file
 #######################################
-def get_all_mcp(path, evnums=None, branch='mcparticles2'):
+def get_all_mcp(path, evnums=None, branch='mcparticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:

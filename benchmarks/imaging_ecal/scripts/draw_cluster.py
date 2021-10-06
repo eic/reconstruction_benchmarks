@@ -148,7 +148,7 @@ if __name__ == '__main__':
     df['eta'] = -np.log(np.tan(df['theta'].values/1000./2.))
 
     # Read all mc particles
-    dfallmcp = get_all_mcp(args.file, args.iev, 'mcparticles2')
+    dfallmcp = get_all_mcp(args.file, args.iev, 'mcparticles')
     pdgbase = ROOT.TDatabasePDG()
     # Select decaying particles
     dftemp = dfallmcp[dfallmcp['g4Parent'] == 1.0]
@@ -165,7 +165,7 @@ if __name__ == '__main__':
         dfdecaymcp['eta'] = -np.log(np.tan(dfdecaymcp['theta'].values/1000./2.))
 
     # truth
-    dfmcp = get_mcp_simple(args.file, args.iev, 'mcparticles2').iloc[0]
+    dfmcp = get_mcp_simple(args.file, args.iev, 'mcparticles').iloc[0]
     #pdgbase = ROOT.TDatabasePDG()
     inpart = pdgbase.GetParticle(int(dfmcp['pid']))
     print("Incoming particle = {}, pdgcode = {}, charge = {}, mass = {}"\

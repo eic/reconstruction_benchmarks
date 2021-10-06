@@ -6,7 +6,6 @@ from GaudiKernel import SystemOfUnits as units
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 
 from Configurables import PodioInput
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalorimeterHitDigi
 from Configurables import Jug__Reco__ImagingPixelReco as ImagingPixelReco
 from Configurables import Jug__Reco__ImagingPixelMerger as ImagingPixelMerger
@@ -35,10 +34,6 @@ podev = EICDataSvc('EventDataSvc', inputs=[f.strip() for f in kwargs['input'].sp
 podin = PodioInput('PodioReader', collections=['mcparticles', 'EcalBarrelHits'])
 podout = PodioOutput('out', filename=kwargs['output'])
 
-copier = MCCopier('MCCopier',
-        OutputLevel=DEBUG,
-        inputCollection='mcparticles',
-        outputCollection='mcparticles2')
 imcaldigi = CalorimeterHitDigi('imcal_digi',
         inputHitCollection='EcalBarrelHits',
         outputHitCollection='EcalBarrelHitsDigi',
@@ -66,7 +61,7 @@ imcaldata = ImagingPixelMerger('imcal_merger',
 podout.outputCommands = ['keep *']
 
 ApplicationMgr(
-    TopAlg=[podin, copier, imcaldigi, imcalreco, imcaldata, podout],
+    TopAlg=[podin, imcaldigi, imcalreco, imcaldata, podout],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],
     ExtSvc=[podev],

@@ -7,8 +7,6 @@ from GaudiKernel import SystemOfUnits as units
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 
 from Configurables import PodioInput
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
-from Configurables import Jug__Base__InputCopier_dd4pod__CalorimeterHitCollection_dd4pod__CalorimeterHitCollection_ as CalCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalorimeterHitDigi
 from Configurables import Jug__Reco__ImagingPixelReco as ImagingPixelReco
 from Configurables import Jug__Reco__ImagingTopoCluster as ImagingTopoCluster
@@ -39,15 +37,6 @@ podioevent = EICDataSvc("EventDataSvc", inputs=kwargs['input'].split(','), Outpu
 out = PodioOutput("out", filename=kwargs['output'])
 
 podioinput = PodioInput("PodioReader", collections=["mcparticles", "EcalBarrelHits"], OutputLevel=DEBUG)
-
-copier = MCCopier("MCCopier",
-        # OutputLevel=DEBUG,
-        inputCollection="mcparticles",
-        outputCollection="mcparticles2")
-calcopier = CalCopier("CalCopier",
-        # OutputLevel=DEBUG,
-        inputCollection="EcalBarrelHits",
-        outputCollection="EcalBarrelHits2")
 
 # use the same daq_setting for digi/reco pair
 daq_setting = dict(
@@ -91,7 +80,7 @@ clusterreco = ImagingClusterReco("imcal_clreco",
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
-    TopAlg=[podioinput, copier, calcopier, imcaldigi, imcalreco, imcalcluster, clusterreco, out],
+    TopAlg=[podioinput, imcaldigi, imcalreco, imcalcluster, clusterreco, out],
     EvtSel='NONE',
     EvtMax=kwargs['nev'],
     ExtSvc=[podioevent],

@@ -26,7 +26,6 @@ from Configurables import Jug__Reco__FarForwardParticles as FarForwardParticles
 
 from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
 
@@ -43,12 +42,6 @@ algorithms = []
 # input
 podin = PodioInput("PodioReader", collections=sim_colls)
 algorithms.append(podin)
-
-## copiers to get around input --> output copy bug. Note the "2" appended to the output collection.
-mccopier = MCCopier("MCCopier",
-        inputCollection="mcparticles",
-        outputCollection="mcparticles2")
-algorithms.append(mccopier)
 
 ## Roman pots
 ffi_romanpot_digi = TrackerDigi("ffi_romanpot_digi",
@@ -134,7 +127,7 @@ podout.outputCommands = [
     "drop trajectories",
     "drop outputSourceLinks",
     "drop outputInitialTrackParameters",
-    "drop mcparticles",
+    "keep mcparticles",
 ]
 algorithms.append(podout)
 

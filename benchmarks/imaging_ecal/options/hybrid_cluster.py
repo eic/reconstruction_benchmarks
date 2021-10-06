@@ -6,7 +6,6 @@ from GaudiKernel.SystemOfUnits import MeV, mm, cm, mrad, rad, ns
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 
 from Configurables import PodioInput
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
@@ -49,11 +48,6 @@ sim_colls = [
 ]
 podin = PodioInput('PodioReader', collections=sim_colls, OutputLevel=DEBUG)
 podout = PodioOutput('podout', filename=kwargs['output'])
-
-mccopier = MCCopier('MCCopier',
-        # OutputLevel=DEBUG,
-        inputCollection='mcparticles',
-        outputCollection='mcparticles2')
 
 # use the same daq_setting for digi/reco pair
 imcaldaq = dict(
@@ -145,7 +139,7 @@ scfi_barrel_clreco = RecoCoG("scfi_barrel_clreco",
 # TODO: merge two types of clusters
 
 podout.outputCommands = ['drop *',
-        'keep mcparticles2',
+        'keep mcparticles',
         'keep *Reco*',
         'keep *Digi*',
         'keep *Cluster*',
@@ -153,7 +147,7 @@ podout.outputCommands = ['drop *',
         ]
 
 ApplicationMgr(
-    TopAlg=[podin, mccopier,
+    TopAlg=[podin,
         imcaldigi, imcalreco, imcalcluster, clusterreco,
         scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_cl, scfi_barrel_clreco,
         podout],

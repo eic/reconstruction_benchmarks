@@ -31,7 +31,7 @@ def get_ml_data(path, evnums=None, shape=(20, 20, 3), branch='EcalBarrelHitsML')
 
 # execute this script
 # read mc particles from root file
-def get_mcp_simple(path, evnums=None, branch='mcparticles2'):
+def get_mcp_simple(path, evnums=None, branch='mcparticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -83,7 +83,7 @@ if __name__ == '__main__':
     os.makedirs(args.outdir, exist_ok=True)
     load_root_macros(args.macros)
     data = get_ml_data(args.file, shape=[int(i.strip()) for i in args.shape.split(',')])
-    dfmcp = get_mcp_simple(args.file, branch='mcparticles2')
+    dfmcp = get_mcp_simple(args.file, branch='mcparticles')
     # dfmcp = dfmcp[dfmcp['status'] == 24578]
     dfmcp.loc[:, 'p'] = np.linalg.norm(dfmcp[['px', 'py', 'pz']].values, axis=1)
     dfmcp['phi'] = np.arctan2(dfmcp['py'].values, dfmcp['px'].values)

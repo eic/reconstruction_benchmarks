@@ -26,7 +26,6 @@ podioevent = EICDataSvc("EventDataSvc", inputs=input_sims)
 
 
 # juggler components
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
@@ -42,8 +41,6 @@ sim_coll = [
 # input and output
 podin = PodioInput("PodioReader", collections=sim_coll)
 podout = PodioOutput("out", filename=output_rec)
-# copier needed to get around input --> output copy bug. So truth (mcparticles) can be saved in output file
-copier = MCCopier("MCCopier", inputCollection="mcparticles", outputCollection="mcparticles2")
 
 
 # Endcap sampling Ecal
@@ -92,13 +89,13 @@ ci_ecal_clreco = RecoCoG("ci_ecal_clreco",
         samplingFraction=ci_ecal_sf)
 
 podout.outputCommands = ['drop *',
-        'keep mcparticles2',
+        'keep mcparticles',
         'keep *HitsReco*',
         'keep *HitsDigi',
         'keep *Cluster*']
 
 ApplicationMgr(
-    TopAlg = [podin, copier,
+    TopAlg = [podin,
               ci_ecal_digi, ci_ecal_reco, ci_ecal_merger, ci_ecal_cl, ci_ecal_clreco,
               podout],
     EvtSel = 'NONE',
