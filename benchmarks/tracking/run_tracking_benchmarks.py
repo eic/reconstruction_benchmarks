@@ -38,6 +38,7 @@ script_dir = os.path.dirname(os.path.realpath(__file__))
 gen_script = os.path.join(script_dir, 'scripts', 'gen_particles.py')
 option_script = os.path.join(script_dir, 'options', args.options)
 analysis_script = os.path.join(script_dir, 'scripts', 'tracking_performance.py')
+analysis_script_fit = os.path.join(script_dir, 'scripts', 'tracking_performance_fit.py')
 
 gen_file = 'gen_{nametag}_{pmin}_{pmax}.hepmc'.format(**kwargs)
 sim_file = 'sim_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
@@ -99,6 +100,14 @@ if 'ana' in procs:
         print('ERROR running analysis ({})!'.format(ana_cmd))
         exit(1)
 
+    ## new performance plot with fit
+    ana_cmd = ['python', analysis_script_fit, rec_file,
+               '--mc-collection', 'mcparticles',
+               '--tracking-collection', 'outputTrackParameters',
+               '-o', 'results', '-t', args.nametag]
+    return_code = subprocess.run(ana_cmd).returncode
+    if return_code is not None and return_code != 0:
+        print('ERROR running analysis ({})!'.format(ana_cmd))
 
 # upload generated data files if it was small enough (< 10 Mb)
 for upload in [rec_file]:
