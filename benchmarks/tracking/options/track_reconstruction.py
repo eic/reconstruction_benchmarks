@@ -145,8 +145,7 @@ else:
 
 trk_hit_col = TrackingHitsCollector("trk_hit_col",
         inputTrackingHits=input_tracking_hits,
-        trackingHits="trackingHits",
-        OutputLevel=VERBOSE)
+        trackingHits="trackingHits")
 algorithms.append( trk_hit_col )
 
 # Hit Source linker 
@@ -160,8 +159,7 @@ algorithms.append( sourcelinker )
 ## Track param init
 truth_trk_init = TrackParamTruthInit("truth_trk_init",
         inputMCParticles="mcparticles",
-        outputInitialTrackParameters="InitTrackParams",
-        OutputLevel=VERBOSE)
+        outputInitialTrackParameters="InitTrackParams")
 algorithms.append( truth_trk_init )
 
 # Tracking algorithms
@@ -169,8 +167,7 @@ trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
         inputSourceLinks = sourcelinker.outputSourceLinks,
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= "InitTrackParams",
-        outputTrajectories="trajectories",
-        OutputLevel=VERBOSE)
+        outputTrajectories="trajectories")
 algorithms.append( trk_find_alg )
 
 parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
