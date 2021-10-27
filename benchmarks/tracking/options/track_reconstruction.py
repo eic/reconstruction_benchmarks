@@ -49,7 +49,7 @@ from Configurables import Jug__Reco__TrackParamVertexClusterInit as TrackParamVe
 
 from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
-from Configurables import Jug__Reco__TrajectoryFromTrackFit as TrajectoryFromTrackFit
+#from Configurables import Jug__Reco__TrajectoryFromTrackFit as TrajectoryFromTrackFit
 
 from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
@@ -177,11 +177,11 @@ parts_from_fit = ParticlesFromTrackFit("parts_from_fit",
         #OutputLevel=DEBUG)
 algorithms.append( parts_from_fit )
 
-trajs_from_fit = TrajectoryFromTrackFit("trajs_from_fit",
-inputTrajectories = trk_find_alg.outputTrajectories,
-outputTrajectoryParameters = "outputTrajectoryParameters")
+#trajs_from_fit = TrajectoryFromTrackFit("trajs_from_fit",
+#inputTrajectories = trk_find_alg.outputTrajectories,
+#outputTrajectoryParameters = "outputTrajectoryParameters")
         #OutputLevel=DEBUG)
-algorithms.append(trajs_from_fit)
+#algorithms.append(trajs_from_fit)
 
 out = PodioOutput("out", filename=output_rec_file)
 out.outputCommands = ["keep *", 
