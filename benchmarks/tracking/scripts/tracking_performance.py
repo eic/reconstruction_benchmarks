@@ -186,7 +186,7 @@ if __name__ == '__main__':
                              weights=np.repeat(1./float(rec_p.shape[0]), rec_p.shape[0]), ec='k')
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
-    ax.set_xlabel('$\delta p$ (%)', fontsize=20)
+    ax.set_xlabel(r'$\delta p$ (%)', fontsize=20)
 
     # theta resolution
     ax = axs.flat[2]
@@ -198,7 +198,7 @@ if __name__ == '__main__':
                              weights=np.repeat(1./float(rec_th.shape[0]), rec_th.shape[0]), ec='k')
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
-    ax.set_xlabel('$d\theta$ (rad)', fontsize=20)
+    ax.set_xlabel(r'$d\theta$ (rad)', fontsize=20)
 
     # phi resolution
     ax = axs.flat[3]
@@ -210,7 +210,7 @@ if __name__ == '__main__':
                              weights=np.repeat(1./float(rec_th.shape[0]), rec_th.shape[0]), ec='k')
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
-    ax.set_xlabel('$d\phi$ (rad)', fontsize=20)
+    ax.set_xlabel(r'$d\phi$ (rad)', fontsize=20)
 
     # eta distribution
     ax = axs.flat[4]
@@ -220,7 +220,7 @@ if __name__ == '__main__':
     hval, hbins, _ = ax.hist(rec_eta, bins=np.linspace(-4, 4, 41), ec='k',alpha=0.3, label="Reconstructed")
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
-    ax.set_xlabel('$\eta$', fontsize=20)
+    ax.set_xlabel(r'$\eta$', fontsize=20)
     ax.legend(loc="upper right")
     
     # theta distribution
@@ -234,7 +234,7 @@ if __name__ == '__main__':
                               ec='k',alpha=0.3, label="Reconstructed")
     nbins = hbins.shape[0] - 1
     ax.set_ylabel('Normalized Counts / {:d} Bins'.format(nbins), fontsize=20)
-    ax.set_xlabel('$\theta (degree)$', fontsize=20)
+    ax.set_xlabel(r'$\theta (degree)$', fontsize=20)
 
 
     fig.text(0.5, 0.95, 'Tracker Benchmark (Truth Init.)', fontsize=22, ha='center')
