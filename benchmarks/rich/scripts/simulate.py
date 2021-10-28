@@ -1,0 +1,350 @@
+#!/usr/bin/env python
+
+#-----------------------------------------------#
+# npsim wrapper with ATHENA RICH specific tests #
+# Author: C. Dilks                              #
+#-----------------------------------------------#
+
+import sys, getopt, os, re, importlib
+import subprocess, shlex
+import math
+import numpy as np
+
+# ARGUMENTS
+################################################################
+
+testNum = -1 
+standalone = False
+direction = -1
+particle = 'pi+'
+energy = 8.0
+runType = 'run'
+numEvents = 10
+outputFileName = ''
+
+helpStr = f'''
+{sys.argv[0]} <TESTNUM> [OPTIONS]
+
+<REQUIRED ARGUMENTS>:
+
+    TESTNUM:    -t <testnum>: specify which test to run
+            acceptance tests:
+                1: aim pions at center of aerogel sector
+                2: inner edge test
+                3: outer edge test
+                4: radial scan test
+                5: azimuthal+radial scan test
+                6: spray pions in one sector
+                7: momentum scan
+            optics tests:
+                10:   focal point, in eRICh acceptance
+                        ( recommend: optDbg=1 / mirDbg=0 / sensDbg=1 )
+                11:   focal point, broad range test
+                        ( recommend: optDbg=1 / mirDbg=1 / sensDbg=1 )
+                12:   parallel-to-point focal test
+                        ( recommend: optDbg=1 / mirDbg=0 / sensDbg=0 )
+
+[OPTIONAL ARGUMENTS]
+
+    OPTIONS:    -d: direction to throw particles (may not be used by all tests)
+                    1 = toward positive (hadron) endcap RICH
+                   -1 = toward negative (electron) endcap RICH (default)
+                -s: enable standalone RICH-only simulation (default is full ATHENA)
+                -p [particle]: name of particle to throw; default: {particle}
+                   examples:
+                    - e- / e+
+                    - pi+ / pi-
+                    - kaon+ / kaon-
+                    - proton / anti_proton
+                    - opticalphoton
+                -n [numEvents]: number of events (usu. at each point)
+                -e [energy]: energy (GeV) for mono-energetic runs (default={energy} GeV)
+                -r: run, instead of visualize (default)
+                -v: visualize, instead of run
+                -o [output file]: output root file name
+    '''
+
+if(len(sys.argv)<=1):
+    print(helpStr)
+    sys.exit(2)
+try: opts, args = getopt.getopt(sys.argv[1:],'t:d:sp:n:e:rvo:')
+except getopt.GetoptError:
+    print('\n\nERROR: invalid argument\n',helpStr)
+    sys.exit(2)
+for opt, arg in opts:
+    if(opt=='-t'): testNum = int(arg)
+    if(opt=='-d'): direction = int(arg)
+    if(opt=='-s'): standalone = True
+    if(opt=='-p'): particle = arg
+    if(opt=='-n'): numEvents = int(arg)
+    if(opt=='-e'): energy = arg + " GeV"
+    if(opt=='-r'): runType = 'run'
+    if(opt=='-v'): runType = 'vis'
+    if(opt=='-o'): outputFileName = arg
+if(testNum<0):
+    print('\n\nERROR: test number required, e.g. `-t3`\n',helpStr)
+    sys.exit(2)
+
+### overrides
+if(testNum>=10):
+    print("optics test, overriding some settings...")
+    particle='opticalphoton'
+    runType='vis'
+if(particle=="opticalphoton"):
+    energy = '3.0 eV'
+    print(f'optical photons test: using energy {energy}')
+
+### set default output file name
+if outputFileName=='': outputFileName = "sim_rich_"+runType+".root"
+outputName = re.sub('\.root$','',outputFileName)
+
+### set RICH names, based on direction
+if(direction<0):
+    xrich = 'erich'
+    XRICH = 'ERICH'
+    xRICH = 'eRICH'
+else:
+    xrich = 'drich'
+    XRICH = 'DRICH'
+    xRICH = 'dRICH'
+
+### set compact file
+detPath = os.environ['DETECTOR_PATH']
+detMain = os.environ['JUGGLER_DETECTOR']
+compactFileFull = detPath+'/'+detMain+'.xml'
+if(standalone): compactFile = detPath+'/compact/subsystem_views/'+xrich+'_only.xml'
+else:           compactFile = compactFileFull
+
+### print args and settings
+sep='-'*40
+print(sep)
+print("** simulation args **")
+print(f'testNum = {testNum}')
+print(f'particle = {particle}')
+print(f'numEvents = {numEvents}')
+print(f'runType = {runType}')
+print(f'direction = toward {xRICH}')
+print(f'outputFileName = {outputFileName}')
+print(f'outputName = {outputName}')
+print(f'compactFile = {compactFile}')
+print(sep)
+
+
+# SETTINGS AND CONFIGURATION
+################################################################
+
+### start macro file
+m = open("macro_"+outputName+".mac",'w+')
+
+### common settings
+m.write(f'/control/verbose 2\n')
+m.write(f'/run/initialize\n')
+#m.write(f'/run/useMaximumLogicalCores\n')
+
+### visual settings
+if(runType=='vis'):
+    m.write(f'/vis/open OGLSQt 800x800-0+0\n') # driver
+    m.write(f'/vis/scene/create\n')
+    m.write(f'/vis/scene/add/volume\n')
+    m.write(f'/vis/scene/add/axes 0 0 0 1 m\n')
+    m.write(f'/vis/scene/add/trajectories smooth\n')
+    m.write(f'/vis/scene/add/hits\n')
+    m.write(f'/vis/sceneHandler/attach\n')
+    #m.write(f'/vis/viewer/set/viewpointThetaPhi 115 65\n') # angled view
+    #m.write(f'/vis/viewer/set/viewpointThetaPhi 0 0\n') # front view
+    m.write(f'/vis/viewer/set/viewpointThetaPhi -90 -89\n') # top view
+    #m.write(f'/vis/viewer/set/viewpointThetaPhi 90 0\n') # side view
+    #m.write(f'/vis/viewer/zoom 0.5\n')
+    m.write(f'/vis/viewer/set/style wireframe\n')
+    m.write(f'/vis/modeling/trajectories/create/drawByCharge\n')
+    m.write(f'/vis/modeling/trajectories/drawByCharge-0/setRGBA 0 0.8 0 0 1\n')
+    m.write(f'/vis/modeling/trajectories/drawByCharge-0/setRGBA 1 0 0.5 0.5 1\n')
+
+### append particle info
+m.write(f'/gps/verbose 2\n')
+m.write(f'/gps/particle {particle}\n')
+m.write(f'/gps/number 1\n')
+if(testNum!=7): m.write(f'/gps/ene/mono {energy}\n')
+#m.write(f'/gps/ene/type Gauss\n')
+#m.write(f'/gps/ene/sigma 3.0 GeV\n')
+
+### append source settings
+m.write(f'/gps/position 0 0 0 cm\n')
+
+
+# ACCEPTANCE LIMITS
+################################################################
+
+### obtain list of detector attributes and values
+paramList=f'params_{outputName}'
+os.system(f'npdet_info search {XRICH} --value {compactFileFull} > {paramList}.py')
+sys.path.append(os.getcwd())
+params = importlib.import_module(paramList)
+
+### set envelope limits
+envBuffer = 0
+if(direction<0):
+    rMin = params.ERICH_rmin1 + envBuffer
+    rMax = params.ERICH_rmax  - envBuffer
+    zMax = params.ERICH_zmax  * -1  - 20 # must be positive; "-20" shifts to sensor plane (FIXME need in compact file)
+else:
+    rMin = params.DRICH_rmin1 + envBuffer
+    rMax = params.DRICH_rmax2 - envBuffer
+    zMax = params.DRICH_zmin  + params.DRICH_Length
+os.remove(paramList+".py") # cleanup
+print('** acceptance limits **')
+print(f'rMin = {rMin} cm')
+print(f'rMax = {rMax} cm')
+print(f'zMax = {zMax} cm')
+
+### set angular acceptance limits
+thetaMin = math.atan2(rMin,zMax)
+thetaMax = math.atan2(rMax,zMax)
+etaMin = -math.log(math.tan(0.5*thetaMin))
+etaMax = -math.log(math.tan(0.5*thetaMax))
+print(f'thetaMin = {math.degrees(thetaMin)} deg')
+print(f'thetaMax = {math.degrees(thetaMax)} deg')
+print(f'etaMin = {etaMin}')
+print(f'etaMax = {etaMax}')
+print(sep)
+
+sys.exit(2) # aqui ---------------------------------------
+
+
+### TESTS ############################
+
+if( testNum == 1 ):
+    m.write(f'\n# aim at +x eRICh sector\n')
+    m.write(f'/gps/direction 0.25 0.0 -1.0\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 2 ):
+    m.write(f'\n# inner edge of acceptance\n')
+    m.write(f'/gps/direction {rMin} 0.0 -{zMax}\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 3 ):
+    m.write(f'\n# outer edge of acceptance\n')
+    m.write(f'/gps/direction {rMax} 0.0 -{zMax}\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 4 ):
+    numRad = 4 # number of radial steps
+    m.write(f'\n# radial scan test\n')
+    if(runType=="vis"):
+        m.write(f'/vis/scene/endOfEventAction accumulate\n')
+        m.write(f'/vis/scene/endOfRunAction accumulate\n')
+    for r in list(np.linspace(rMin,rMax,numRad)):
+        m.write(f'/gps/direction {r} 0.0 -{zMax}\n')
+        m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 5 ):
+    numRad = 4 # number of radial steps
+    numPhi = 18 # number of phi steps, prefer odd multiple of 6 (18,30,42)
+    m.write(f'\n# azimuthal+radial scan test\n')
+    if(runType=="vis"):
+        m.write(f'/vis/scene/endOfEventAction accumulate\n')
+        m.write(f'/vis/scene/endOfRunAction accumulate\n')
+    for r in list(np.linspace(rMin,rMax,numRad)):
+        for phi in list(np.linspace(0,2*math.pi,numPhi,endpoint=False)):
+            #if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
+            print(phi*180/math.pi)
+            x = r*math.cos(phi)
+            y = r*math.sin(phi)
+            m.write(f'/gps/direction {x} {y} -{zMax}\n')
+            m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 6 ):
+    m.write(f'\n# pion spray test, {xRICH} range\n')
+    if(runType=="vis"):
+        m.write(f'/vis/scene/endOfEventAction accumulate\n')
+    m.write(f'/gps/pos/type Point\n')
+    m.write(f'/gps/pos/radius 0.1 mm\n')
+    m.write(f'/gps/ang/type iso\n')
+    m.write(f'/gps/ang/mintheta {math.pi-thetaMax} rad\n')
+    m.write(f'/gps/ang/maxtheta {math.pi-thetaMin} rad\n')
+    m.write(f'/gps/ang/minphi {math.pi} rad\n')
+    m.write(f'/gps/ang/maxphi {math.pi+0.01} rad\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 7 ):
+    m.write(f'\n# momentum scan\n')
+    m.write(f'/gps/direction 0.25 0.0 -1.0\n')
+    for en in list(np.linspace(1,60,10)):
+        m.write(f'/gps/ene/mono {en} GeV\n')
+        m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 10 ):
+    m.write(f'\n# opticalphoton scan test, {xRICH} range\n')
+    m.write(f'/vis/scene/endOfEventAction accumulate\n')
+    m.write(f'/gps/pos/type Point\n')
+    m.write(f'/gps/pos/radius 0.1 mm\n')
+    m.write(f'/gps/ang/type iso\n')
+    m.write(f'/gps/ang/mintheta {math.pi-thetaMax} rad\n')
+    m.write(f'/gps/ang/maxtheta {math.pi-thetaMin} rad\n')
+    m.write(f'/gps/ang/minphi {math.pi} rad\n')
+    m.write(f'/gps/ang/maxphi {math.pi+0.01} rad\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 11 ):
+    m.write(f'\n# opticalphoton scan test, broad range\n')
+    m.write(f'/vis/scene/endOfEventAction accumulate\n')
+    m.write(f'/gps/pos/type Point\n')
+    m.write(f'/gps/pos/radius 0.1 mm\n')
+    m.write(f'/gps/ang/type iso\n')
+    m.write(f'/gps/ang/mintheta {math.pi/2} rad\n')
+    m.write(f'/gps/ang/maxtheta {math.pi-thetaMin} rad\n')
+    m.write(f'/gps/ang/minphi {math.pi} rad\n')
+    m.write(f'/gps/ang/maxphi {math.pi+0.01} rad\n')
+    m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 12 ):
+    m.write(f'\n# opticalphoton parallel-to-point focusing\n')
+    m.write(f'/vis/scene/endOfEventAction accumulate\n')
+    m.write(f'/vis/scene/endOfRunAction accumulate\n')
+    m.write(f'/gps/pos/type Beam\n')
+    m.write(f'/gps/ang/type beam1d\n')
+    for rVal in list(np.linspace(rMin,rMax,5)): # number of beams within theta acceptance
+        m.write(f'/gps/ang/rot1 -{zMax} 0 {rVal}\n')
+        m.write(f'/gps/pos/rot1 -{zMax} 0 {rVal}\n')
+        m.write(f'/gps/pos/halfx 8 cm\n') # parallel beam width
+        m.write(f'/run/beamOn {numEvents}\n')
+
+else:
+    print("ERROR: unknown test number\n")
+    m.close()
+    sys.exit(2)
+
+### final info
+if(runType=="vis"):
+    m.write(f'/vis/viewer/flush\n')
+    m.write(f'/vis/viewer/refresh\n')
+
+
+### print macro and close stream
+m.seek(0,0)
+print(m.read())
+print(sep)
+m.close()
+
+#########################################################
+# MACRO FILE BUILT
+
+
+### simulation executable and arguments
+cmd = "npsim"
+cmd += " --runType " + runType
+cmd += " --compactFile " + compactFile
+#cmd += " --random.seed 1 "
+cmd += " --macro " + m.name
+cmd += " --outputFile " + outputFile
+cmd += " --enableG4GPS"
+#if(runType=="vis"): cmd += " --enableQtUI"
+
+### run simulation
+print(sep)
+print(cmd)
+print(sep)
+subprocess.call( shlex.split(cmd), cwd='athena' )
+os.system('mv -v athena/erich-config.root sim/irtgeo/')
+### TODO: rm macro file

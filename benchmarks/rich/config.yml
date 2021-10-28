@@ -1,8 +1,6 @@
-rich_job_x:
+rich_basic_test:
   extends: .rec_benchmark
   timeout: 24 hours
   stage: run
   script:
-    - bash benchmarks/rich/forward_hadrons.sh
-
-
+    - bash benchmarks/rich/runTests.sh basic -t1
