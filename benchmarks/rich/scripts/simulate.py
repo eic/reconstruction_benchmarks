@@ -15,9 +15,9 @@ import numpy as np
 
 testNum = -1 
 standalone = False
-direction = -1
+zdirection = -1
 particle = 'pi+'
-energy = 8.0
+energy = '8.0 GeV'
 runType = 'run'
 numEvents = 10
 outputFileName = ''
@@ -37,7 +37,7 @@ helpStr = f'''
                 6: spray pions in one sector
                 7: momentum scan
             optics tests:
-                10:   focal point, in eRICh acceptance
+                10:   focal point, in RICH acceptance
                         ( recommend: optDbg=1 / mirDbg=0 / sensDbg=1 )
                 11:   focal point, broad range test
                         ( recommend: optDbg=1 / mirDbg=1 / sensDbg=1 )
@@ -73,7 +73,7 @@ except getopt.GetoptError:
     sys.exit(2)
 for opt, arg in opts:
     if(opt=='-t'): testNum = int(arg)
-    if(opt=='-d'): direction = int(arg)
+    if(opt=='-d'): zdirection = int(arg)
     if(opt=='-s'): standalone = True
     if(opt=='-p'): particle = arg
     if(opt=='-n'): numEvents = int(arg)
@@ -98,8 +98,9 @@ if(particle=="opticalphoton"):
 if outputFileName=='': outputFileName = "sim_rich_"+runType+".root"
 outputName = re.sub('\.root$','',outputFileName)
 
-### set RICH names, based on direction
-if(direction<0):
+### set RICH names, based on zdirection
+zdirection /= abs(zdirection)
+if(zdirection<0):
     xrich = 'erich'
     XRICH = 'ERICH'
     xRICH = 'eRICH'
@@ -183,10 +184,10 @@ params = importlib.import_module(paramList)
 
 ### set envelope limits
 envBuffer = 0
-if(direction<0):
+if(zdirection<0):
     rMin = params.ERICH_rmin1 + envBuffer
     rMax = params.ERICH_rmax  - envBuffer
-    zMax = params.ERICH_zmax  * -1  - 20 # must be positive; "-20" shifts to sensor plane (FIXME need in compact file)
+    zMax = params.ERICH_zmax  * -1  - 20 # must be positive; "-20" shifts to sensor plane (TODO: add plane pos. to compact file)
 else:
     rMin = params.DRICH_rmin1 + envBuffer
     rMax = params.DRICH_rmax2 - envBuffer
@@ -208,24 +209,23 @@ print(f'etaMin = {etaMin}')
 print(f'etaMax = {etaMax}')
 print(sep)
 
-sys.exit(2) # aqui ---------------------------------------
 
-
-### TESTS ############################
+# TEST SETTINGS
+######################################
 
 if( testNum == 1 ):
-    m.write(f'\n# aim at +x eRICh sector\n')
-    m.write(f'/gps/direction 0.25 0.0 -1.0\n')
+    m.write(f'\n# aim at +x {xRICH} sector\n')
+    m.write(f'/gps/direction 0.25 0.0 {zdirection}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 2 ):
     m.write(f'\n# inner edge of acceptance\n')
-    m.write(f'/gps/direction {rMin} 0.0 -{zMax}\n')
+    m.write(f'/gps/direction {rMin} 0.0 {zdirection*zMax}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 3 ):
     m.write(f'\n# outer edge of acceptance\n')
-    m.write(f'/gps/direction {rMax} 0.0 -{zMax}\n')
+    m.write(f'/gps/direction {rMax} 0.0 {zdirection*zMax}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 4 ):
@@ -235,12 +235,12 @@ elif( testNum == 4 ):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
         m.write(f'/vis/scene/endOfRunAction accumulate\n')
     for r in list(np.linspace(rMin,rMax,numRad)):
-        m.write(f'/gps/direction {r} 0.0 -{zMax}\n')
+        m.write(f'/gps/direction {r} 0.0 {zdirection*zMax}\n')
         m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 5 ):
-    numRad = 4 # number of radial steps
-    numPhi = 18 # number of phi steps, prefer odd multiple of 6 (18,30,42)
+    numRad = 6 # number of radial steps
+    numPhi = 24 # number of phi steps, prefer even multiple of 6 (12,24,36) to check sector boundaries
     m.write(f'\n# azimuthal+radial scan test\n')
     if(runType=="vis"):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
@@ -251,11 +251,11 @@ elif( testNum == 5 ):
             print(phi*180/math.pi)
             x = r*math.cos(phi)
             y = r*math.sin(phi)
-            m.write(f'/gps/direction {x} {y} -{zMax}\n')
+            m.write(f'/gps/direction {x} {y} {zdirection*zMax}\n')
             m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 6 ):
-    m.write(f'\n# pion spray test, {xRICH} range\n')
+    m.write(f'\n# pion spray test, {xRICH} range\n') # TODO: probably broken
     if(runType=="vis"):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
     m.write(f'/gps/pos/type Point\n')
@@ -269,7 +269,7 @@ elif( testNum == 6 ):
 
 elif( testNum == 7 ):
     m.write(f'\n# momentum scan\n')
-    m.write(f'/gps/direction 0.25 0.0 -1.0\n')
+    m.write(f'/gps/direction 0.25 0.0 {zdirection}\n')
     for en in list(np.linspace(1,60,10)):
         m.write(f'/gps/ene/mono {en} GeV\n')
         m.write(f'/run/beamOn {numEvents}\n')
@@ -307,7 +307,7 @@ elif( testNum == 12 ):
     for rVal in list(np.linspace(rMin,rMax,5)): # number of beams within theta acceptance
         m.write(f'/gps/ang/rot1 -{zMax} 0 {rVal}\n')
         m.write(f'/gps/pos/rot1 -{zMax} 0 {rVal}\n')
-        m.write(f'/gps/pos/halfx 8 cm\n') # parallel beam width
+        m.write(f'/gps/pos/halfx 16 cm\n') # parallel beam width
         m.write(f'/run/beamOn {numEvents}\n')
 
 else:
@@ -315,11 +315,10 @@ else:
     m.close()
     sys.exit(2)
 
-### final info
+### finalize
 if(runType=="vis"):
     m.write(f'/vis/viewer/flush\n')
     m.write(f'/vis/viewer/refresh\n')
-
 
 ### print macro and close stream
 m.seek(0,0)
@@ -327,9 +326,9 @@ print(m.read())
 print(sep)
 m.close()
 
-#########################################################
-# MACRO FILE BUILT
 
+# RUN npsim
+#########################################################
 
 ### simulation executable and arguments
 cmd = "npsim"
@@ -337,14 +336,14 @@ cmd += " --runType " + runType
 cmd += " --compactFile " + compactFile
 #cmd += " --random.seed 1 "
 cmd += " --macro " + m.name
-cmd += " --outputFile " + outputFile
+cmd += " --outputFile " + outputFileName
 cmd += " --enableG4GPS"
-#if(runType=="vis"): cmd += " --enableQtUI"
 
 ### run simulation
 print(sep)
 print(cmd)
 print(sep)
-subprocess.call( shlex.split(cmd), cwd='athena' )
-os.system('mv -v athena/erich-config.root sim/irtgeo/')
-### TODO: rm macro file
+subprocess.call(shlex.split(cmd))
+
+### cleanup
+os.remove(m.name) # remove macro
