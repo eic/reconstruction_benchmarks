@@ -22,7 +22,7 @@ podioevent = EICDataSvc("EventDataSvc", inputs=[input_sim_file], OutputLevel=DEB
 from Configurables import PodioInput
 from Configurables import Jug__Digi__PhotoMultiplierDigi as PhotoMultiplierDigi
 from Configurables import Jug__Reco__PhotoMultiplierReco as PhotoMultiplierReco
-from Configurables import Jug__Reco__TestIRTAlgorithm as TestIRTAlgorithm
+from Configurables import Jug__PID__IRTAlgorithm as IRTAlgorithm
 
 # S13660-3050AE-08 SiPM quantum efficiency [(wavelength [nm], q.e.)]
 # Note: this is consistent with S13361-3050AE-08 (for eRICH)

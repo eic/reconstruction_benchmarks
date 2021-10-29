@@ -34,8 +34,6 @@ if [[ "$?" -ne "0" ]] ; then echo "ERROR running $sim"; exit 1; fi
 echo "contents of $JUGGLER_SIM_FILE:"
 rootls -t $JUGGLER_SIM_FILE
 
-exit 0 # STOP ----------------------
-
 # run juggler
 xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/rich/options/irt.py
 if [[ "$?" -ne "0" ]]; then echo "ERROR running juggler"; exit 1; fi

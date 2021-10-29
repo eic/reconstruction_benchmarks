@@ -3,4 +3,4 @@ rich_basic_test:
   timeout: 24 hours
   stage: run
   script:
-    - bash benchmarks/rich/run_tests.sh basic -t1
+    - bash benchmarks/rich/run_test.sh basic -t1
