@@ -1,7 +1,9 @@
 from Gaudi.Configuration import *
 from GaudiKernel import SystemOfUnits as units
 
-from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
+from Configurables import ApplicationMgr, EICDataSvc, GeoSvc
+from Configurables import PodioInput, PodioOutput
+from Configurables import Jug__PID__IRTAlgorithm as IRTAlgorithm
 
 detector_name = "athena"
 if "JUGGLER_DETECTOR" in os.environ:
@@ -24,7 +26,6 @@ from Configurables import Jug__Reco__TestIRTAlgorithm as TestIRTAlgorithm
 
 # S13660-3050AE-08 SiPM quantum efficiency [(wavelength [nm], q.e.)]
 # Note: this is consistent with S13361-3050AE-08 (for eRICH)
-# TODO: is this where we want these parameters?
 qe_data = [
     (325, 0.04),
     (340, 0.10),
@@ -43,37 +44,44 @@ qe_data = [
     (900, 0.04)
 ]
 
+# TODO: currently focusing on eRICH; will add dRICH soon
+
 podioinput = PodioInput(
         "PodioReader",
+        # Input collections: MC truth tracks and RICH raw hits (photons)
         collections=["mcparticles", "ERICHHits"],
         OutputLevel=DEBUG
         )
 
-pmtdigi = PhotoMultiplierDigi(
+irtrec = IRTAlgorithm(
+        # Input collections: MC truth tracks and RICH raw hits (photons)
+        inputMCParticles="mcparticles",
         inputHitCollection="ERICHHits",
-        outputHitCollection="DigiERICHHits",
-        quantumEfficiency=[ ((1239.84/a)*units.eV, b) for a, b in qe_data ]
+
+        # Output collection: eRICH PID decisions
+        outputCherenkovPID="ERICHPID",
+
+        # SiPM QE and geometric efficiency; FIXME: units.eV coefficient gives extra x1000 (?);
+        QEcurve=[ ((1239.84/a), b) for a, b in qe_data ],
+        GeometricEfficiency="0.85",
+        # Rebin the QE in that many equidistant bins
+        QEbins="100",
+
+        # eRICH optics configuration produced by ERich_geo.cpp code along with the dd4hep XML file;
+        # TODO: just use the geometry service (almost done for eRICH)
+        ConfigFile="erich-config.root"
         )
 
-pmtreco = PhotoMultiplierReco(
-        inputHitCollection="DigiERICHHits",
-        outputHitCollection="RecoERICHHits"
-        )
 
-irtrec = TestIRTAlgorithm(
-        inputHitCollection="RecoERICHHits",
-        outputClusterCollection="ERICHClusters"
-        )
-
+# Output ROOT file; keep the input collections as well, append eRICH PID tables
 out = PodioOutput("out", filename=output_rec_file)
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
-        TopAlg = [podioinput, pmtdigi, pmtreco, irtrec, out],
+        TopAlg = [podioinput, irtrec, out],
         EvtSel = 'NONE',
         EvtMax = n_events,
         ExtSvc = [podioevent],
         OutputLevel = DEBUG,
         PluginDebugLevel = 2
         )
-
