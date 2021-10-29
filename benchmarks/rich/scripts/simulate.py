@@ -8,7 +8,7 @@
 import sys, getopt, os, re, importlib
 import subprocess, shlex
 import math
-import numpy as np
+from numpy import linspace
 
 # ARGUMENTS
 ################################################################
@@ -109,12 +109,15 @@ else:
     XRICH = 'DRICH'
     xRICH = 'dRICH'
 
-### set compact file
+### get env vars
 detPath = os.environ['DETECTOR_PATH']
 detMain = os.environ['JUGGLER_DETECTOR']
+localDir = os.environ['LOCAL_DATA_PATH']
+
+### set compact file
 compactFileFull = detPath+'/'+detMain+'.xml'
-if(standalone): compactFile = detPath+'/compact/subsystem_views/'+xrich+'_only.xml'
-else:           compactFile = compactFileFull
+compactFileRICH = detPath+'/compact/subsystem_views/'+xrich+'_only.xml'
+compactFile = compactFileRICH if standalone else compactFileFull
 
 ### print args and settings
 sep='-'*40
@@ -176,23 +179,25 @@ m.write(f'/gps/position 0 0 0 cm\n')
 # ACCEPTANCE LIMITS
 ################################################################
 
-### obtain list of detector attributes and values
-paramList=f'params_{outputName}'
-os.system(f'npdet_info search {XRICH} --value {compactFileFull} > {paramList}.py')
-sys.path.append(os.getcwd())
-params = importlib.import_module(paramList)
+### call `npdet_info` to obtain RICH attributes and values
+paramListFileN=f'{localDir}/params_{outputName}.txt'
+with open(paramListFileN,'w') as paramListFile:
+    subprocess.call(shlex.split(f'npdet_info search {XRICH} --value {compactFileFull}'),stdout=paramListFile)
+params = {}
+for paramLine in open(paramListFileN,'r'):
+    paramLineKV = paramLine.strip().split('=')
+    if(len(paramLineKV)==2): params.update({ paramLineKV[0].strip() : float(paramLineKV[1].strip()) })
 
 ### set envelope limits
 envBuffer = 5
 if(zdirection<0):
-    rMin = params.ERICH_rmin1 + envBuffer
-    rMax = params.ERICH_rmax  - envBuffer
-    zMax = params.ERICH_zmax  * -1  - 20 # must be positive; "-20" shifts to sensor plane (TODO: add plane pos. to compact file)
+    rMin = params['ERICH_rmin1'] + envBuffer
+    rMax = params['ERICH_rmax']  - envBuffer
+    zMax = params['ERICH_zmax']  * -1  - 20 # must be positive; "-20" shifts to sensor plane (TODO: add plane pos. to compact file)
 else:
-    rMin = params.DRICH_rmin1 + envBuffer
-    rMax = params.DRICH_rmax2 - envBuffer
-    zMax = params.DRICH_zmin  + params.DRICH_Length
-os.remove(paramList+".py") # cleanup
+    rMin = params['DRICH_rmin1'] + envBuffer
+    rMax = params['DRICH_rmax2'] - envBuffer
+    zMax = params['DRICH_zmin']  + params['DRICH_Length']
 print('** acceptance limits **')
 print(f'rMin = {rMin} cm')
 print(f'rMax = {rMax} cm')
@@ -209,6 +214,7 @@ print(f'etaMin = {etaMin}')
 print(f'etaMax = {etaMax}')
 print(sep)
 
+sys.exit(2) ### STOP #############
 
 # TEST SETTINGS
 ######################################
@@ -234,7 +240,7 @@ elif( testNum == 4 ):
     if(runType=="vis"):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
         m.write(f'/vis/scene/endOfRunAction accumulate\n')
-    for r in list(np.linspace(rMin,rMax,numRad)):
+    for r in list(linspace(rMin,rMax,numRad)):
         m.write(f'/gps/direction {r} 0.0 {zdirection*zMax}\n')
         m.write(f'/run/beamOn {numEvents}\n')
 
@@ -245,8 +251,8 @@ elif( testNum == 5 ):
     if(runType=="vis"):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
         m.write(f'/vis/scene/endOfRunAction accumulate\n')
-    for r in list(np.linspace(rMin,rMax,numRad)):
-        for phi in list(np.linspace(0,2*math.pi,numPhi,endpoint=False)):
+    for r in list(linspace(rMin,rMax,numRad)):
+        for phi in list(linspace(0,2*math.pi,numPhi,endpoint=False)):
             #if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
             print(phi*180/math.pi)
             x = r*math.cos(phi)
@@ -270,7 +276,7 @@ elif( testNum == 6 ):
 elif( testNum == 7 ):
     m.write(f'\n# momentum scan\n')
     m.write(f'/gps/direction 0.25 0.0 {zdirection}\n')
-    for en in list(np.linspace(1,60,10)):
+    for en in list(linspace(1,60,10)):
         m.write(f'/gps/ene/mono {en} GeV\n')
         m.write(f'/run/beamOn {numEvents}\n')
 
@@ -304,7 +310,7 @@ elif( testNum == 12 ):
     m.write(f'/vis/scene/endOfRunAction accumulate\n')
     m.write(f'/gps/pos/type Beam\n')
     m.write(f'/gps/ang/type beam1d\n')
-    for rVal in list(np.linspace(rMin,rMax,5)): # number of beams within theta acceptance
+    for rVal in list(linspace(rMin,rMax,5)): # number of beams within theta acceptance
         m.write(f'/gps/ang/rot1 -{zMax} 0 {rVal}\n')
         m.write(f'/gps/pos/rot1 -{zMax} 0 {rVal}\n')
         m.write(f'/gps/pos/halfx 16 cm\n') # parallel beam width
