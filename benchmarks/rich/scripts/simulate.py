@@ -61,7 +61,7 @@ helpStr = f'''
                 -e [energy]: energy (GeV) for mono-energetic runs (default={energy} GeV)
                 -r: run, instead of visualize (default)
                 -v: visualize, instead of run
-                -o [output file]: output root file name
+                -o [output file]: output root file name (overrides any default name)
     '''
 
 if(len(sys.argv)<=1):
