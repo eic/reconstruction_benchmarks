@@ -82,6 +82,6 @@ ApplicationMgr(
         EvtSel = 'NONE',
         EvtMax = n_events,
         ExtSvc = [podioevent],
-        OutputLevel = DEBUG,
-        PluginDebugLevel = 2
+        #OutputLevel = DEBUG,
+        #PluginDebugLevel = 2
         )

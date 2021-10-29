@@ -183,7 +183,7 @@ sys.path.append(os.getcwd())
 params = importlib.import_module(paramList)
 
 ### set envelope limits
-envBuffer = 0
+envBuffer = 5
 if(zdirection<0):
     rMin = params.ERICH_rmin1 + envBuffer
     rMax = params.ERICH_rmax  - envBuffer
@@ -239,7 +239,7 @@ elif( testNum == 4 ):
         m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 5 ):
-    numRad = 6 # number of radial steps
+    numRad = 4 # number of radial steps
     numPhi = 24 # number of phi steps, prefer even multiple of 6 (12,24,36) to check sector boundaries
     m.write(f'\n# azimuthal+radial scan test\n')
     if(runType=="vis"):

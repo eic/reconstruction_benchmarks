@@ -5,20 +5,20 @@
 #
 
 # main simulation script
-simScript=scripts/simulate.py
-sim=benchmarks/rich/$simScript
+sim=simulate.py
+scriptDir=benchmarks/rich/scripts
 
 # arguments
 if [ $# -lt 2 ]; then echo """
-USAGE: $0 [test_name] [control_mode] [$simScript args]
+USAGE: $0 [test_name] [control_mode] [$sim args]
 - the first two arguments are required:
   - [test_name]: output file names will be based on [test_name]
   - [control_mode]: integer specifying what to run:
     - 0: run npsim and juggler
     - 1: run npsim only
     - 2: run juggler only
-- additional arguments are passed to $simScript; usage guide:
-`$sim`
+- additional arguments are passed to $sim; usage guide:
+`$scriptDir/$sim`
 """; exit 1; fi
 outName=$1
 controlMode=$2
@@ -42,10 +42,14 @@ export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
 echo "** environment **"
 print_env.sh
 
-# run npsim wrapper
+# run npsim wrapper, and draw hits
 if [[ "$controlMode" -ne "2" ]]; then
-  $sim -o $JUGGLER_SIM_FILE $simArgs
+  $scriptDir/$sim -o $JUGGLER_SIM_FILE $simArgs
   if [[ "$?" -ne "0" ]]; then err "errors in $sim"; exit 1; fi
+  root -b -q -l $scriptDir/draw_hits.C'("'$JUGGLER_SIM_FILE'","erich")'
+  if [[ "$?" -ne "0" ]]; then err "errors in drawing eRICH hits"; exit 1; fi
+  root -b -q -l $scriptDir/draw_hits.C'("'$JUGGLER_SIM_FILE'","drich")'
+  if [[ "$?" -ne "0" ]]; then err "errors in drawing dRICH hits"; exit 1; fi
 fi
 
 # run juggler

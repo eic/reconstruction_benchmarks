@@ -1,11 +1,16 @@
-erich_irt:
+erich_acceptance:
   extends: .rec_benchmark
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh erich1 0 -t1 -d-1 -ppi+ -e20 -n100
-    #- bash benchmarks/rich/run_irt.sh erich2 0 -t2 -d-1 -ppi+ -e20 -n100
-    #- bash benchmarks/rich/run_irt.sh erich3 0 -t3 -d-1 -ppi+ -e20 -n100
+    - bash benchmarks/rich/run_irt.sh erich_acceptance 0 -t5 -d-1 -ppi+ -e20 -n30
+
+drich_acceptance:
+  extends: .rec_benchmark
+  timeout: 4 hours
+  stage: process
+  script:
+    - bash benchmarks/rich/run_irt.sh drich_acceptance 0 -t5 -d1 -ppi+ -e20 -n30
 
 # TODO: collect artifacts (add to ../../.gitlab-ci.yml too)
 # rich_collect:

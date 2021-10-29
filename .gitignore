@@ -46,6 +46,7 @@ calorimeters/test/
 setup
 results
 *.root
+*.png
 fieldmaps
 eic-env.sh
 sim_output
