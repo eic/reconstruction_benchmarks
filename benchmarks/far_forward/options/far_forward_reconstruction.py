@@ -84,7 +84,7 @@ trk_b0_digi = TrackerDigi("trk_b0_digi",
         timeResolution=8)
 algorithms.append(trk_b0_digi)
 
-trk_b0_reco = TrackerReco("trk_b_reco",
+trk_b0_reco = TrackerReco("trk_b0_reco",
         inputHitCollection = trk_b0_digi.outputHitCollection,
         outputHitCollection="B0TrackerRecHits")
 algorithms.append(trk_b0_reco)
