@@ -214,10 +214,11 @@ print(f'etaMin = {etaMin}')
 print(f'etaMax = {etaMax}')
 print(sep)
 
-sys.exit(2) ### STOP #############
 
 # TEST SETTINGS
 ######################################
+
+### `switch testNum:`
 
 if( testNum == 1 ):
     m.write(f'\n# aim at +x {xRICH} sector\n')
@@ -245,7 +246,7 @@ elif( testNum == 4 ):
         m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 5 ):
-    numRad = 4 # number of radial steps
+    numRad = 3 # number of radial steps
     numPhi = 24 # number of phi steps, prefer even multiple of 6 (12,24,36) to check sector boundaries
     m.write(f'\n# azimuthal+radial scan test\n')
     if(runType=="vis"):
@@ -253,7 +254,7 @@ elif( testNum == 5 ):
         m.write(f'/vis/scene/endOfRunAction accumulate\n')
     for r in list(linspace(rMin,rMax,numRad)):
         for phi in list(linspace(0,2*math.pi,numPhi,endpoint=False)):
-            #if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
+            if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
             print(phi*180/math.pi)
             x = r*math.cos(phi)
             y = r*math.sin(phi)

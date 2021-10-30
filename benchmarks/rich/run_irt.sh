@@ -1,8 +1,11 @@
 #!/bin/bash
-#
-# - calls scripts/simulate.py, passing along your arguments
-# - calls gaudirun.py
-#
+
+#---------------------------------------------------#
+# Run IRT algorithm benchmarks                      #
+# - calls scripts/simulate.py (which wraps npsim)   #
+# - calls gaudirun.py to run Juggler IRT algorithm  #
+# Author: C. Dilks                                  #
+#---------------------------------------------------#
 
 # main simulation script
 sim=simulate.py
@@ -42,18 +45,22 @@ export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
 echo "** environment **"
 print_env.sh
 
+# CI artifacts directory
+mkdir -p results/rich
+
 # run npsim wrapper, and draw hits
 if [[ "$controlMode" -ne "2" ]]; then
   $scriptDir/$sim -o $JUGGLER_SIM_FILE $simArgs
   if [[ "$?" -ne "0" ]]; then err "errors in $sim"; exit 1; fi
-  root -b -q -l $scriptDir/draw_hits.C'("'$JUGGLER_SIM_FILE'","erich")'
-  if [[ "$?" -ne "0" ]]; then err "errors in drawing eRICH hits"; exit 1; fi
-  root -b -q -l $scriptDir/draw_hits.C'("'$JUGGLER_SIM_FILE'","drich")'
-  if [[ "$?" -ne "0" ]]; then err "errors in drawing dRICH hits"; exit 1; fi
+  root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'")'
+  if [[ "$?" -ne "0" ]]; then err "errors in drawing RICH histograms"; exit 1; fi
 fi
+
+echo "stop before Juggler"; exit 0; ### STOP
 
 # run juggler
 if [ "$controlMode" -ne "1" ]; then
   xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/rich/options/irt.py
   if [[ "$?" -ne "0" ]]; then err "errors in Juggler"; exit 1; fi
+  # TODO: move any output files, histograms, etc. to results/rich for artifacts collection
 fi
