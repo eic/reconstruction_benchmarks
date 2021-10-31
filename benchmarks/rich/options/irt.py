@@ -46,14 +46,13 @@ qe_data = [
 
 # TODO: currently focusing on eRICH; will add dRICH soon
 
-podioinput = PodioInput(
-        "PodioReader",
+podioinput = PodioInput( "PodioReader",
         # Input collections: MC truth tracks and RICH raw hits (photons)
         collections=["mcparticles", "ERICHHits"],
         OutputLevel=DEBUG
         )
 
-irtrec = IRTAlgorithm(
+irtrec = IRTAlgorithm( "IRTAlgorithm",
         # Input collections: MC truth tracks and RICH raw hits (photons)
         inputMCParticles="mcparticles",
         inputHitCollection="ERICHHits",
