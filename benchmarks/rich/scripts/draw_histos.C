@@ -45,7 +45,7 @@ void draw_histos(TString infileN="sim_basic.root", Int_t zDirection_=-1) {
   dfIn = new RDataFrame("events",infileN.Data());
   gStyle->SetOptStat(0);
   outfileN = "results/rich/"+infileN;
-  outfileN(TRegexp("\\.root$")) = "";
+  outfileN(TRegexp("\\.root$")) = "_";
   zDirection = zDirection_;
   if(!SetSpecifics()) return;
 

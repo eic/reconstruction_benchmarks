@@ -69,10 +69,10 @@ if [[ "$controlMode" -ne "2" ]]; then
   root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'",'$zDirection')'
 fi
 
-echo "STOPPING before Juggler"; exit 0; ### STOP
+echo "STOPPING before Juggler (since IRTAlgorithm is under construction)"; exit 0; ### STOP
 
 # run juggler
 if [ "$controlMode" -ne "1" ]; then
   xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/rich/options/irt.py
-  # TODO: move any output files, histograms, etc. to results/rich for artifacts collection
+  # TODO: call post-IRT analysis scripts here, and produce artifacts (performance plots!)
 fi

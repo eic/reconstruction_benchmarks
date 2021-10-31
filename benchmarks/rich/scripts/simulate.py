@@ -193,7 +193,8 @@ envBuffer = 5
 if(zDirection<0):
     rMin = params['ERICH_rmin1'] + envBuffer
     rMax = params['ERICH_rmax']  - envBuffer
-    zMax = params['ERICH_zmax']  * -1  - 20 # must be positive; "-20" shifts to sensor plane (TODO: add plane pos. to compact file)
+    zMax = params['ERICH_zmax']  * -1  - 20 # must be positive; subtract 20 since sensors are not at `zmax`
+    # TODO: use instead `params['ERICH_sensor_dist']` `when https://eicweb.phy.anl.gov/EIC/detectors/athena/-/merge_requests/290` is merged
 else:
     rMin = params['DRICH_rmin1'] + envBuffer
     rMax = params['DRICH_rmax2'] - envBuffer
