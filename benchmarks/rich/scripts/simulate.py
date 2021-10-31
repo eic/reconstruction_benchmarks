@@ -15,7 +15,7 @@ from numpy import linspace
 
 testNum = -1 
 standalone = False
-zdirection = -1
+zDirection = -1
 particle = 'pi+'
 energy = '8.0 GeV'
 runType = 'run'
@@ -73,7 +73,7 @@ except getopt.GetoptError:
     sys.exit(2)
 for opt, arg in opts:
     if(opt=='-t'): testNum = int(arg)
-    if(opt=='-d'): zdirection = int(arg)
+    if(opt=='-d'): zDirection = int(arg)
     if(opt=='-s'): standalone = True
     if(opt=='-p'): particle = arg
     if(opt=='-n'): numEvents = int(arg)
@@ -98,9 +98,9 @@ if(particle=="opticalphoton"):
 if outputFileName=='': outputFileName = "sim_rich_"+runType+".root"
 outputName = re.sub('\.root$','',outputFileName)
 
-### set RICH names, based on zdirection
-zdirection /= abs(zdirection)
-if(zdirection<0):
+### set RICH names, based on zDirection
+zDirection /= abs(zDirection)
+if(zDirection<0):
     xrich = 'erich'
     XRICH = 'ERICH'
     xRICH = 'eRICH'
@@ -190,7 +190,7 @@ for paramLine in open(paramListFileN,'r'):
 
 ### set envelope limits
 envBuffer = 5
-if(zdirection<0):
+if(zDirection<0):
     rMin = params['ERICH_rmin1'] + envBuffer
     rMax = params['ERICH_rmax']  - envBuffer
     zMax = params['ERICH_zmax']  * -1  - 20 # must be positive; "-20" shifts to sensor plane (TODO: add plane pos. to compact file)
@@ -222,17 +222,17 @@ print(sep)
 
 if( testNum == 1 ):
     m.write(f'\n# aim at +x {xRICH} sector\n')
-    m.write(f'/gps/direction 0.25 0.0 {zdirection}\n')
+    m.write(f'/gps/direction 0.25 0.0 {zDirection}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 2 ):
     m.write(f'\n# inner edge of acceptance\n')
-    m.write(f'/gps/direction {rMin} 0.0 {zdirection*zMax}\n')
+    m.write(f'/gps/direction {rMin} 0.0 {zDirection*zMax}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 3 ):
     m.write(f'\n# outer edge of acceptance\n')
-    m.write(f'/gps/direction {rMax} 0.0 {zdirection*zMax}\n')
+    m.write(f'/gps/direction {rMax} 0.0 {zDirection*zMax}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 4 ):
@@ -242,7 +242,7 @@ elif( testNum == 4 ):
         m.write(f'/vis/scene/endOfEventAction accumulate\n')
         m.write(f'/vis/scene/endOfRunAction accumulate\n')
     for r in list(linspace(rMin,rMax,numRad)):
-        m.write(f'/gps/direction {r} 0.0 {zdirection*zMax}\n')
+        m.write(f'/gps/direction {r} 0.0 {zDirection*zMax}\n')
         m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 5 ):
@@ -258,7 +258,7 @@ elif( testNum == 5 ):
             print(phi*180/math.pi)
             x = r*math.cos(phi)
             y = r*math.sin(phi)
-            m.write(f'/gps/direction {x} {y} {zdirection*zMax}\n')
+            m.write(f'/gps/direction {x} {y} {zDirection*zMax}\n')
             m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 6 ):
@@ -276,7 +276,7 @@ elif( testNum == 6 ):
 
 elif( testNum == 7 ):
     m.write(f'\n# momentum scan\n')
-    m.write(f'/gps/direction 0.25 0.0 {zdirection}\n')
+    m.write(f'/gps/direction 0.25 0.0 {zDirection}\n')
     for en in list(linspace(1,60,10)):
         m.write(f'/gps/ene/mono {en} GeV\n')
         m.write(f'/run/beamOn {numEvents}\n')

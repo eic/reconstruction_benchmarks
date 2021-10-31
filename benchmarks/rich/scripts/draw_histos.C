@@ -3,70 +3,66 @@
 // Author: C. Dilks                                  //
 //---------------------------------------------------//
 
+// headers
 #include <cstdlib>
 #include <iostream>
-
-// ROOT
 #include "TStyle.h"
 #include "TRegexp.h"
 #include "TCanvas.h"
 #include "ROOT/RDataFrame.hxx"
-
-// NPdet
 #include "dd4pod/Geant4ParticleCollection.h"
 #include "dd4pod/TrackerHitCollection.h"
 #include "dd4pod/PhotoMultiplierHitCollection.h"
 
+// using
 using std::cout;
 using std::cerr;
 using std::endl;
-
 using namespace ROOT;
 using namespace ROOT::VecOps;
 using namespace dd4pod;
 
+// subroutines
 TCanvas *CreateCanvas(TString name, Bool_t logx=0, Bool_t logy=0, Bool_t logz=0);
-void DrawHits(TString detector);
-void DrawYieldVsMomentum(TString detector);
-bool SetSpecifics(TString detector);
+void DrawHits();
+void DrawYieldVsMomentum();
+bool SetSpecifics();
+void IgnoreSave(TString id);
+
+// globals
 RDataFrame *dfIn;
 TString outfileN;
 TString hitsBranch, detectorTitle;
 Double_t richRadius;
+Int_t zDirection;
 
-///////////////////////////////
+/////////////////////////////////////////////////////////////////
 /* main method
  */
-void draw_histos(TString infileN="sim_basic.root") {
+void draw_histos(TString infileN="sim_basic.root", Int_t zDirection_=-1) {
+
   // setup
   dfIn = new RDataFrame("events",infileN.Data());
   gStyle->SetOptStat(0);
   outfileN = "results/rich/"+infileN;
   outfileN(TRegexp("\\.root$")) = "";
+  zDirection = zDirection_;
+  if(!SetSpecifics()) return;
+
   // execution
-  DrawHits("erich");
-  DrawHits("drich");
-  DrawYieldVsMomentum("erich");
-  DrawYieldVsMomentum("drich");
+  DrawHits();
+  DrawYieldVsMomentum();
+
 };
 
 ///////////////////////////////
 /* set detector-specific settings
  * - return true if successful
  */
-bool SetSpecifics(TString detector) {
-  if(detector.CompareTo("drich",TString::kIgnoreCase)==0) {
-    hitsBranch="DRICHHits";
-    detectorTitle="dRICH";
-    richRadius=230;
-  } else if(detector.CompareTo("erich",TString::kIgnoreCase)==0) {
-    hitsBranch="ERICHHits";
-    detectorTitle="eRICH";
-    richRadius=100;
-  } else {
-    cerr << "ERROR: unknown detector" << endl;
-    return false;
-  };
+bool SetSpecifics() {
+  if(zDirection<0) { hitsBranch="ERICHHits"; detectorTitle="eRICH"; richRadius=100; }
+  else             { hitsBranch="DRICHHits"; detectorTitle="dRICH"; richRadius=230; }
+  cout << "detectorTitle = " << detectorTitle << endl;
   return true;
 };
 
@@ -75,8 +71,7 @@ bool SetSpecifics(TString detector) {
  * - visualize what acceptance tests are doing
  * - artifact: hits histograms (iff enough entries)
  */
-void DrawHits(TString detector) {
-  if(!SetSpecifics(detector)) return;
+void DrawHits() {
 
   // lambdas
   // get positions for each hit (units=cm)
@@ -102,17 +97,17 @@ void DrawHits(TString detector) {
 
   // execution
   TCanvas *canv;
-  canv = CreateCanvas(detector+"_hits",0,0,1);
+  canv = CreateCanvas("hits",0,0,1);
   hitPositionHist->Draw("colz");
-  if(hitPositionHist->GetEntries()>10) canv->SaveAs(outfileN+"_"+hitsBranch+"_hits.png");
+  if(hitPositionHist->GetEntries()>10) canv->SaveAs(outfileN+"_hits.png");
+  else IgnoreSave(hitPositionHist->GetTitle());
 };
 
 ///////////////////////////////
 /* draw photon yield vs. momentum
  * - artifact: histograms (iff enough entries)
  */
-void DrawYieldVsMomentum(TString detector) {
-  if(!SetSpecifics(detector)) return;
+void DrawYieldVsMomentum() {
 
   // lambdas
   // calculate number of hits
@@ -141,14 +136,15 @@ void DrawYieldVsMomentum(TString detector) {
   TCanvas *canv;
   // hits distribution
   // yield vs. p
-  canv = CreateCanvas(detector+"_photon_yield");
+  canv = CreateCanvas("photon_yield");
   yieldVsThrownP->Draw("box");
   TProfile * aveHitsVsP;
   aveHitsVsP = yieldVsThrownP->ProfileX("_pfx",1,-1,"i"); // TODO: maybe not the right errors, see TProfile::BuildOptions `i`
   aveHitsVsP->SetLineColor(kBlack);
   aveHitsVsP->SetLineWidth(3);
   aveHitsVsP->Draw("same");
-  if(yieldVsThrownP->GetEntries()>10) canv->SaveAs(outfileN+"_"+hitsBranch+"_photon_count.png"); // TODO: improve artifact cut
+  if(yieldVsThrownP->GetEntries()>10) canv->SaveAs(outfileN+"_yieldVsP.png");
+  else IgnoreSave(yieldVsThrownP->GetTitle());
 };
 
 /////////////////////////////////////////
@@ -163,3 +159,6 @@ TCanvas *CreateCanvas(TString name, Bool_t logx, Bool_t logy, Bool_t logz) {
   return c;
 };
 
+//////////////////////////////////////////
+// miscellaneous helpers
+void IgnoreSave(TString id) { cerr << "WARNING: not enough entries in \"" << id << "\"; not saving artifact" << endl; };
