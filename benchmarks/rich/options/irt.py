@@ -67,9 +67,9 @@ irtrec = IRTAlgorithm(
         # Rebin the QE in that many equidistant bins
         QEbins="100",
 
-        # eRICH optics configuration produced by ERich_geo.cpp code along with the dd4hep XML file;
-        # TODO: just use the geometry service (almost done for eRICH)
-        ConfigFile="erich-config.root"
+        # RICH optics configuration backdoor (e.g., from ERich_geo.cpp code with IRT calls)
+        # - do not specify a file if you will use the geometry service (preferred)
+        #ConfigFile="erich-config.root"
         )
 
 

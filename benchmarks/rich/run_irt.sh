@@ -69,7 +69,7 @@ if [[ "$controlMode" -ne "2" ]]; then
   root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'",'$zDirection')'
 fi
 
-echo "STOPPING before Juggler (since IRTAlgorithm is under construction)"; exit 0; ### STOP
+#echo "STOPPING before Juggler (since IRTAlgorithm is under construction)"; exit 0; ### STOP
 
 # run juggler
 if [ "$controlMode" -ne "1" ]; then
