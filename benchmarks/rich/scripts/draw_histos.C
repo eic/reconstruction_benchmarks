@@ -26,28 +26,28 @@ using namespace dd4pod;
 TCanvas *CreateCanvas(TString name, Bool_t logx=0, Bool_t logy=0, Bool_t logz=0);
 void DrawHits();
 void DrawYieldVsMomentum();
-bool SetSpecifics();
 void IgnoreSave(TString id);
 
 // globals
 RDataFrame *dfIn;
-TString outfileN;
-TString hitsBranch, detectorTitle;
+TString outfileN, detName;
+TString hitsBranch;
 Double_t richRadius;
-Int_t zDirection;
+
 
 /////////////////////////////////////////////////////////////////
 /* main method
  */
-void draw_histos(TString infileN="sim_basic.root", Int_t zDirection_=-1) {
+void draw_histos(TString infileN="sim_basic.root", TString detName_="ERICH") {
 
   // setup
   dfIn = new RDataFrame("events",infileN.Data());
   gStyle->SetOptStat(0);
   outfileN = "results/rich/"+infileN;
   outfileN(TRegexp("\\.root$")) = "_";
-  zDirection = zDirection_;
-  if(!SetSpecifics()) return;
+  detName = detName_;
+  hitsBranch = detName+"Hits";
+  richRadius = (detName=="ERICH") ? 100 : 230;
 
   // execution
   DrawHits();
@@ -55,16 +55,6 @@ void draw_histos(TString infileN="sim_basic.root", Int_t zDirection_=-1) {
 
 };
 
-///////////////////////////////
-/* set detector-specific settings
- * - return true if successful
- */
-bool SetSpecifics() {
-  if(zDirection<0) { hitsBranch="ERICHHits"; detectorTitle="eRICH"; richRadius=100; }
-  else             { hitsBranch="DRICHHits"; detectorTitle="dRICH"; richRadius=230; }
-  cout << "detectorTitle = " << detectorTitle << endl;
-  return true;
-};
 
 ///////////////////////////////
 /* draw histogram of hits
@@ -90,7 +80,7 @@ void DrawHits() {
 
   // actions
   auto hitPositionHist = dfFinal.Histo2D(
-      { "hitPositions",detectorTitle+" hit positions (units=cm)",
+      { "hitPositions",detName+" hit positions (units=cm)",
       1000,-richRadius,richRadius, 1000,-richRadius,richRadius },
       "hitX","hitY"
       );
@@ -127,7 +117,7 @@ void DrawYieldVsMomentum() {
 
   // actions
   auto yieldVsThrownP = dfFinal.Histo2D(
-      { "yieldVsThrownP","number of "+detectorTitle+" hits vs. thrown momentum", 
+      { "yieldVsThrownP","number of "+detName+" hits vs. thrown momentum", 
       65,0,65, 100,0,200 },
       "thrownP","yield"
       ); // TODO: cut opticalphotons (may not be needed, double check PID)

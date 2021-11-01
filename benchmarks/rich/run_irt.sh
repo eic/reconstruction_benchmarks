@@ -44,7 +44,7 @@ case $controlMode in
   *) err "unknown control mode $controlMode"; exit 1;;
 esac
 
-# parse some simulate.py options
+# parse some simulate.py options, namely zDirection
 zDirection=-1
 while getopts ":d:" simOpt $simArgs; do
   case $simOpt in
@@ -53,12 +53,15 @@ while getopts ":d:" simOpt $simArgs; do
 done
 
 # environment setup (cf. common benchmarks env.sh)
+# - we use an extra one, $RICH_DETECTOR, to determine which RICH to use
 export DETECTOR_PATH="$DETECTOR_PATH"
 export JUGGLER_FILE_NAME_TAG="$outName"
 export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.root"
 export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
+export RICH_DETECTOR=$([ $zDirection -lt 0 ] && echo "ERICH" || echo "DRICH" )
 echo "** environment **"
 print_env.sh
+echo "RICH_DETECTOR:              $RICH_DETECTOR"
 
 # CI artifacts directory
 mkdir -p results/rich
@@ -66,7 +69,7 @@ mkdir -p results/rich
 # run npsim wrapper, and draw hits
 if [[ "$controlMode" -ne "2" ]]; then
   $scriptDir/$sim -o $JUGGLER_SIM_FILE $simArgs
-  root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'",'$zDirection')'
+  root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'","'$RICH_DETECTOR'")'
 fi
 
 #echo "STOPPING before Juggler (since IRTAlgorithm is under construction)"; exit 0; ### STOP
