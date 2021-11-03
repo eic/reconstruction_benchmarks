@@ -185,6 +185,7 @@ with open(paramListFileN,'w') as paramListFile:
     subprocess.call(shlex.split(f'npdet_info search {XRICH} --value {compactFileFull}'),stdout=paramListFile)
 params = {}
 for paramLine in open(paramListFileN,'r'):
+    print(paramLine)
     paramLineKV = paramLine.strip().split('=')
     if(len(paramLineKV)==2): params.update({ paramLineKV[0].strip() : float(paramLineKV[1].strip()) })
 
