@@ -28,7 +28,7 @@ geo_service = GeoSvc("GeoSvc", detectors=["{}.xml".format(mainDetName)])
 podioevent = EICDataSvc("EventDataSvc", inputs=[simFile], OutputLevel=DEBUG)
 
 
-# quantum efficiency
+# attributes
 #------------------------
 
 # S13660-3050AE-08 SiPM quantum efficiency [(wavelength [nm], q.e.)]
@@ -53,6 +53,10 @@ if(detName=="ERICH" or detName=="DRICH"): # TODO: quantum efficiency for dRICH
     ]
 else: qeData = [(165, 0.25), (1240, 0.25)] # default
 
+radiators = [
+    "Aerogel zbins=5 smearing=uniform 3mrad"
+]
+
 
 # algorithms
 #-----------------
@@ -65,12 +69,12 @@ podioinput = PodioInput( "PodioReader",
 
 irtrec = IRTAlgorithm( "IRTAlgorithm",
         # which RICH detector
-        RichDet = detName,
+        Detector = detName,
         # Input collections: MC truth tracks and RICH raw hits (photons)
         inputMCParticles = "mcparticles",
-        inputHitCollection = f"{detName}Hits",
+        #inputHitCollection = f"{detName}Hits", # TODO: remove
         # Output collection: eRICH PID decisions
-        outputCherenkovPID = f"{detName}PID",
+        #outputCherenkovPID = f"{detName}PID", # TODO: remove
         # SiPM QE and geometric efficiency; FIXME: units.eV coefficient gives extra x1000 (?);
         QEcurve = [ ((1239.84/a), b) for a, b in qeData ],
         GeometricEfficiency = "0.85",
@@ -79,6 +83,7 @@ irtrec = IRTAlgorithm( "IRTAlgorithm",
         # RICH optics configuration backdoor (e.g., from ERich_geo.cpp code with IRT calls)
         # - do not specify a file if you will use the geometry service (preferred)
         #ConfigFile = "erich-config.root"
+        Radiators=[ (r) for r in radiators ]
         )
 
 
