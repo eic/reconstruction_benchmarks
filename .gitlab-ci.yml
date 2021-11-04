@@ -33,8 +33,8 @@ stages:
 common:setup:
   stage: config
   before_script:
-    export JUGGLER_DETECTOR_VERSION="131-update-tof-for-canyonlands"
     - |
+      export JUGGLER_DETECTOR_VERSION="131-update-tof-for-canyonlands"
       if [[ "${COMMON_BENCH_VERSION}" == "" ]] ; then
         export COMMON_BENCH_VERSION="master" 
       fi
