@@ -1,0 +1,14 @@
+tof:multiple_tracks:
+  extends: .rec_benchmark
+  stage: run
+  timeout: 24 hours
+  script:
+    - bash benchmarks/tof/multiple_tracks.sh
+
+tof:collect:
+  stage: collect
+  needs:
+    - ["tof:multiple_tracks"]
+  script:
+    - echo "Done collecting artifacts."
+
