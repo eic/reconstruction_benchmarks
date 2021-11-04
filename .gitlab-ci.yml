@@ -33,6 +33,7 @@ stages:
 common:setup:
   stage: config
   before_script:
+    export JUGGLER_DETECTOR_VERSION="131-update-tof-for-canyonlands"
     - |
       if [[ "${COMMON_BENCH_VERSION}" == "" ]] ; then
         export COMMON_BENCH_VERSION="master" 
@@ -73,6 +74,7 @@ include:
   - local: 'benchmarks/track_finding/config.yml'
   - local: 'benchmarks/track_fitting/config.yml'
   - local: 'benchmarks/tracking/config.yml'
+  - local: 'benchmarks/tof/config.yml'
   - local: 'benchmarks/clustering/config.yml'
     #  - local: 'benchmarks/rich/config.yml'
   - local: 'benchmarks/imaging_ecal/config.yml'
