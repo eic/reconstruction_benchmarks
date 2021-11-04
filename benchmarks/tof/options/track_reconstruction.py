@@ -126,7 +126,7 @@ else:
 
 tof_b_reco = TrackerHitReconstruction("tof_b_reco",
         inputHitCollection=tof_b_digi.outputHitCollection,
-        outputHitCollection="BarrelTOFRecHits")
+        outputHitCollection="TOFBarrelRecHits")
 algorithms.append(tof_b_reco)
 
 gem_ec_reco = TrackerHitReconstruction("gem_ec_reco",
