@@ -46,8 +46,7 @@ from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 
 algorithms = [ ]
 
-#input_collections = ['mcparticles','TrackerEndcapHits','TrackerBarrelHits','TOFBarrelHits','VertexBarrelHits','GEMTrackerEndcapHits']
-input_collections = ['mcparticles','TrackerEndcapHits','TrackerBarrelHits','VertexBarrelHits','GEMTrackerEndcapHits']
+input_collections = ['mcparticles','TrackerEndcapHits','TrackerBarrelHits','TOFBarrelHits','VertexBarrelHits','GEMTrackerEndcapHits']
 if 'acadia' in detector_version:
     input_collections.append('VertexEndcapHits')
 else:
@@ -86,11 +85,11 @@ else:
             timeResolution=8)
     algorithms.append( mm_b_digi )
 
-#tof_b_digi = TrackerDigi("tof_b_digi",
-#        inputHitCollection="TOFBarrelHits",
-#        outputHitCollection="TOFBarrelRawHits",
-#        timeResolution=20)
-#algorithms.append(tof_b_digi)
+tof_b_digi = TrackerDigi("tof_b_digi",
+        inputHitCollection="TOFBarrelHits",
+        outputHitCollection="TOFBarrelRawHits",
+        timeResolution=20)
+algorithms.append(tof_b_digi)
 
 gem_ec_digi = TrackerDigi("gem_ec_digi",
         inputHitCollection="GEMTrackerEndcapHits",
@@ -125,10 +124,10 @@ else:
             outputHitCollection="MPGDTrackerBarrelRecHits")
     algorithms.append( mm_b_reco )
 
-#tof_b_reco = TrackerHitReconstruction("tof_b_reco",
-#        inputHitCollection=tof_b_digi.outputHitCollection,
-#        outputHitCollection="TOFBarrelRecHits")
-#algorithms.append(tof_b_reco)
+tof_b_reco = TrackerHitReconstruction("tof_b_reco",
+        inputHitCollection=tof_b_digi.outputHitCollection,
+        outputHitCollection="TOFBarrelRecHits")
+algorithms.append(tof_b_reco)
 
 gem_ec_reco = TrackerHitReconstruction("gem_ec_reco",
         inputHitCollection=gem_ec_digi.outputHitCollection,
@@ -139,7 +138,7 @@ input_tracking_hits = [
     str(trk_b_reco.outputHitCollection),
     str(trk_ec_reco.outputHitCollection),
     str(vtx_b_reco.outputHitCollection),
-#    str(tof_b_reco.outputHitCollection),
+    str(tof_b_reco.outputHitCollection),
     str(gem_ec_reco.outputHitCollection) ]
 if 'acadia' in detector_version:
     input_tracking_hits.append(str(vtx_ec_reco.outputHitCollection))

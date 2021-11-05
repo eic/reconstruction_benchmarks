@@ -45,7 +45,7 @@ fi
 #export JUGGLER_N_EVENTS=$(expr ${JUGGLER_N_EVENTS} \* 1)
 
 export JUGGLER_DETECTOR_VERSION="131-update-tof-for-canyonlands"
-export JUGGLER_N_EVENTS=1
+## export JUGGLER_N_EVENTS=1
 export JUGGLER_FILE_NAME_TAG="multiple_tracks"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
 
