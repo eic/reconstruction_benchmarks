@@ -1,5 +1,6 @@
 import ROOT
 import os
+import gc
 import numpy as np
 import pandas as pd
 import argparse
@@ -97,8 +98,10 @@ if __name__ == '__main__':
     dfm.loc[:, 'pT'] = pT
     dfm.loc[:, 'eta'] = eta
 
-    # energy unit is in GeV, this put 1.0 = 5 MeV, which is enough for imaging pixels
-    df.loc[:, 'energy'] = df['energy']*200
+    # energy unit is in GeV, converting to MeV first
+    df.loc[:, 'eMeV'] = df['energy']*1000
+    # scaled by 5 MeV to have most of them in [0, 1]
+    df.loc[:, 'energy'] = df['eMeV']/5.
     # convert eta, phi, edep so they are within [0, 1]
     df.loc[:, 'etotal'] = df.groupby('event')['energy'].transform('sum')
     df = df[df['etotal'] > 0.]
@@ -134,6 +137,7 @@ if __name__ == '__main__':
     for col in nullcols:
         df.loc[:, col] = 0.
 
+    gc.collect()
     # features and data-shape
     featcols = [f.strip() for f in args.features.split(',')]
     dshape = [int(i.strip()) for i in args.shape.split(',')]
@@ -142,7 +146,10 @@ if __name__ == '__main__':
     event_ids = df['event'].unique()
     data = df.set_index('event')[featcols].clip(0, 1).values.reshape([len(event_ids)] + dshape)
     tags = dfm.loc[event_ids, ['pdgID', 'p', 'pT', 'eta', 'phi', 'mass']]
-    tags.loc[:, 'Emeas'] = event_group['energy'].sum()
+    # also save Edep per layers
+    # merge the sandwich layers
+    df['layer'] = df['layer'] % 100
+    edeps = df.groupby(['event', 'layer'])['eMeV'].sum().unstack()
 
     """ TEST
     from matplotlib import pyplot as plt
@@ -155,7 +162,9 @@ if __name__ == '__main__':
     """
     print('Training data set shape = {}'.format(data.shape))
     print('Tagging data set shape = {}'.format(tags.shape))
+    print('Edep/layer data set shape = {}'.format(edeps.shape))
 
     np.save(os.path.join(args.outdir, 'data.npy'), data)
     np.save(os.path.join(args.outdir, 'tag.npy'), tags.values)
+    np.save(os.path.join(args.outdir, 'edep.npy'), edeps.values)
 

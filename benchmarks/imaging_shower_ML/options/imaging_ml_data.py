@@ -8,6 +8,7 @@ from GaudiKernel.SystemOfUnits import MeV, GeV, mm, cm, mrad
 
 from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
+from Configurables import Jug__Digi__CalorimeterBirksCorr as CalBirksCorr
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
 from Configurables import Jug__Reco__ImagingPixelMerger as MLDataMerger
@@ -20,8 +21,10 @@ kwargs = dict()
 kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '')
 kwargs['output'] = os.environ.get('JUGGLER_REC_FILE', '')
 kwargs['compact'] = os.environ.get('JUGGLER_COMPACT_PATH', '')
-kwargs['combine'] = os.environ.get('IMCAL_ML_COMBINE', 'concatenate')
 kwargs['nev'] = int(os.environ.get('JUGGLER_N_EVENTS', -1))
+kwargs['combine'] = os.environ.get('IMCAL_ML_COMBINE', 'concatenate')
+kwargs['img_nlayers'] = int(os.environ.get('IMCAL_ML_IMG_NLAYERS', 9))
+kwargs['nhits'] = int(os.environ.get('IMCAL_ML_NHITS', 20))
 
 if kwargs['nev'] < 1:
     f = ROOT.TFile(kwargs['input'])
@@ -72,8 +75,8 @@ becal_img_merger = MLDataMerger('becal_img_merger',
 becal_img_sorter = MLDataSorter('becal_img_sorter',
         inputHitCollection=becal_img_merger.outputHitCollection,
         outputHitCollection='EcalBarrelImagingHitsML',
-        numberOfLayers=9,
-        numberOfHits=50)
+        numberOfLayers=kwargs['img_nlayers'],
+        numberOfHits=kwargs['nhits'])
 
 
 #Central ECAL SciFi
@@ -83,9 +86,20 @@ becal_scfi_daq = dict(
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=10)
+# becal_scfi_daq = dict(
+#         dynamicRangeADC=50.*MeV,
+#         capacityADC=2**16,
+#         pedestalMean=100,
+#         pedestalSigma=0)
+
+becal_scfi_birks = CalBirksCorr('becal_scfi_birks',
+        inputHitCollection='EcalBarrelScFiHits',
+        outputHitCollection='EcalBarrelScFiHitsCorr',
+        birksConstant=0.126*mm/MeV)
 
 becal_scfi_digi = CalHitDigi('becal_scfi_digi',
-        inputHitCollection='EcalBarrelScFiHits',
+        inputHitCollection=becal_scfi_birks.outputHitCollection,
+        # inputHitCollection='EcalBarrelScFiHits',
         outputHitCollection='EcalBarrelScFiHitsDigi',
         **becal_scfi_daq)
 
@@ -111,8 +125,8 @@ becal_scfi_merger = CalHitsMerger('becal_scfi_merger',
 becal_scfi_sorter = MLDataSorter('becal_scfi_sorter',
         inputHitCollection=becal_scfi_merger.outputHitCollection,
         outputHitCollection='EcalBarrelScFiHitsML',
-        numberOfLayers=9,
-        numberOfHits=50)
+        numberOfLayers=20,
+        numberOfHits=kwargs['nhits'])
 
 # combine layers
 becal_combiner = MLDataCombiner('becal_combiner',
@@ -123,13 +137,17 @@ becal_combiner = MLDataCombiner('becal_combiner',
         rule=kwargs['combine'])
 
 podout.outputCommands = [
+#        'keep *',
         'drop *',
         'keep mcparticles2',
-        'keep EcalBarrel*ML']
+        'keep EcalBarrel*ML',
+        'keep *Corr',
+]
 
 ApplicationMgr(
     TopAlg=[podin, copier,
             becal_img_digi, becal_img_reco, becal_img_merger, becal_img_sorter,
+            becal_scfi_birks,
             becal_scfi_digi, becal_scfi_reco, becal_scfi_merger, becal_scfi_sorter,
             becal_combiner,
             podout],
