@@ -33,9 +33,10 @@ helpStr = f'''
                 2: inner edge test
                 3: outer edge test
                 4: radial scan test
-                5: azimuthal+radial scan test
+                5: azimuthal+radial scan test (cf. test 8)
                 6: spray pions in one sector
                 7: momentum scan
+                8: azimuthal+polar scan test (cf. test 5)
             optics tests:
                 10:   focal point, in RICH acceptance
                         ( recommend: optDbg=1 / mirDbg=0 / sensDbg=1 )
@@ -61,7 +62,7 @@ helpStr = f'''
                 -e [energy]: energy (GeV) for mono-energetic runs (default={energy} GeV)
                 -r: run, instead of visualize (default)
                 -v: visualize, instead of run
-                -o [output file]: output root file name (overrides any default name)
+                -o [output file]: absolute path output root file name (overrides any default name)
     '''
 
 if(len(sys.argv)<=1):
@@ -95,8 +96,10 @@ if(particle=="opticalphoton"):
     print(f'optical photons test: using energy {energy}')
 
 ### set default output file name
-if outputFileName=='': outputFileName = "sim_rich_"+runType+".root"
+workDir = os.getcwd()
+if outputFileName=='': outputFileName = workDir+"/sim_rich_"+runType+".root"
 outputName = re.sub('\.root$','',outputFileName)
+outputName = re.sub('^.*/','',outputName)
 
 ### set RICH names, based on zDirection
 zDirection /= abs(zDirection)
@@ -138,7 +141,7 @@ print(sep)
 ################################################################
 
 ### start macro file
-m = open("macro_"+outputName+".mac",'w+')
+m = open(workDir+"/macro_"+outputName+".mac",'w+')
 
 ### common settings
 m.write(f'/control/verbose 2\n')
@@ -208,8 +211,8 @@ print(f'zMax = {zMax} cm')
 ### set angular acceptance limits
 thetaMin = math.atan2(rMin,zMax)
 thetaMax = math.atan2(rMax,zMax)
-etaMin = -math.log(math.tan(0.5*thetaMin))
-etaMax = -math.log(math.tan(0.5*thetaMax))
+etaMin = -math.log(math.tan(0.5*thetaMax))
+etaMax = -math.log(math.tan(0.5*thetaMin))
 print(f'thetaMin = {math.degrees(thetaMin)} deg')
 print(f'thetaMax = {math.degrees(thetaMax)} deg')
 print(f'etaMin = {etaMin}')
@@ -229,12 +232,19 @@ if( testNum == 1 ):
 
 elif( testNum == 2 ):
     m.write(f'\n# inner edge of acceptance\n')
-    m.write(f'/gps/direction {rMin} 0.0 {zDirection*zMax}\n')
+    if(zDirection<0):
+        m.write(f'/gps/direction {math.sin(math.radians(2.4))} 0.0 -{math.cos(math.radians(2.4))}\n')
+    else:
+        m.write(f'/gps/direction {math.sin(math.radians(2.9))} 0.0 {math.cos(math.radians(2.9))}\n')
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 3 ):
     m.write(f'\n# outer edge of acceptance\n')
-    m.write(f'/gps/direction {rMax} 0.0 {zDirection*zMax}\n')
+    if(zDirection<0):
+        m.write(f'/gps/direction {math.sin(math.radians(25.0))} 0.0 -{math.cos(math.radians(25.0))}\n')
+    else:
+        m.write(f'/gps/direction {math.sin(math.radians(33.2))} 0.0 {math.cos(math.radians(33.2))}\n') # aerogel limit
+        #m.write(f'/gps/direction {math.sin(math.radians(35))} 0.0 {math.cos(math.radians(35))}\n') # gas limit
     m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 4 ):
@@ -257,7 +267,6 @@ elif( testNum == 5 ):
     for r in list(linspace(rMin,rMax,numRad)):
         for phi in list(linspace(0,2*math.pi,numPhi,endpoint=False)):
             if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
-            print(phi*180/math.pi)
             x = r*math.cos(phi)
             y = r*math.sin(phi)
             m.write(f'/gps/direction {x} {y} {zDirection*zMax}\n')
@@ -282,6 +291,32 @@ elif( testNum == 7 ):
     for en in list(linspace(1,60,10)):
         m.write(f'/gps/ene/mono {en} GeV\n')
         m.write(f'/run/beamOn {numEvents}\n')
+
+elif( testNum == 8 ):
+    numTheta = 3 # number of theta steps
+    numPhi = 12 # number of phi steps, prefer even multiple of 6 (12,24,36) to check sector boundaries
+    m.write(f'\n# demonstrate rings\n')
+    if(runType=="vis"):
+        m.write(f'/vis/scene/endOfEventAction accumulate\n')
+        m.write(f'/vis/scene/endOfRunAction accumulate\n')
+    if(zDirection<0):
+        etaMin_ = 1.6
+        etaMax_ = 3.8
+    else:
+        etaMin_ = 1.5
+        etaMax_ = 3.4
+    thetaMin_ = 2*math.atan(math.exp(-etaMax_))
+    thetaMax_ = 2*math.atan(math.exp(-etaMin_))
+    print(f'SET theta range to {math.degrees(thetaMin_)} to {math.degrees(thetaMax_)} deg')
+    for theta in list(linspace(thetaMin_,thetaMax_,numTheta)):
+        for phi in list(linspace(0,2*math.pi,numPhi,endpoint=False)):
+            if(phi>math.pi/6 and phi<(2*math.pi-math.pi/6)): continue # restrict to one sector
+            if(abs(phi)>0.001 and abs(theta-thetaMin_)<0.001): continue # allow only one ring at thetaMin
+            x = math.sin(theta) * math.cos(phi)
+            y = math.sin(theta) * math.sin(phi)
+            z = math.cos(theta) * zDirection
+            m.write(f'/gps/direction {x} {y} {z}\n')
+            m.write(f'/run/beamOn {numEvents}\n')
 
 elif( testNum == 10 ):
     m.write(f'\n# opticalphoton scan test, {xRICH} range\n')
@@ -352,7 +387,7 @@ cmd += " --enableG4GPS"
 print(sep)
 print(cmd)
 print(sep)
-subprocess.call(shlex.split(cmd))
+subprocess.call( shlex.split(cmd), cwd=detPath )
 
 ### cleanup
 os.remove(m.name) # remove macro

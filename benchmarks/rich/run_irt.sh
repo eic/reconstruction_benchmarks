@@ -68,7 +68,7 @@ mkdir -p results/rich
 
 # run npsim wrapper, and draw hits
 if [[ "$controlMode" -ne "2" ]]; then
-  $scriptDir/$sim -o $JUGGLER_SIM_FILE $simArgs
+  $scriptDir/$sim -o $(pwd)/$JUGGLER_SIM_FILE $simArgs
   root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'","'$RICH_DETECTOR'")'
 fi
 

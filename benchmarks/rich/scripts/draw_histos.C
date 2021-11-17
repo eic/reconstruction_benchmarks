@@ -30,9 +30,10 @@ void IgnoreSave(TString id);
 
 // globals
 RDataFrame *dfIn;
-TString outfileN, detName;
+TString outfileN, detName, detTitle;
 TString hitsBranch;
 Double_t richRadius;
+TString imgType;
 
 
 /////////////////////////////////////////////////////////////////
@@ -48,6 +49,10 @@ void draw_histos(TString infileN="sim_basic.root", TString detName_="ERICH") {
   detName = detName_;
   hitsBranch = detName+"Hits";
   richRadius = (detName=="ERICH") ? 100 : 230;
+  detTitle = detName;
+  detTitle(TRegexp("^D")) = "d";
+  detTitle(TRegexp("^E")) = "pf";
+  imgType = "png";
 
   // execution
   DrawHits();
@@ -80,7 +85,7 @@ void DrawHits() {
 
   // actions
   auto hitPositionHist = dfFinal.Histo2D(
-      { "hitPositions",detName+" hit positions (units=cm)",
+      { "hitPositions",detTitle+" hit positions (units=cm)",
       1000,-richRadius,richRadius, 1000,-richRadius,richRadius },
       "hitX","hitY"
       );
@@ -88,8 +93,15 @@ void DrawHits() {
   // execution
   TCanvas *canv;
   canv = CreateCanvas("hits",0,0,1);
-  hitPositionHist->Draw("colz");
-  if(hitPositionHist->GetEntries()>10) canv->SaveAs(outfileN+"_hits.png");
+  hitPositionHist->Draw("col");
+  if(detName=="ERICH") {
+    hitPositionHist->GetXaxis()->SetRangeUser(0,95);
+    hitPositionHist->GetYaxis()->SetRangeUser(-60,60);
+  } else {
+    hitPositionHist->GetXaxis()->SetRangeUser(125,215);
+    hitPositionHist->GetYaxis()->SetRangeUser(-65,65);
+  }
+  if(hitPositionHist->GetEntries()>10) canv->SaveAs(outfileN+"_hits."+imgType);
   else IgnoreSave(hitPositionHist->GetTitle());
 };
 
@@ -117,7 +129,7 @@ void DrawYieldVsMomentum() {
 
   // actions
   auto yieldVsThrownP = dfFinal.Histo2D(
-      { "yieldVsThrownP","number of "+detName+" hits vs. thrown momentum", 
+      { "yieldVsThrownP","number of "+detTitle+" hits vs. thrown momentum", 
       65,0,65, 100,0,200 },
       "thrownP","yield"
       ); // TODO: cut opticalphotons (may not be needed, double check PID)
@@ -133,7 +145,7 @@ void DrawYieldVsMomentum() {
   aveHitsVsP->SetLineColor(kBlack);
   aveHitsVsP->SetLineWidth(3);
   aveHitsVsP->Draw("same");
-  if(yieldVsThrownP->GetEntries()>10) canv->SaveAs(outfileN+"_yieldVsP.png");
+  if(yieldVsThrownP->GetEntries()>10) canv->SaveAs(outfileN+"_yieldVsP."+imgType);
   else IgnoreSave(yieldVsThrownP->GetTitle());
 };
 
