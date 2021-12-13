@@ -16,6 +16,7 @@ PARTICLES = {
     "electron": (11, 0.51099895e-3), # electron
     "positron": (-11, 0.51099895e-3),# positron
     "photon": (22, 0),               # photon
+    "muon": (13, 105.6583755),       # muon
 }
 
 
