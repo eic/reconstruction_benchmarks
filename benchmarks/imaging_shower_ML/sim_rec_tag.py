@@ -84,9 +84,7 @@ if 'rec' in procs:
         'IMCAL_ML_COMBINE': str(args.combine_method),
     })
 
-    juggler_xenv = os.path.join(os.environ.get('JUGGLER_INTALL_PREFIX', '../local'), 'Juggler.xenv')
     rec_cmd = [
-        'xenv', '-x', juggler_xenv,   # v35+ do not need xenv anymore
         'gaudirun.py', os.path.join(sdir, 'options', 'imaging_ml_data.py')
     ]
     return_code = subprocess.run(rec_cmd, env=run_env).returncode

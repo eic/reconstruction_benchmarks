@@ -120,8 +120,7 @@ mkdir -p results
 
 # Run Juggler
 FULL_CAL_OPTION_DIR=benchmarks/clustering/options
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-    gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_reco.py
+gaudirun.py ${FULL_CAL_OPTION_DIR}/full_cal_reco.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running digitization (juggler)"
   exit 1

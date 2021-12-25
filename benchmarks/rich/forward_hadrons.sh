@@ -71,8 +71,7 @@ if [[ "$?" -ne "0" ]] ; then
 fi
 
 # @TODO changeable simulation file name and detector xml file name
-xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv \
-  gaudirun.py benchmarks/rich/options/rich_reco.py
+gaudirun.py benchmarks/rich/options/rich_reco.py
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running juggler"
   exit 1
