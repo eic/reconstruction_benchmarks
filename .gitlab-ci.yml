@@ -69,15 +69,15 @@ common:detector:
   interruptible: true
 
 include: 
-  - local: 'benchmarks/ecal/config.yml'
-  - local: 'benchmarks/track_finding/config.yml'
-  - local: 'benchmarks/track_fitting/config.yml'
-  - local: 'benchmarks/tracking/config.yml'
-  - local: 'benchmarks/clustering/config.yml'
-    #  - local: 'benchmarks/rich/config.yml'
-  - local: 'benchmarks/imaging_ecal/config.yml'
+  # - local: 'benchmarks/ecal/config.yml'
+  # - local: 'benchmarks/track_finding/config.yml'
+  # - local: 'benchmarks/track_fitting/config.yml'
+  # - local: 'benchmarks/tracking/config.yml'
+  # - local: 'benchmarks/clustering/config.yml'
+  # - local: 'benchmarks/rich/config.yml'
+  # - local: 'benchmarks/imaging_ecal/config.yml'
   - local: 'benchmarks/imaging_shower_ML/config.yml'
-  - local: 'benchmarks/far_forward/config.yml'
+  # - local: 'benchmarks/far_forward/config.yml'
 
 final_report:
   stage: finish
