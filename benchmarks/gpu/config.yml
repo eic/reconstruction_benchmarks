@@ -6,4 +6,4 @@ gpu_nvidia_smi:
     - gpu
   timeout: 24 hours
   script:
-    - nvidia-smi
+    - /usr/bin/nvidia-smi
