@@ -1,7 +1,8 @@
 gpu_nvidia_smi:
   extends: .rec_benchmark
   stage: run
-  tags: gpu
+  tags:
+    - gpu
   timeout: 24 hours
   script:
     - /usr/bin/nvidia-smi
