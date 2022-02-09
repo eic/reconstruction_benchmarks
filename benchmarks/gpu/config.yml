@@ -1,4 +1,5 @@
 gpu_nvidia_smi:
+  image: nvidia/cuda:11.3.1-base-ubuntu20.04
   extends: .rec_benchmark
   stage: run
   tags:
