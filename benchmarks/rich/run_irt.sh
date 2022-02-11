@@ -58,7 +58,7 @@ export DETECTOR_PATH="$DETECTOR_PATH"
 export JUGGLER_FILE_NAME_TAG="$outName"
 export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.root"
 export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
-export RICH_DETECTOR=$([ $zDirection -lt 0 ] && echo "ERICH" || echo "DRICH" )
+export RICH_DETECTOR=$([ $zDirection -lt 0 ] && echo "PFRICH" || echo "DRICH" )
 echo "** environment **"
 print_env.sh
 echo "RICH_DETECTOR:              $RICH_DETECTOR"

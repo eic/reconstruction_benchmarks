@@ -3,12 +3,12 @@
 # - calls gaudirun.py to run Juggler algorithm IRTAlgorithm
 
 ### acceptance tests (radial scan * 1 sector azimuthal scan)
-erich:acceptance:
+pfrich:acceptance:
   extends: .rec_benchmark
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh erich_acceptance 0 -t5 -d-1 -ppi+ -e20 -n10
+    - bash benchmarks/rich/run_irt.sh pfrich_acceptance 0 -t5 -d-1 -ppi+ -e20 -n10
 drich:acceptance:
   extends: .rec_benchmark
   timeout: 4 hours
@@ -17,12 +17,12 @@ drich:acceptance:
     - bash benchmarks/rich/run_irt.sh drich_acceptance 0 -t5 -d1 -ppi+ -e20 -n10
 
 ### yield vs. momentum
-erich:yield:
+pfrich:yield:
   extends: .rec_benchmark
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh erich_yield 0 -t7 -d-1 -ppi+ -n10
+    - bash benchmarks/rich/run_irt.sh pfrich_yield 0 -t7 -d-1 -ppi+ -n10
 drich:yield:
   extends: .rec_benchmark
   timeout: 4 hours
@@ -34,6 +34,6 @@ drich:yield:
 rich:collect:
   stage: collect
   needs:
-    - ["erich:acceptance", "drich:acceptance", "erich:yield", "drich:yield"]
+    - ["pfrich:acceptance", "drich:acceptance", "pfrich:yield", "drich:yield"]
   script:
     - echo "Done collecting RICH artifacts."

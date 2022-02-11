@@ -39,7 +39,7 @@ TString imgType;
 /////////////////////////////////////////////////////////////////
 /* main method
  */
-void draw_histos(TString infileN="sim_basic.root", TString detName_="ERICH") {
+void draw_histos(TString infileN="sim_basic.root", TString detName_="PFRICH") {
 
   // setup
   dfIn = new RDataFrame("events",infileN.Data());
@@ -48,7 +48,7 @@ void draw_histos(TString infileN="sim_basic.root", TString detName_="ERICH") {
   outfileN(TRegexp("\\.root$")) = "_";
   detName = detName_;
   hitsBranch = detName+"Hits";
-  richRadius = (detName=="ERICH") ? 100 : 230;
+  richRadius = (detName=="PFRICH") ? 100 : 230;
   detTitle = detName;
   detTitle(TRegexp("^D")) = "d";
   detTitle(TRegexp("^E")) = "pf";
@@ -94,7 +94,7 @@ void DrawHits() {
   TCanvas *canv;
   canv = CreateCanvas("hits",0,0,1);
   hitPositionHist->Draw("col");
-  if(detName=="ERICH") {
+  if(detName=="PFRICH") {
     hitPositionHist->GetXaxis()->SetRangeUser(0,95);
     hitPositionHist->GetYaxis()->SetRangeUser(-60,60);
   } else {

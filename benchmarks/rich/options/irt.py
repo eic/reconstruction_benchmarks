@@ -32,8 +32,8 @@ podioevent = EICDataSvc("EventDataSvc", inputs=[simFile], OutputLevel=DEBUG)
 #------------------------
 
 # S13660-3050AE-08 SiPM quantum efficiency [(wavelength [nm], q.e.)]
-# Note: this is consistent with S13361-3050AE-08 (for eRICH)
-if(detName=="ERICH" or detName=="DRICH"): # TODO: quantum efficiency for dRICH
+# Note: this is consistent with S13361-3050AE-08 (for pfRICH)
+if(detName=="PFRICH" or detName=="DRICH"): # TODO: quantum efficiency for dRICH
     qeData = [
         (325, 0.04),
         (340, 0.10),
@@ -73,21 +73,21 @@ irtrec = IRTAlgorithm( "IRTAlgorithm",
         # Input collections: MC truth tracks and RICH raw hits (photons)
         inputMCParticles = "mcparticles",
         #inputHitCollection = f"{detName}Hits", # TODO: remove
-        # Output collection: eRICH PID decisions
+        # Output collection: pfRICH PID decisions
         #outputCherenkovPID = f"{detName}PID", # TODO: remove
         # SiPM QE and geometric efficiency; FIXME: units.eV coefficient gives extra x1000 (?);
         QEcurve = [ ((1239.84/a), b) for a, b in qeData ],
         GeometricEfficiency = "0.85",
         # Rebin the QE in that many equidistant bins
         QEbins = "100",
-        # RICH optics configuration backdoor (e.g., from ERich_geo.cpp code with IRT calls)
+        # RICH optics configuration backdoor (e.g., from PFRICH_geo.cpp code with IRT calls)
         # - do not specify a file if you will use the geometry service (preferred)
-        #ConfigFile = "erich-config.root"
+        #ConfigFile = "pfrich-config.root"
         Radiators=[ (r) for r in radiators ]
         )
 
 
-# Output ROOT file; keep the input collections as well, append eRICH PID tables
+# Output ROOT file; keep the input collections as well, append pfRICH PID tables
 out = PodioOutput("out", filename=recFile)
 out.outputCommands = ["keep *"]
 
