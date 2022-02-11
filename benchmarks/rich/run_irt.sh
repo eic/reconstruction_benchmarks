@@ -76,6 +76,6 @@ fi
 
 # run juggler
 if [ "$controlMode" -ne "1" ]; then
-  xenv -x ${JUGGLER_INSTALL_PREFIX}/Juggler.xenv gaudirun.py benchmarks/rich/options/irt.py
+  gaudirun.py benchmarks/rich/options/irt.py
   # TODO: call post-IRT analysis scripts here, and produce artifacts (performance plots!)
 fi
