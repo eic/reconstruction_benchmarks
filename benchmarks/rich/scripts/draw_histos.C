@@ -3,6 +3,10 @@
 // Author: C. Dilks                                  //
 //---------------------------------------------------//
 
+// libraries
+R__LOAD_LIBRARY(libeicd.so)
+R__LOAD_LIBRARY(libDD4pod.so)
+
 // headers
 #include <cstdlib>
 #include <iostream>
@@ -11,7 +15,6 @@
 #include "TCanvas.h"
 #include "ROOT/RDataFrame.hxx"
 #include "dd4pod/Geant4ParticleCollection.h"
-#include "dd4pod/TrackerHitCollection.h"
 #include "dd4pod/PhotoMultiplierHitCollection.h"
 
 // using
