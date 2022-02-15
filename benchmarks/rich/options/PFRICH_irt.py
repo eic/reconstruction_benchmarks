@@ -5,11 +5,24 @@ from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
 from Configurables import PodioInput
 from Configurables import Jug__PID__IRTAlgorithm as IRTAlgorithm 
 
-# Well, for now only need pfRICH geometry for this example;
-geo_service = GeoSvc("GeoSvc", detectors=["pfrich_only.xml"])
+# env vars
+try:
+    mainDetName = "athena"
+    if "JUGGLER_DETECTOR" in os.environ:  mainDetName = str(os.environ["JUGGLER_DETECTOR"])
+    if "DETECTOR_PATH"    in os.environ:  mainDetName = str(os.environ["DETECTOR_PATH"])+"/"+mainDetName
+    simFile    =  str(os.environ["JUGGLER_SIM_FILE"])
+    recFile    =  str(os.environ["JUGGLER_REC_FILE"])
+    numEvents  =  str(os.environ["JUGGLER_N_EVENTS"])
+except KeyError:
+    print("ERROR: incomplete environment variables for options file",file=sys.stderr)
+    exit(1)
 
-# Input file after 'npsim' pass;
-podioevent = EICDataSvc("EventDataSvc", inputs=["pfrich-data.root"])
+geo_service = GeoSvc("GeoSvc", detectors=["{}.xml".format(mainDetName)])
+podioevent = EICDataSvc(
+        "EventDataSvc",
+        inputs=[simFile],
+        #OutputLevel=DEBUG
+        )
 
 # S13660-3050AE-08 SiPM quantum efficiency [(wavelength [nm], q.e.)]
 # Note: this is consistent with S13361-3050AE-08 (for pfRICH)
@@ -41,7 +54,7 @@ podioinput = PodioInput(
         "PodioReader",
         # Input collections: MC truth tracks and pfRICH raw hits (photons);
         collections=["mcparticles", "PFRICHHits"],
-        OutputLevel=DEBUG
+        #OutputLevel=DEBUG
         )
 
 irtrec = IRTAlgorithm(
@@ -63,16 +76,15 @@ irtrec = IRTAlgorithm(
         )
 
 # Output ROOT file; keep the input collections as well, append pfRICH PID tables;
-out = PodioOutput("out", filename="pfrich-reco.root")
+out = PodioOutput("out", filename=recFile)
 out.outputCommands = ["keep *"]
 
 ApplicationMgr(
         TopAlg = [podioinput, irtrec, out],
         EvtSel = 'NONE',
-        # Process that many events;
-        EvtMax = 5000,
+        EvtMax = numEvents,
         ExtSvc = [podioevent],
-        OutputLevel = DEBUG,
+        #OutputLevel = DEBUG,
         PluginDebugLevel = 2
         )
 
