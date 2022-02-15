@@ -8,13 +8,13 @@ pfrich:acceptance:
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh pfrich_acceptance 0 -t5 -d-1 -ppi+ -e20 -n10
+    - bash benchmarks/rich/run_irt.sh pfrich_acceptance 1 -t5 -d-1 -ppi+ -e20 -n10
 drich:acceptance:
   extends: .rec_benchmark
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh drich_acceptance 0 -t5 -d1 -ppi+ -e20 -n10
+    - bash benchmarks/rich/run_irt.sh drich_acceptance 1 -t5 -d1 -ppi+ -e20 -n10
 
 ### yield vs. momentum
 pfrich:yield:
@@ -22,13 +22,13 @@ pfrich:yield:
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh pfrich_yield 0 -t7 -d-1 -ppi+ -n10
+    - bash benchmarks/rich/run_irt.sh pfrich_yield 1 -t7 -d-1 -ppi+ -n10
 drich:yield:
   extends: .rec_benchmark
   timeout: 4 hours
   stage: process
   script:
-    - bash benchmarks/rich/run_irt.sh drich_yield 0 -t7 -d1 -ppi+ -n10
+    - bash benchmarks/rich/run_irt.sh drich_yield 1 -t7 -d1 -ppi+ -n10
 
 ### artifacts collection
 rich:collect:
