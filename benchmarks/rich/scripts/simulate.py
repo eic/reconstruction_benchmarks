@@ -394,3 +394,4 @@ subprocess.call( shlex.split(cmd), cwd=detPath )
 
 ### cleanup
 os.remove(m.name) # remove macro
+print("\nPRODUCED SIMULATION OUTPUT FILE: "+outputFileName)

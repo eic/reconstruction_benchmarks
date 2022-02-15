@@ -68,7 +68,9 @@ mkdir -p results/rich
 
 # run npsim wrapper, and draw hits
 if [[ "$controlMode" -ne "2" ]]; then
+  echo "RUNNING $sim .............................."
   $scriptDir/$sim -o $(pwd)/$JUGGLER_SIM_FILE $simArgs
+  echo "RUNNING draw_histos.C .............................."
   root -b -q -l $scriptDir/draw_histos.C'("'$JUGGLER_SIM_FILE'","'$RICH_DETECTOR'")'
 fi
 
@@ -76,6 +78,7 @@ fi
 
 # run juggler
 if [ "$controlMode" -ne "1" ]; then
-  gaudirun.py benchmarks/rich/options/irt.py
+  echo "RUNNING Juggler .............................."
+  gaudirun.py benchmarks/rich/options/${RICH_DETECTOR}_irt.py
   # TODO: call post-IRT analysis scripts here, and produce artifacts (performance plots!)
 fi
