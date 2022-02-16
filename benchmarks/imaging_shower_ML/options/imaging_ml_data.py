@@ -6,7 +6,6 @@ from GaudiKernel import SystemOfUnits as units
 from Configurables import ApplicationMgr, EICDataSvc, PodioInput, PodioOutput, GeoSvc
 from GaudiKernel.SystemOfUnits import MeV, GeV, mm, cm, mrad
 
-from Configurables import Jug__Base__InputCopier_dd4pod__Geant4ParticleCollection_dd4pod__Geant4ParticleCollection_ as MCCopier
 from Configurables import Jug__Digi__CalorimeterHitDigi as CalHitDigi
 from Configurables import Jug__Reco__CalorimeterHitReco as CalHitReco
 from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
@@ -37,11 +36,6 @@ podev = EICDataSvc('EventDataSvc', inputs=[f.strip() for f in kwargs['input'].sp
 
 podin = PodioInput('PodioReader', collections=['mcparticles', 'EcalBarrelHits', 'EcalBarrelScFiHits'])
 podout = PodioOutput('out', filename=kwargs['output'])
-
-copier = MCCopier('MCCopier',
-        OutputLevel=WARNING,
-        inputCollection='mcparticles',
-        outputCollection='mcparticles2')
 
 # Central Barrel Ecal (Imaging Cal.)
 becal_img_daq = dict(
@@ -139,7 +133,7 @@ podout.outputCommands = [
 ]
 
 ApplicationMgr(
-    TopAlg=[podin, copier,
+    TopAlg=[podin,
             becal_img_digi, becal_img_reco, becal_img_merger, becal_img_sorter,
             becal_scfi_digi, becal_scfi_reco, becal_scfi_merger, becal_scfi_sorter,
             becal_combiner,
