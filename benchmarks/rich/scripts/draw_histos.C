@@ -15,7 +15,7 @@ R__LOAD_LIBRARY(libDD4pod.so)
 #include "TCanvas.h"
 #include "ROOT/RDataFrame.hxx"
 #include "dd4pod/Geant4ParticleCollection.h"
-#include "dd4pod/PhotoMultiplierHitCollection.h"
+#include "dd4pod/TrackerHitCollection.h"
 
 // using
 using std::cout;
@@ -73,7 +73,7 @@ void DrawHits() {
 
   // lambdas
   // get positions for each hit (units=cm)
-  auto hitPos = [](RVec<PhotoMultiplierHitData> hits){ return Map(hits,[](auto h){ return h.position; }); };
+  auto hitPos = [](RVec<TrackerHitData> hits){ return Map(hits,[](auto h){ return h.position; }); };
   auto hitPosX = [](RVec<VectorXYZ> v){ return Map(v,[](auto p){ return p.x/10; }); };
   auto hitPosY = [](RVec<VectorXYZ> v){ return Map(v,[](auto p){ return p.y/10; }); };
   auto hitPosZ = [](RVec<VectorXYZ> v){ return Map(v,[](auto p){ return p.z/10; }); };
@@ -116,7 +116,7 @@ void DrawYieldVsMomentum() {
 
   // lambdas
   // calculate number of hits
-  auto yield = [](RVec<PhotoMultiplierHitData> hits) { return hits.size(); };
+  auto yield = [](RVec<TrackerHitData> hits) { return hits.size(); };
   // calculate momentum magnitude for each particle (units=GeV)
   auto momentum = [](RVec<Geant4ParticleData> parts){ return Map(parts,[](auto p){ return p.ps.mag(); }); };
   // filter for thrown particles
