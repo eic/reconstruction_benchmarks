@@ -64,7 +64,7 @@ fi
 export CB_EMCAL_NAME_TAG="${nametag}"
 export CB_EMCAL_GEN_FILE="${CB_EMCAL_NAME_TAG}.hepmc"
 
-export CB_EMCAL_SIM_FILE="sim_${CB_EMCAL_NAME_TAG}.root"
+export CB_EMCAL_SIM_FILE="sim_${CB_EMCAL_NAME_TAG}.edm4hep.root"
 export CB_EMCAL_REC_FILE="rec_${CB_EMCAL_NAME_TAG}.root"
 
 echo "CB_EMCAL_NUMEV = ${CB_EMCAL_NUMEV}"
@@ -81,9 +81,10 @@ fi
 ls -lh ${CB_EMCAL_GEN_FILE}
 
 # Run geant4 simulations
-npsim --runType batch \
+ddsim --runType batch \
       -v WARNING \
       --part.minimalKineticEnergy "0.5*MeV" \
+      --filter.tracker edep0 \
       --numberOfEvents ${CB_EMCAL_NUMEV} \
       --compactFile ${CB_EMCAL_COMPACT_PATH} \
       --inputFiles ${CB_EMCAL_GEN_FILE} \

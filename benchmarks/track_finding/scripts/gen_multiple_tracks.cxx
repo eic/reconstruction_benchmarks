@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "TMath.h"
+#include "TRandom.h"
 
 #include "common_bench/particles.h"
 

@@ -73,7 +73,7 @@ if __name__ == '__main__':
     os.makedirs(args.outdir, exist_ok=True)
     load_root_macros(args.macros)
 
-    # read data and mcparticles
+    # read data and MCParticles
     rdf = ROOT.RDataFrame("events", args.file)
     df = flatten_collection(rdf, args.branch, ['layer', 'energy', 'position.x', 'position.y', 'position.z'])
     df.rename(columns={c: c.replace(args.branch + '.', '') for c in df.columns}, inplace=True)
@@ -85,13 +85,13 @@ if __name__ == '__main__':
     df.loc[:, 'rc'] = rc
     df.loc[:, 'eta'] = eta
 
-    dfm = flatten_collection(rdf, 'mcparticles', ['genStatus', 'pdgID', 'ps.x', 'ps.y', 'ps.z', 'mass'])
-    dfm.rename(columns={c: c.replace('mcparticles.', '') for c in dfm.columns}, inplace=True)
+    dfm = flatten_collection(rdf, 'MCParticles', ['generatorStatus', 'PDG', 'momentum.x', 'momentum.y', 'momentum.z', 'mass'])
+    dfm.rename(columns={c: c.replace('MCParticles.', '') for c in dfm.columns}, inplace=True)
     # selete incident particles
-    dfm = dfm[dfm['genStatus'].isin([0, 1])]
+    dfm = dfm[dfm['generatorStatus'].isin([0, 1])]
     # NOTE: assumed single particles
     dfm = dfm.groupby('event').first()
-    p, theta, phi, pT, eta = cartesian_to_polar(*dfm[['ps.x', 'ps.y', 'ps.z']].values.T)
+    p, theta, phi, pT, eta = cartesian_to_polar(*dfm[['momentum.x', 'momentum.y', 'momentum.z']].values.T)
     dfm.loc[:, 'p'] = p
     dfm.loc[:, 'theta'] = theta
     dfm.loc[:, 'phi'] = phi

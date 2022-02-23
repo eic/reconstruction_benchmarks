@@ -38,7 +38,7 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 
 # branches needed from simulation root file
 sim_coll = [
-    "mcparticles",
+    "MCParticles",
     "EcalBarrelHits",
 ]
 
@@ -63,6 +63,7 @@ cb_ecal_digi = CalHitDigi("cb_ecal_digi",
 cb_ecal_reco = ImCalPixelReco("cb_ecal_reco",
         inputHitCollection=cb_ecal_digi.outputHitCollection,
         outputHitCollection="EcalBarrelImagingHitsReco",
+        samplingFraction=cb_ecal_sf,
         thresholdFactor=3,  # about 20 keV
         readoutClass="EcalBarrelHits",  # readout class
         layerField="layer",             # field to get layer id
@@ -78,15 +79,13 @@ cb_ecal_cl = ImagingCluster("cb_ecal_cl",
         sectorDist=3.*cm)                       # different sector
 
 cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
-        samplingFraction=cb_ecal_sf,
-        inputHitCollection=cb_ecal_cl.inputHitCollection,
-        inputProtoClusterCollection=cb_ecal_cl.outputProtoClusterCollection,
-        outputClusterCollection="EcalBarrelImagingClusters",
-        outputLayerCollection="EcalBarrelImagingLayers",
+        inputProtoClusters=cb_ecal_cl.outputProtoClusterCollection,
+        outputClusters="EcalBarrelImagingClusters",
+        outputLayers="EcalBarrelImagingLayers",
         mcHits="EcalBarrelHits")
 
 podout.outputCommands = ['drop *',
-        'keep mcparticles',
+        'keep MCParticles',
         'keep *HitsReco',
         'keep *HitsDigi',
         'keep *Cluster*']

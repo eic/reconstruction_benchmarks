@@ -44,7 +44,7 @@ geo_service = GeoSvc('GeoSvc', detectors=kwargs['compact'].split(','), OutputLev
 podioevent = EICDataSvc('EventDataSvc', inputs=kwargs['input'].split(','), OutputLevel=DEBUG)
 
 sim_colls = [
-    'mcparticles',
+    'MCParticles',
     'EcalBarrelHits',
     'EcalBarrelScFiHits',
 ]
@@ -72,6 +72,7 @@ imcalreco = ImagingPixelReco('imcal_reco',
         readoutClass='EcalBarrelHits',
         layerField='layer',
         sectorField='module',
+        samplingFraction=kwargs['img_sf'],
         **imcaldaq)
 
 imcalcluster = ImagingTopoCluster('imcal_cluster',
@@ -84,12 +85,10 @@ imcalcluster = ImagingTopoCluster('imcal_cluster',
         sectorDist=3.*cm)
 clusterreco = ImagingClusterReco('imcal_clreco',
         #OutputLevel=DEBUG,
-        inputHitCollection=imcalcluster.inputHitCollection,
-        inputProtoClusterCollection=imcalcluster.outputProtoClusterCollection,
-        outputLayerCollection='EcalBarrelImagingClustersLayers',
-        outputClusterCollection='EcalBarrelImagingClusters',
-        mcHits="EcalBarrelHits",
-        samplingFraction=kwargs['img_sf'])
+        inputProtoClusters=imcalcluster.outputProtoClusterCollection,
+        outputLayers='EcalBarrelImagingClustersLayers',
+        outputClusters='EcalBarrelImagingClusters',
+        mcHits="EcalBarrelHits")
 
 # scfi layers
 scfi_barrel_daq = dict(
@@ -111,6 +110,7 @@ scfi_barrel_reco = CalHitReco("scfi_barrel_reco",
         layerField="layer",
         sectorField="module",
         localDetFields=["system", "module"], # use local coordinates in each module (stave)
+        samplingFraction=kwargs['scfi_sf'],
         **scfi_barrel_daq)
 
 # merge hits in different layer (projection to local x-y plane)
@@ -132,17 +132,14 @@ scfi_barrel_cl = IslandCluster("scfi_barrel_cl",
         sectorDist=5.*cm)
 
 scfi_barrel_clreco = RecoCoG("scfi_barrel_clreco",
-       inputHitCollection=scfi_barrel_cl.inputHitCollection,
        inputProtoClusterCollection=scfi_barrel_cl.outputProtoClusterCollection,
        outputClusterCollection="EcalBarrelScFiClusters",
-        mcHits="EcalBarrelScFiHits",
-       logWeightBase=6.2,
-       samplingFraction=kwargs['scfi_sf'])
+       logWeightBase=6.2)
 
 # TODO: merge two types of clusters
 
 podout.outputCommands = ['drop *',
-        'keep mcparticles',
+        'keep MCParticles',
         'keep *Reco*',
         'keep *Digi*',
         'keep *Cluster*',

@@ -1,10 +1,8 @@
 #include <iostream>
 #include "ROOT/RDataFrame.hxx"
-#include "dd4pod/Geant4ParticleCollection.h"
+#include "edm4hep/MCParticleCollection.h"
 #include "eicd/ClusterCollection.h"
 #include "eicd/ClusterData.h"
-// If root cannot find a dd4pod header make sure to add the include dir to ROOT_INCLUDE_PATH:
-//  export ROOT_INCLUDE_PATH=$HOME/include:$ROOT_INCLUDE_PATH
 
 using ROOT::RDataFrame;
 using namespace ROOT::VecOps;
@@ -23,34 +21,34 @@ auto theta = [](std::vector<ROOT::Math::PxPyPzMVector> const& in) {
   }
   return result;
 };
-auto fourvec = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
+auto fourvec = [](ROOT::VecOps::RVec<edm4hep::MCParticleData> const& in) {
   std::vector<ROOT::Math::PxPyPzMVector> result;
   ROOT::Math::PxPyPzMVector lv;
   for (size_t i = 0; i < in.size(); ++i) {
-    lv.SetCoordinates(in[i].psx, in[i].psy, in[i].psz, in[i].mass);
+    lv.SetCoordinates(in[i].momentum.x, in[i].momentum.y, in[i].momentum.z, in[i].mass);
     result.push_back(lv);
   }
   return result;
 };
-auto pt = [](std::vector<dd4pod::Geant4ParticleData> const& in) {
+auto pt = [](std::vector<edm4hep::MCParticleData> const& in) {
   std::vector<float> result;
   for (size_t i = 0; i < in.size(); ++i) {
-    result.push_back(std::sqrt(in[i].psx * in[i].psx + in[i].psy * in[i].psy));
+    result.push_back(std::sqrt(in[i].momentum.x * in[i].momentum.x + in[i].momentum.y * in[i].momentum.y));
   }
   return result;
 };
-auto pid = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
+auto pid = [](ROOT::VecOps::RVec<edm4hep::MCParticleData> const& in) {
   std::vector<int> result;
   for (size_t i = 0; i < in.size(); ++i) {
-    result.push_back(in[i].pdgID);
+    result.push_back(in[i].PDG);
   }
   return result;
 };
-auto eta = [](ROOT::VecOps::RVec<dd4pod::Geant4ParticleData> const& in) {
+auto eta = [](ROOT::VecOps::RVec<edm4hep::MCParticleData> const& in) {
   std::vector<float> result;
   ROOT::Math::PxPyPzMVector lv;
   for (size_t i = 0; i < in.size(); ++i) {
-    lv.SetCoordinates(in[i].psx, in[i].psy, in[i].psz, in[i].mass);
+    lv.SetCoordinates(in[i].momentum.x, in[i].momentum.y, in[i].momentum.z, in[i].mass);
     result.push_back(lv.Eta());
   }
   return result;
@@ -91,8 +89,8 @@ int barrel_clusters(const char* in_fname = "topside/rec_barrel_clusters.root")
   ROOT::EnableImplicitMT();
   ROOT::RDataFrame df("events", in_fname);
 
-  auto d0 = df.Define("isThrown", "mcparticles.genStatus == 1")
-                .Define("thrownParticles", "mcparticles[isThrown]")
+  auto d0 = df.Define("isThrown", "MCParticles.generatorStatus == 1")
+                .Define("thrownParticles", "MCParticles[isThrown]")
                 .Define("thrownP", fourvec, {"thrownParticles"})
                 .Define("thrownEta", eta, {"thrownParticles"})
                 .Define("thrownTheta", theta, {"thrownP"})
@@ -159,6 +157,6 @@ int barrel_clusters(const char* in_fname = "topside/rec_barrel_clusters.root")
 
   //c->SaveAs("results/crystal_cal_electrons_Ecluster.png");
   //std::string outfilename = "rdf_test.root";
-  //df2.Snapshot("events", outfilename, {"MCParticles_pt", "mcparticles"});
+  //df2.Snapshot("events", outfilename, {"MCParticles_pt", "MCParticles"});
   return 0;
 }

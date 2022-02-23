@@ -37,7 +37,7 @@ def load_root_macros(arg_macros):
 
 
 # read mc particles from root file
-def get_mcp_data(path, evnums=None, branch='mcparticles'):
+def get_mcp_data(path, evnums=None, branch='MCParticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -55,13 +55,13 @@ def get_mcp_data(path, evnums=None, branch='mcparticles'):
         events.GetEntry(iev)
         # extract full mc particle data
         for part in getattr(events, branch):
-            dbuf[idb] = (iev, part.ps.x, part.ps.y, part.ps.z, part.pdgID, part.status)
+            dbuf[idb] = (iev, part.momentum.x, part.momentum.y, part.momentum.z, part.PDG, part.simulatorStatus)
             idb += 1
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'px', 'py', 'pz', 'pid', 'status'])
 
 
 # read mc particles from root file
-def get_mcp_simple(path, evnums=None, branch='mcparticles'):
+def get_mcp_simple(path, evnums=None, branch='MCParticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -79,14 +79,14 @@ def get_mcp_simple(path, evnums=None, branch='mcparticles'):
         events.GetEntry(iev)
         # extract full mc particle data
         part = getattr(events, branch)[2]
-        dbuf[idb] = (iev, part.ps.x, part.ps.y, part.ps.z, part.pdgID, part.status)
+        dbuf[idb] = (iev, part.momentum.x, part.momentum.y, part.momentum.z, part.PDG, part.simulatorStatus)
         idb += 1
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'px', 'py', 'pz', 'pid', 'status'])
 
 #######################################
 # read all mc particles from root file
 #######################################
-def get_all_mcp(path, evnums=None, branch='mcparticles'):
+def get_all_mcp(path, evnums=None, branch='MCParticles'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
@@ -94,7 +94,7 @@ def get_all_mcp(path, evnums=None, branch='mcparticles'):
     elif isinstance(evnums, int):
         evnums = [evnums]
 
-    dbuf = np.zeros(shape=(2000*len(evnums), 10))
+    dbuf = np.zeros(shape=(2000*len(evnums), 9))
     idb = 0
     for iev in evnums:
         if iev >= events.GetEntries():
@@ -104,10 +104,10 @@ def get_all_mcp(path, evnums=None, branch='mcparticles'):
         events.GetEntry(iev)
         # extract mc particle data
         for ptl in getattr(events, branch):
-            dbuf[idb] = (iev, ptl.ps.x, ptl.ps.y, ptl.ps.z, ptl.pdgID, ptl.status, ptl.g4Parent, ptl.ve.x, ptl.ve.y, ptl.ve.z)
+            dbuf[idb] = (iev, ptl.momentum.x, ptl.momentum.y, ptl.momentum.z, ptl.PDG, ptl.simulatorStatus, ptl.endpoint.x, ptl.endpoint.y, ptl.endpoint.z)
             idb += 1
     
-    return pd.DataFrame(data=dbuf[:idb], columns=['event', 'px', 'py', 'pz', 'pid', 'status', 'g4Parent', 'vex', 'vey', 'vez'])
+    return pd.DataFrame(data=dbuf[:idb], columns=['event', 'px', 'py', 'pz', 'pid', 'status', 'vex', 'vey', 'vez'])
 
 # read hits data from root file
 def get_hits_data(path, evnums=None, branch='RecoEcalBarreImaginglHits'):

@@ -1,6 +1,14 @@
+track_fitting:compile:
+  extends: .compile_benchmark
+  stage: compile
+  script:
+    - compile_analyses.py --dir scripts track_fitting
+
 track_fitting:single_tracks:
   extends: .rec_benchmark
   stage: run
+  needs:
+    - ["track_fitting:compile"]
   script:
     - bash benchmarks/track_fitting/single_tracks.sh
       

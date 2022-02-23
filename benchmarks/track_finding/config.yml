@@ -1,5 +1,13 @@
+track_finding:compile:
+  extends: .compile_benchmark
+  stage: compile
+  script:
+    - compile_analyses.py --dir scripts track_finding
+
 track_finding:multiple_tracks:
   extends: .rec_benchmark
+  needs:
+    - ["track_finding:compile"]
   stage: run
   timeout: 24 hours
   script:

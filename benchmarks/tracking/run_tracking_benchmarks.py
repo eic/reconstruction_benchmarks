@@ -40,7 +40,7 @@ option_script = os.path.join(script_dir, 'options', args.options)
 analysis_script = os.path.join(script_dir, 'scripts', 'tracking_performance.py')
 
 gen_file = 'gen_{nametag}_{pmin}_{pmax}.hepmc'.format(**kwargs)
-sim_file = 'sim_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
+sim_file = 'sim_{nametag}_{pmin}_{pmax}.edm4hep.root'.format(**kwargs)
 rec_file = 'rec_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
 
 procs = [p.strip() for p in args.process.split(',')]
@@ -56,8 +56,9 @@ if 'sim' in procs:
             '--particles', args.particles]
     subprocess.run(gen_cmd)
     # simulation
-    sim_cmd = ['npsim',
+    sim_cmd = ['ddsim',
             '--part.minimalKineticEnergy', '1*TeV',
+            '--filter.tracker', 'edep0',
             '--numberOfEvents', '{}'.format(args.nev),
             '--runType', 'batch',
             '--inputFiles', gen_file,
@@ -91,7 +92,7 @@ if 'rec' in procs:
 if 'ana' in procs:
     os.makedirs('results', exist_ok=True)
     ana_cmd = ['python', analysis_script, rec_file,
-               '--mc-collection', 'mcparticles',
+               '--mc-collection', 'MCParticles',
                '--tracking-collection', 'outputTrackParameters',
                '-o', 'results', '-t', args.nametag]
     return_code = subprocess.run(ana_cmd).returncode

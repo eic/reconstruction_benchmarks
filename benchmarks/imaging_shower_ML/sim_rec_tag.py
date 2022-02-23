@@ -34,7 +34,7 @@ for mdir in ['gen_data', 'sim_data', 'rec_data', 'tag_data']:
     os.makedirs(mdir, exist_ok=True)
 
 gen_file = os.path.join('gen_data', '{nametag}_{pmin}_{pmax}.hepmc'.format(**kwargs))
-sim_file = os.path.join('sim_data', '{nametag}_{pmin}_{pmax}.root'.format(**kwargs))
+sim_file = os.path.join('sim_data', '{nametag}_{pmin}_{pmax}.edm4hep.root'.format(**kwargs))
 rec_file = os.path.join('rec_data', '{nametag}_{pmin}_{pmax}.root'.format(**kwargs))
 tag_dir = os.path.join('tag_data', '{nametag}_{pmin}_{pmax}'.format(**kwargs))
 
@@ -52,8 +52,9 @@ if 'sim' in procs:
             '--particles', args.particles]
     subprocess.run(gen_cmd)
     # simulation
-    sim_cmd = ['npsim',
+    sim_cmd = ['ddsim',
             '--part.minimalKineticEnergy', '1*TeV',
+            '--filter.tracker', 'edep0',
             '--numberOfEvents', '{}'.format(args.nev),
             '--runType', 'batch',
             # '--physics.list', args.physics_list,

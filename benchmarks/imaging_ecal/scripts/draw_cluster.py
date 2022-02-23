@@ -148,10 +148,12 @@ if __name__ == '__main__':
     df['eta'] = -np.log(np.tan(df['theta'].values/1000./2.))
 
     # Read all mc particles
-    dfallmcp = get_all_mcp(args.file, args.iev, 'mcparticles')
+    dfallmcp = get_all_mcp(args.file, args.iev, 'MCParticles')
     pdgbase = ROOT.TDatabasePDG()
     # Select decaying particles
-    dftemp = dfallmcp[dfallmcp['g4Parent'] == 1.0]
+    # FIXME g4Parent not in edm4hep
+    #dftemp = dfallmcp[dfallmcp['g4Parent'] == 1.0]
+    dftemp = dfallmcp
     if len(dftemp) > 0:
         dfdecaymcp = dftemp.copy()
         for iptl in [0, len(dfdecaymcp) - 1]:
@@ -169,7 +171,7 @@ if __name__ == '__main__':
         dfdecaymcp['eta'] = -np.log(np.tan(dfdecaymcp['theta'].values/1000./2.))
 
     # truth
-    dfmcp = get_mcp_simple(args.file, args.iev, 'mcparticles').iloc[0]
+    dfmcp = get_mcp_simple(args.file, args.iev, 'MCParticles').iloc[0]
     #pdgbase = ROOT.TDatabasePDG()
     inpart = pdgbase.GetParticle(int(dfmcp['pid']))
     if inpart:

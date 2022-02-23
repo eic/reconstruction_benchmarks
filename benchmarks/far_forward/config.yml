@@ -1,23 +1,26 @@
+far_forward:compile:
+  stage: compile
+  extends: .compile_benchmark
+  script:
+    - compile_analyses.py far_forward
+
 B0_far_forward_protons:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs: ["far_forward:compile"]
   script:
-    - compile_analyses.py far_forward
     - bash benchmarks/far_forward/far_forward_protons.sh
 
 ZDC_far_forward_neutrons:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs: ["far_forward:compile"]
   script:
-    - compile_analyses.py far_forward
     - bash benchmarks/far_forward/run_zdc_neutrons.sh
 
 ZDC_far_forward_photons:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs: ["far_forward:compile"]
   script:
-    - compile_analyses.py far_forward
     - bash benchmarks/far_forward/run_zdc_photons.sh

@@ -63,7 +63,7 @@ if __name__ == '__main__':
     parser.add_argument('-m', '--macros', type=str, default='rootlogon.C', dest='macros',
                          help='root macros to load (accept multiple paths separated by \",\")')
     parser.add_argument('--branch', type=str, default='EcalBarrelImagingHitsReco', help='name of data branch (eic::CalorimeterHitCollection)')
-    parser.add_argument('--truth-branch', type=str, default='mcparticles', help='name of truth mc branch')
+    parser.add_argument('--truth-branch', type=str, default='MCParticles', help='name of truth mc branch')
     parser.add_argument('--edep-max', type=float, default=0., help='maximum edep (GeV) to plot')
     parser.add_argument('--edep-nbins', type=int, default=200, help='number of bins')
     parser.add_argument('--name-tag', type=str, default='test', help='name tag to save the file')
@@ -73,17 +73,17 @@ if __name__ == '__main__':
     os.makedirs(args.outdir, exist_ok=True)
     load_root_macros(args.macros)
 
-    # read data and mcparticles
+    # read data and MCParticles
     rdf = ROOT.RDataFrame("events", args.file)
 
     mc_branch = args.truth_branch
-    dfm = flatten_collection(rdf, mc_branch, ['genStatus', 'pdgID', 'ps.x', 'ps.y', 'ps.z', 'mass'])
+    dfm = flatten_collection(rdf, mc_branch, ['generatorStatus', 'PDG', 'momentum.x', 'momentum.y', 'momentum.z', 'mass'])
     dfm.rename(columns={c: c.replace(mc_branch + '.', '') for c in dfm.columns}, inplace=True)
     # selete incident particles
-    dfm = dfm[dfm['genStatus'].isin([0, 1])]
+    dfm = dfm[dfm['generatorStatus'].isin([0, 1])]
     # NOTE: assumed single particles
     dfm = dfm.groupby('event').first()
-    # p, theta, phi, pT, eta = cartesian_to_polar(*dfm[['ps.x', 'ps.y', 'ps.z']].values.T)
+    # p, theta, phi, pT, eta = cartesian_to_polar(*dfm[['momentum.x', 'momentum.y', 'momentum.z']].values.T)
 
     if args.sim:
         df = flatten_collection(rdf, args.branch, ['energyDeposit'])
@@ -111,12 +111,12 @@ if __name__ == '__main__':
 
     hist_vals, hist_cols = [], []
     pdgbase = ROOT.TDatabasePDG()
-    for pdgid in dfm['pdgID'].unique():
+    for pdgid in dfm['PDG'].unique():
         particle = pdgbase.GetParticle(int(pdgid))
         if not particle:
             print("Unknown pdgcode {}, they are ignored".format(int(pdgid)))
             continue
-        events_indices = dfm[dfm.loc[:, 'pdgID'] == pdgid].index.unique()
+        events_indices = dfm[dfm.loc[:, 'PDG'] == pdgid].index.unique()
         print("{} entries of particle {}".format(len(events_indices), particle.GetName()))
 
         dfe_part = dfe.loc[dfe['event'].isin(events_indices)]

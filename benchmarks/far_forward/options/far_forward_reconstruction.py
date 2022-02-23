@@ -16,7 +16,9 @@ geo_service = GeoSvc("GeoSvc", detectors=[compact_path], OutputLevel=WARNING)
 podioevent = EICDataSvc("EventDataSvc", inputs=input_sims, OutputLevel=WARNING)
 
 from Configurables import PodioInput
-from Configurables import Jug__Digi__UFSDTrackerDigi as TrackerDigi
+
+from Configurables import Jug__Digi__SimTrackerHitsCollector as SimTrackerHitsCollector
+from Configurables import Jug__Digi__SiliconTrackerDigi as TrackerDigi
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerReco
 
 from Configurables import Jug__Reco__TrackerSourceLinker as TrackerSourceLinker
@@ -30,11 +32,23 @@ from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrack
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
 
 sim_colls = [
-    "mcparticles",
-    "B0TrackerHits",
-    "ForwardRomanPotHits",
-    "ForwardOffMTrackerHits"
+    "MCParticles",
+    "B0TrackerHits"
 ]
+
+ffi_romanpot_collections = [
+    "ForwardRomanPotHits1",
+    "ForwardRomanPotHits2"
+]
+
+ffi_offmtracker_collections = [
+    "ForwardOffMTrackerHits1",
+    "ForwardOffMTrackerHits2",
+    "ForwardOffMTrackerHits3",
+    "ForwardOffMTrackerHits4"
+]
+
+sim_colls += ffi_romanpot_collections + ffi_offmtracker_collections
 
 # list of algorithms
 algorithms = []
@@ -44,8 +58,12 @@ podin = PodioInput("PodioReader", collections=sim_colls)
 algorithms.append(podin)
 
 ## Roman pots
+ffi_romanpot_coll = SimTrackerHitsCollector("ffi_romanpot_coll",
+        inputSimTrackerHits = ffi_romanpot_collections,
+        outputSimTrackerHits = "ForwardRomanPotAllHits")
+algorithms.append(ffi_romanpot_coll)
 ffi_romanpot_digi = TrackerDigi("ffi_romanpot_digi",
-        inputHitCollection = "ForwardRomanPotHits",
+        inputHitCollection = ffi_romanpot_coll.outputSimTrackerHits,
         outputHitCollection = "ForwardRomanPotRawHits",
         timeResolution = 8)
 algorithms.append(ffi_romanpot_digi)
@@ -61,8 +79,12 @@ ffi_romanpot_parts = FarForwardParticles("ffi_romanpot_parts",
 algorithms.append(ffi_romanpot_parts)
 
 ## Off momentum tracker
+ffi_offmtracker_coll = SimTrackerHitsCollector("ffi_offmtracker_coll",
+        inputSimTrackerHits = ffi_offmtracker_collections,
+        outputSimTrackerHits = "ForwardOffMTrackerAllHits")
+algorithms.append(ffi_offmtracker_coll)
 ffi_offmtracker_digi = TrackerDigi("ffi_offmtracker_digi",
-        inputHitCollection = "ForwardOffMTrackerHits",
+        inputHitCollection = ffi_offmtracker_coll.outputSimTrackerHits,
         outputHitCollection = "ForwardOffMTrackerRawHits",
         timeResolution = 8)
 algorithms.append(ffi_offmtracker_digi)
@@ -98,7 +120,7 @@ algorithms.append(sourcelinker)
 
 ## Track param init
 truth_trk_init = TrackParamTruthInit("truth_trk_init",
-        inputMCParticles="mcparticles",
+        inputMCParticles="MCParticles",
         outputInitialTrackParameters="InitTrackParams",
         OutputLevel=INFO)
 algorithms.append(truth_trk_init)
@@ -127,7 +149,7 @@ podout.outputCommands = [
     "drop trajectories",
     "drop outputSourceLinks",
     "drop outputInitialTrackParameters",
-    "keep mcparticles",
+    "keep MCParticles",
 ]
 algorithms.append(podout)
 

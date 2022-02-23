@@ -58,7 +58,7 @@ if args.run_type not in default_type:
 opt_scripts, ana_scripts, collections = default_type[args.run_type]
 
 gen_file = 'gen_{nametag}_{pmin}_{pmax}.hepmc'.format(**kwargs)
-sim_file = 'sim_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
+sim_file = 'sim_{nametag}_{pmin}_{pmax}.edm4hep.root'.format(**kwargs)
 rec_file = 'rec_{nametag}_{pmin}_{pmax}.root'.format(**kwargs)
 
 procs = [p.strip() for p in args.process.split(',')]
@@ -74,9 +74,10 @@ if 'sim' in procs:
             '--particles', args.particles]
     subprocess.run(gen_cmd)
     # simulation
-    sim_cmd = ['npsim',
+    sim_cmd = ['ddsim',
             '--part.minimalKineticEnergy', '1*TeV',
             '--numberOfEvents', '{}'.format(args.nev),
+            '--filter.tracker', 'edep0',
             '--runType', 'batch',
             '--inputFiles', gen_file,
             '--outputFile', sim_file,

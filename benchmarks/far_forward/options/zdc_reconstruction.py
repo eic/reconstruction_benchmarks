@@ -14,7 +14,7 @@ from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 kwargs = dict()
 
 # input arguments through environment variables
-kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '../atheta/zdc_photons.root')
+kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '../atheta/zdc_photons.edm4hep.root')
 kwargs['output'] = os.environ.get('JUGGLER_REC_FILE', 'rec_zdc_photons.root')
 kwargs['compact'] = os.environ.get('DETECTOR_COMPACT_PATH', '../atheta/athena.xml')
 kwargs['nev'] = int(os.environ.get('JUGGLER_N_EVENTS', 100))
@@ -30,7 +30,7 @@ geo_service = GeoSvc('GeoSvc', detectors=kwargs['compact'].split(','), OutputLev
 podioevent = EICDataSvc('EventDataSvc', inputs=kwargs['input'].split(','), OutputLevel=DEBUG)
 
 sim_colls = [
-    'mcparticles',
+    'MCParticles',
     'ZDCEcalHits',
     'ZDCHcalHits'
 ]
@@ -70,10 +70,8 @@ WSciFi_cl = IslandCluster('WSciFi_cl',
         splitCluster=True)
 
 WSciFi_clreco = RecoCoG('WSciFi_clreco',
-        inputHitCollection=WSciFi_cl.inputHitCollection,
         inputProtoClusterCollection = WSciFi_cl.outputProtoClusterCollection,
         outputClusterCollection='ZDCEcalClusters',
-        mcHits="ZDCEcalHits",
         logWeightBase=3.6)
 
 PbSci_cl = IslandCluster('PbSci_cl',
@@ -85,10 +83,8 @@ PbSci_cl = IslandCluster('PbSci_cl',
         splitCluster=False)
 
 PbSci_clreco = RecoCoG('PbSci_clreco',
-        inputHitCollection=PbSci_cl.inputHitCollection,
         inputProtoClusterCollection = PbSci_cl.outputProtoClusterCollection,
         outputClusterCollection='ZDCHcalClusters',
-        mcHits="ZDCHcalHits",
         logWeightBase=3.6,
         samplingFraction=kwargs['PbSci_sf'])
 

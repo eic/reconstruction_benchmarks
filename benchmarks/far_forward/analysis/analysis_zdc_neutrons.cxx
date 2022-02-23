@@ -8,8 +8,8 @@
 #include <iostream>
 #include <vector>
 
-#include "dd4pod/Geant4ParticleCollection.h"
-#include "dd4pod/CalorimeterHitCollection.h"
+#include "edm4hep/MCParticleCollection.h"
+#include "edm4hep/SimCalorimeterHitCollection.h"
 
 #include "TCanvas.h"
 #include "TStyle.h"
@@ -30,7 +30,7 @@ R__LOAD_LIBRARY(libDD4pod.so)
 
 using ROOT::RDataFrame;
 
-void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.root")
+void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.edm4hep.root")
 {
   // Setting for graphs
   TStyle* kStyle = new TStyle("kStyle","Kim's Style");
@@ -67,38 +67,39 @@ void analysis_zdc_neutrons(const char* input_fname = "sim_zdc_uniform_neutron.ro
   ROOT::RDataFrame d0("events", input_fname);
 
   // Thrown Energy [GeV]
-  auto Ethr = [](const std::vector<dd4pod::Geant4ParticleData> & input) {
+  auto Ethr = [](const std::vector<edm4hep::MCParticleData> & input) {
     auto p = input[2];
-    auto energy = TMath::Sqrt(p.ps.x * p.ps.x + p.ps.y * p.ps.y + p.ps.z * p.ps.z + p.mass * p.mass);
+    auto energy = TMath::Sqrt(p.momentum.x * p.momentum.x + p.momentum.y * p.momentum.y + p.momentum.z * p.momentum.z + p.mass * p.mass);
     return energy;
   };
 
   // Theta [mrad]
-  auto Thetathr = [](const std::vector<dd4pod::Geant4ParticleData> & input) {
+  auto Thetathr = [](const std::vector<edm4hep::MCParticleData> & input) {
     auto p = input[2];
-    auto theta = p.ps.theta();
+    auto theta = std::atan2(std::hypot(p.momentum.x, p.momentum.y), p.momentum.z);
     return theta*1000.0;
   };
 
   // Phi [rad]
-  auto Phithr = [](const std::vector<dd4pod::Geant4ParticleData> & input) {
+  auto Phithr = [](const std::vector<edm4hep::MCParticleData> & input) {
     auto p = input[2];
-    auto phi = p.ps.phi();
+    auto phi = std::atan2(p.momentum.y, p.momentum.x);
     return phi;
   };
   
   // Eta
-  auto Etathr = [](const std::vector<dd4pod::Geant4ParticleData> & input) {
+  auto Etathr = [](const std::vector<edm4hep::MCParticleData> & input) {
     auto p = input[2];
-    auto eta = p.ps.eta();
+    auto theta = std::atan2(std::hypot(p.momentum.x, p.momentum.y), p.momentum.z);
+    auto eta = -std::log(std::tan(theta/2));
     return eta;
   };  
 
   // Define variables
-  auto d1 = d0.Define("Ethr",      Ethr,     {"mcparticles"})
-              .Define("Thetathr",  Thetathr, {"mcparticles"})
-              .Define("Phithr",    Phithr,   {"mcparticles"})
-	      .Define("Etathr",    Etathr,   {"mcparticles"})
+  auto d1 = d0.Define("Ethr",      Ethr,     {"MCParticles"})
+              .Define("Thetathr",  Thetathr, {"MCParticles"})
+              .Define("Phithr",    Phithr,   {"MCParticles"})
+	      .Define("Etathr",    Etathr,   {"MCParticles"})
 	      ;
 
   // Define Histograms

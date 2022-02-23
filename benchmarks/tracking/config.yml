@@ -1,36 +1,45 @@
+tracking_compile:
+  extends: .compile_benchmark
+  stage: compile
+  script:
+    - compile_analyses.py --dir scripts tracking
+
 tracking_central_electrons:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs:
+    - ["tracking_compile"]
   script:
     - bash benchmarks/tracking/central_electrons.sh
-      #allow_failure: true
       
 multiple_tracks:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs:
+    - ["tracking_compile"]
   script:
     - bash benchmarks/tracking/multiple_tracks.sh
 
 tracking_central_pions:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs:
+    - ["tracking_compile"]
   script:
     - bash benchmarks/tracking/central_pions.sh
-      #allow_failure: true
 
 tracking_truth_init_electrons:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs:
+    - ["tracking_compile"]
   script:
     - python benchmarks/tracking/run_tracking_benchmarks.py --nametag=truth_electron --particle=electron --etamin=-4 --etamax=4 -n 150
 
 tracking_truth_init_pions:
   extends: .rec_benchmark
   stage: run
-  timeout: 24 hours
+  needs:
+    - ["tracking_compile"]
   script:
     - python benchmarks/tracking/run_tracking_benchmarks.py --nametag=truth_pion --particle=pion+ --etamin=-4 --etamax=4 -n 150
