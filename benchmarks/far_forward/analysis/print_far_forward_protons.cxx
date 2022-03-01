@@ -25,16 +25,16 @@ int print_far_forward_protons(const char* fname = "topside/rec_far_forward_proto
 
   auto d1 = df0.Display(
       {
-        "ForwardRomanPotParticles.p.x",
-        "ForwardRomanPotParticles.p.y",
-        "ForwardRomanPotParticles.p.z"
+        "ForwardRomanPotParticles.momentum.x",
+        "ForwardRomanPotParticles.momentum.y",
+        "ForwardRomanPotParticles.momentum.z"
       }
     );
   auto d2 = df0.Display(
       {
-        "ForwardOffMTrackerParticles.p.x",
-        "ForwardOffMTrackerParticles.p.y",
-        "ForwardOffMTrackerParticles.p.z"
+        "ForwardOffMTrackerParticles.momentum.x",
+        "ForwardOffMTrackerParticles.momentum.y",
+        "ForwardOffMTrackerParticles.momentum.z"
       }
     );
 
