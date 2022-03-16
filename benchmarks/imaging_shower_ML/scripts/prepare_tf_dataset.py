@@ -145,7 +145,8 @@ if __name__ == '__main__':
 
     event_ids = df['event'].unique()
     data = df.set_index('event')[featcols].clip(0, 1).values.reshape([len(event_ids)] + dshape)
-    tags = dfm.loc[event_ids, ['pdgID', 'p', 'pT', 'eta', 'phi', 'mass']]
+
+    tags = dfm.loc[event_ids, ['PDG', 'p', 'pT', 'eta', 'phi', 'mass']]
     # also save Edep per layers
     # merge the sandwich layers
     df['layer'] = df['layer'] % 100

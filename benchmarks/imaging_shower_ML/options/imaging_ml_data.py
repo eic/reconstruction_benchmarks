@@ -60,13 +60,13 @@ becal_img_reco = CalHitReco('becal_img_reco',
         **becal_img_daq)
 
 becal_img_merger = MLDataMerger('becal_img_merger',
-        inputHitCollection=becal_img_reco.outputHitCollection,
-        outputHitCollection='EcalBarrelImagingHitsSeg',
+        inputHits=becal_img_reco.outputHitCollection,
+        outputHits='EcalBarrelImagingHitsSeg',
         etaSize=0.001,
         phiSize=0.001)
 
 becal_img_sorter = MLDataSorter('becal_img_sorter',
-        inputHitCollection=becal_img_merger.outputHitCollection,
+        inputHitCollection=becal_img_merger.outputHits,
         outputHitCollection='EcalBarrelImagingHitsML',
         numberOfLayers=kwargs['img_nlayers'],
         numberOfHits=kwargs['nhits'])
@@ -117,11 +117,13 @@ becal_scfi_sorter = MLDataSorter('becal_scfi_sorter',
 
 # combine layers
 becal_combiner = MLDataCombiner('becal_combiner',
-        inputHitCollection1=becal_img_sorter.outputHitCollection,
-        inputHitCollection2=becal_scfi_sorter.outputHitCollection,
-        outputHitCollection='EcalBarrelHitsCombinedML',
+        inputHits1=becal_img_sorter.outputHitCollection,
+        inputHits2=becal_scfi_sorter.outputHitCollection,
+        outputHits='EcalBarrelHitsCombinedML',
         layerIncrement=100,
         rule=kwargs['combine'])
+
+        
 
 podout.outputCommands = [
 #        'keep *',
