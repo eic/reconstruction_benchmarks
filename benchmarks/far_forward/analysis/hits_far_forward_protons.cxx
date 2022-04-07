@@ -9,7 +9,6 @@
 #include <iostream>
 
 R__LOAD_LIBRARY(libeicd.so)
-R__LOAD_LIBRARY(libDD4pod.so)
 #include "edm4hep/SimTrackerHitCollection.h"
 #include "edm4hep/SimTrackerHitData.h"
 #include "edm4hep/MCParticleCollection.h"

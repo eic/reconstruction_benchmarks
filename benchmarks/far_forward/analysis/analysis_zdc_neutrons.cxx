@@ -22,7 +22,6 @@
 #include "TVector3.h"
 
 R__LOAD_LIBRARY(libeicd.so)
-R__LOAD_LIBRARY(libDD4pod.so)
 #include "fmt/core.h"
 #include "DD4hep/Detector.h"
 #include "DDG4/Geant4Data.h"
