@@ -89,7 +89,7 @@ echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 
 # Generate the input events
 python benchmarks/imaging_ecal/scripts/gen_particles.py ${JUGGLER_GEN_FILE} -n ${JUGGLER_N_EVENTS}\
-    --angmin 5 --angmax 175 --phmin 0 --phmax 360 --pmin ${FULL_CAL_PMIN} --pmax ${FULL_CAL_PMAX}\
+    --angmin 10 --angmax 10.1 --phmin 270 --phmax 270.1 --pmin ${FULL_CAL_PMIN} --pmax ${FULL_CAL_PMAX}\
     --particles="${particle}"
 
 if [[ "$?" -ne "0" ]] ; then
@@ -129,9 +129,9 @@ fi
 
 # Run analysis scripts
 FULL_CAL_SCRIPT_DIR=benchmarks/clustering/scripts
-python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results \
-    --collections "EcalEndcapNClusters, EcalEndcapPClusters, EcalBarrelImagingClusters,
-                   HcalEndcapNClusters, HcalEndcapPClusters, HcalBarrelClusters"
+#python ${FULL_CAL_SCRIPT_DIR}/cluster_plots.py ${JUGGLER_SIM_FILE} ${JUGGLER_REC_FILE} -o results \
+#    --collections "EcalEndcapNClusters, EcalEndcapPClusters, EcalBarrelImagingClusters,
+#                   HcalEndcapNClusters, HcalEndcapPClusters, HcalBarrelClusters"
 
 root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
 if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
@@ -140,4 +140,3 @@ if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
     cp ${JUGGLER_REC_FILE} results/.
   fi
 fi
-

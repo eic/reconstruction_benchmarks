@@ -23,10 +23,10 @@ cb_ecal_sf = float(calib_data['sampling_fraction_img'])
 scifi_barrel_sf = float(calib_data['sampling_fraction_scfi'])
 
 # get sampling fractions from system environment variable, 1.0 by default
-ci_ecal_sf = float(os.environ.get("CI_ECAL_SAMP_FRAC", 0.253))
-cb_hcal_sf = float(os.environ.get("CB_HCAL_SAMP_FRAC", 0.038))
-ci_hcal_sf = float(os.environ.get("CI_HCAL_SAMP_FRAC", 0.025))
-ce_hcal_sf = float(os.environ.get("CE_HCAL_SAMP_FRAC", 0.025))
+ci_ecal_sf = float(os.environ.get("CI_ECAL_SAMP_FRAC", 1.0))
+cb_hcal_sf = float(os.environ.get("CB_HCAL_SAMP_FRAC", 1.0))
+ci_hcal_sf = float(os.environ.get("CI_HCAL_SAMP_FRAC", 1.0))
+ce_hcal_sf = float(os.environ.get("CE_HCAL_SAMP_FRAC", 1.0))
 
 # input and output
 input_sims = [f.strip() for f in str.split(os.environ["JUGGLER_SIM_FILE"], ",") if f.strip()]
@@ -107,7 +107,7 @@ ce_ecal_clreco = RecoCoG("ce_ecal_clreco",
 
 # Endcap Sampling Ecal
 ci_ecal_daq = dict(
-        dynamicRangeADC=50.*MeV,
+        dynamicRangeADC=500.*MeV,
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=10)
@@ -188,7 +188,7 @@ cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
 #Central ECAL SciFi
 # use the same daq_setting for digi/reco pair
 scfi_barrel_daq = dict(
-        dynamicRangeADC=50.*MeV,
+        dynamicRangeADC=200.*MeV,
         capacityADC=32768,
         pedestalMean=400,
         pedestalSigma=10)
@@ -276,7 +276,7 @@ cb_hcal_clreco = RecoCoG("cb_hcal_clreco",
 
 # Hcal Hadron Endcap
 ci_hcal_daq = dict(
-         dynamicRangeADC=50.*MeV,
+         dynamicRangeADC=200.*MeV,
          capacityADC=32768,
          pedestalMean=400,
          pedestalSigma=10)

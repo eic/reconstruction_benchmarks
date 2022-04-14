@@ -1,0 +1,12 @@
+{
+    "electron": {
+        "particle_name": "electron",
+        "sampling_fraction": 0.10561563553462933,
+        "sampling_fraction_error": 0.0001388559568097003,
+        "sampling_fraction_error_img": 7.409535059249471e-05,
+        "sampling_fraction_error_scfi": 0.00012517864165288684,
+        "sampling_fraction_img": 0.006070300214810672,
+        "sampling_fraction_scfi": 0.09952311824056628,
+        "thrown_energy": 5.000000028019361
+    }
+}
