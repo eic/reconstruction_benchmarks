@@ -55,12 +55,19 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 sim_coll = [
     "MCParticles",
     "EcalEndcapNHits",
+    "EcalEndcapNHitsContributions",
     "EcalEndcapPHits",
+    "EcalEndcapPHitsContributions",
     "EcalBarrelHits",
+    "EcalBarrelHitsContributions",
     "EcalBarrelScFiHits",
+    "EcalBarrelScFiHitsContributions",
     "HcalBarrelHits",
+    "HcalBarrelHitsContributions",
     "HcalEndcapPHits",
+    "HcalEndcapPHitsContributions",
     "HcalEndcapNHits",
+    "HcalEndcapNHitsContributions",
 ]
 
 # input and output

@@ -33,6 +33,7 @@ from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 sim_coll = [
     "MCParticles",
     "EcalEndcapNHits",
+    "EcalEndcapNHitsContributions",
 ]
 
 # input and output

@@ -32,7 +32,9 @@ podioevent = EICDataSvc('EventDataSvc', inputs=kwargs['input'].split(','), Outpu
 sim_colls = [
     'MCParticles',
     'ZDCEcalHits',
-    'ZDCHcalHits'
+    'ZDCEcalHitsContributions',
+    'ZDCHcalHits',
+    'ZDCHcalHitsContributions',
 ]
 
 podin = PodioInput('PodioReader', collections=sim_colls, OutputLevel=DEBUG)
