@@ -1,4 +1,5 @@
 import os
+import sys
 from pyHepMC3 import HepMC3 as hm
 import numpy as np
 import argparse
