@@ -142,13 +142,14 @@ for iev in "${ADDR[@]}"; do
     fi
 done
 
-python ${CB_EMCAL_SCRIPT_DIR}/energy_profile.py \
-    ${CB_EMCAL_REC_FILE} --type=EM --energy=${CB_EMCAL_ENERGY} -o results/${particle} \
-    --save=results/profile.csv --color=royalblue
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running analysis script: energy_profile"
-  exit 1
-fi
+# FIXME energy_profile disabled due to change in layer encoding, needs work
+#python ${CB_EMCAL_SCRIPT_DIR}/energy_profile.py \
+#    ${CB_EMCAL_REC_FILE} --type=EM --energy=${CB_EMCAL_ENERGY} -o results/${particle} \
+#    --save=results/profile.csv --color=royalblue
+#if [[ "$?" -ne "0" ]] ; then
+#  echo "ERROR running analysis script: energy_profile"
+#  exit 1
+#fi
 
 root_filesize=$(stat --format=%s "${CB_EMCAL_REC_FILE}")
 if [[ "${CB_EMCAL_NUMEV}" -lt "500" ]] ; then

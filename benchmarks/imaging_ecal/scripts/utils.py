@@ -126,8 +126,8 @@ def get_hits_data(path, evnums=None, branch='RecoEcalBarreImaginglHits'):
             continue
 
         events.GetEntry(iev)
-        for hit in getattr(events, branch):
-            dbuf[idb] = (iev, hit.ID.value, hit.layer, hit.position.x, hit.position.y,
+        for ihit, hit in enumerate(getattr(events, branch)):
+            dbuf[idb] = (iev, ihit, hit.layer, hit.position.x, hit.position.y,
                     hit.position.z, hit.energy*1000.)
             idb += 1
 
@@ -152,8 +152,8 @@ def get_layers_data(path, evnums=None, branch="EcalBarrelImagingClustersLayers")
             continue
 
         events.GetEntry(iev)
-        for layer in getattr(events, branch):
-            dbuf[idb] = (iev, layer.clusterID.value, layer.layer,
+        for icl, layer in enumerate(getattr(events, branch)):
+            dbuf[idb] = (iev, icl, layer.layer,
                          layer.position.x, layer.position.y, layer.position.z,
                          layer.energy*1000.)
             idb += 1

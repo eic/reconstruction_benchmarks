@@ -153,7 +153,7 @@ if __name__ == '__main__':
         # gif frames
         fig.savefig('ltmp.png')
         plt.close(fig)
-        frames.append(imageio.imread('ltmp.png'))
+        frames.append(imageio.v2.imread('ltmp.png'))
     pdf.close()
     os.remove('ltmp.png')
 
@@ -191,7 +191,7 @@ if __name__ == '__main__':
         # gif frames
         fig.savefig('ltmp.png')
         plt.close(fig)
-        frames.append(imageio.imread('ltmp.png'))
+        frames.append(imageio.v2.imread('ltmp.png'))
     pdf.close()
     os.remove('ltmp.png')
 
