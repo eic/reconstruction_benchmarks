@@ -1,6 +1,6 @@
 //////////////////////////////////////////////////////////////
 // ZDC detector
-// Single Neutron dataset
+// Single Particle dataset
 // J. Kim 09/2021
 //////////////////////////////////////////////////////////////
 #include "HepMC3/GenEvent.h"
@@ -14,10 +14,12 @@
 #include <math.h>
 #include <random>
 #include <TRandom.h>
+#include <Math/Vector3D.h>
+#include <Math/RotationY.h>
 
 using namespace HepMC3;
 
-void gen_zdc_photons(int n_events = 1e6, double e_start = 20.0, double e_end = 140.0, const char* out_fname = "zdc_photon.hepmc") {
+void gen_zdc_particles(int n_events = 1e6, std::string particle = "neutron", double p_start = 20.0, double p_end = 140.0, const std::string& out_fname = "zdc_neutron.hepmc") {
   WriterAscii hepmc_output(out_fname);
   int events_parsed = 0;
   GenEvent evt(Units::GEV, Units::MM);
@@ -25,9 +27,12 @@ void gen_zdc_photons(int n_events = 1e6, double e_start = 20.0, double e_end = 1
   // Random number generator
   TRandom* r1 = new TRandom();
 
+  // Set crossing angle [rad]
+  double crossing_angle = -0.025;
+
   // Set polar angle range [rad]
   double theta_min = 0.0;
-  double theta_max = 0.004;
+  double theta_max = 0.015;
 
   for (events_parsed = 0; events_parsed < n_events; events_parsed++) {
     // FourVector(px,py,pz,e,pdgid,status)
@@ -38,22 +43,34 @@ void gen_zdc_photons(int n_events = 1e6, double e_start = 20.0, double e_end = 1
     GenParticlePtr p2 = std::make_shared<GenParticle>(FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
 
     // Define momentum
-    Double_t p        = r1->Uniform(e_start, e_end);
+    Double_t p_mag    = r1->Uniform(p_start, p_end);
     Double_t phi      = r1->Uniform(0.0, 2.0 * M_PI);
     Double_t theta    = acos(r1->Uniform(cos(theta_max), cos(theta_min)));
-    Double_t px       = p * std::cos(phi) * std::sin(theta);
-    Double_t py       = p * std::sin(phi) * std::sin(theta);
-    Double_t pz       = p * std::cos(theta);
+    Double_t p0_x     = p_mag * std::cos(phi) * std::sin(theta);
+    Double_t p0_y     = p_mag * std::sin(phi) * std::sin(theta);
+    Double_t p0_z     = p_mag * std::cos(theta);
 
-    // Rotate the vector in Y by crossing angle -25 mrad when particles are being generated
-    //ROOT::Math::XYZVector p0 = {px,py,pz};
-    //ROOT::Math::RotationY r(-0.025);
-    //auto p_rot = r*p0;
+    // Rotate the vector in Y by crossing angle when particles are being generated
+    ROOT::Math::XYZVector p0{p0_x, p0_y, p0_z};
+    ROOT::Math::RotationY r(crossing_angle);
+    auto p = r * p0;
+    auto px = p.X();
+    auto py = p.Y();
+    auto pz = p.Z();
 
     // FourVector(px,py,pz,e,pdgid,status)
     // status - type 1 is final state
-    // pdgid 22 - photon
-    GenParticlePtr p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, sqrt(p * p)), 22, 1);
+    // pdgid 22 - photon massless
+    // pdgid 2112 - neutron 939.565 MeV/c^2
+    GenParticlePtr p3;
+    if (particle == "neutron") {
+      p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, std::hypot(p_mag, 0.939565)), 2112, 1);
+    } else if (particle == "photon") {
+      p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, p_mag), 22, 1);
+    } else {
+      std::cout << "Particle type " << particle << " not recognized!" << std::endl;
+      exit(-1);
+    }
 
     // Create vertex
     GenVertexPtr v1 = std::make_shared<GenVertex>();

@@ -1,12 +1,14 @@
 #!/bin/bash
 
 function print_the_help {
-  echo "USAGE: ${0} [--rec-only]  "
+  echo "USAGE: ${0} [--rec-only] [--ana-only] [--particle=neutron] "
   echo "  OPTIONS: "
   echo "            --rec-only   only run gaudi reconstruction part"
+  echo "            --ana-only   only run analysis macros part"
   exit 
 }
 
+PARTICLE="neutron"
 REC_ONLY=
 ANALYSIS_ONLY=
 
@@ -26,6 +28,11 @@ do
       ;;
     --ana-only)
       ANALYSIS_ONLY=1
+      shift # past value
+      ;;
+    --particle)
+      PARTICLE="$2"
+      shift # past argument
       shift # past value
       ;;
     *)    # unknown option
@@ -69,11 +76,14 @@ fi
 
 export DETECTOR_COMPACT_PATH=${DETECTOR_PATH}/${JUGGLER_DETECTOR_CONFIG}.xml
 
-export JUGGLER_FILE_NAME_TAG="zdc_neutrons"
+export JUGGLER_FILE_NAME_TAG="zdc_${PARTICLE}"
 export JUGGLER_GEN_FILE="${JUGGLER_FILE_NAME_TAG}.hepmc"
 
 export JUGGLER_SIM_FILE="sim_${JUGGLER_FILE_NAME_TAG}.edm4hep.root"
 export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
+
+export RESULTS_PATH="results/far_forward/zdc/${PARTICLE}"
+mkdir -p ${RESULTS_PATH}
 
 echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
 echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
@@ -81,7 +91,7 @@ echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 if [[ -z "${REC_ONLY}" && -z "${ANALYSIS_ONLY}" ]] ;
 then
   echo "Generating input events"
-  root -b -q "benchmarks/far_forward/analysis/gen_zdc_neutrons.cxx(${JUGGLER_N_EVENTS}, ${E_start}, ${E_end}, \"${JUGGLER_FILE_NAME_TAG}.hepmc\")"
+  root -b -q "benchmarks/far_forward/analysis/gen_zdc_particles.cxx(${JUGGLER_N_EVENTS}, \"${PARTICLE}\", ${E_start}, ${E_end}, \"${JUGGLER_FILE_NAME_TAG}.hepmc\")"
   if [[ "$?" -ne "0" ]] ; then
     echo "ERROR running script: generating input events"
     exit 1
@@ -113,11 +123,10 @@ then
   fi
 fi
 
-mkdir -p results/far_forward
-mkdir -p results/far_forward/zdc
+rootls -t ${JUGGLER_REC_FILE}
 
 echo "Running analysis root scripts"
-root -b -q "benchmarks/far_forward/analysis/analysis_zdc_neutrons.cxx+(\"${JUGGLER_REC_FILE}\")"
+root -b -q "benchmarks/far_forward/analysis/analysis_zdc_particles.cxx+(\"${JUGGLER_REC_FILE}\", \"${RESULTS_PATH}\")"
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running root analysis script"
   exit 1
@@ -131,4 +140,3 @@ if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
     cp ${JUGGLER_REC_FILE} results/far_forward/zdc/.
   fi
 fi
-

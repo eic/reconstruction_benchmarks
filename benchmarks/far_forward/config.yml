@@ -11,16 +11,20 @@ B0_far_forward_protons:
   script:
     - bash benchmarks/far_forward/far_forward_protons.sh
 
-ZDC_far_forward_neutrons:
+ZDC_far_forward:
   extends: .rec_benchmark
   stage: run
   needs: ["far_forward:compile"]
   script:
-    - bash benchmarks/far_forward/run_zdc_neutrons.sh
+    - bash benchmarks/far_forward/run_zdc.sh --particle $PARTICLE
+  parallel:
+    matrix:
+      - PARTICLE: ["neutron", "photon"]
 
-ZDC_far_forward_photons:
-  extends: .rec_benchmark
-  stage: run
-  needs: ["far_forward:compile"]
+far_forward:collect:
+  stage: collect
+  needs:
+    - ["B0_far_forward_protons", "ZDC_far_forward"]
   script:
-    - bash benchmarks/far_forward/run_zdc_photons.sh
+    - echo "Done collecting artifacts."
+
