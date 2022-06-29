@@ -86,6 +86,7 @@ imcalcluster = ImagingTopoCluster('imcal_cluster',
         localDistXY=[2.*mm, 2*mm],
         layerDistEtaPhi=[10*mrad, 10*mrad],
         neighbourLayersRange=2,
+        minClusterEdep= 0.5*MeV/kwargs['img_sf'],
         sectorDist=3.*cm)
 clusterreco = ImagingClusterReco('imcal_clreco',
         #OutputLevel=DEBUG,
