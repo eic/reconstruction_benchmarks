@@ -127,18 +127,21 @@ for iev in "${ADDR[@]}"; do
         continue
     fi
 
-    python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster_layers.py \
-        ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=1.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
-    if [[ "$?" -ne "0" ]] ; then
-      echo "ERROR running analysis script: draw_cluster_layers"
-      exit 1
-    fi
+    if [[ ${JUGGLER_DETECTOR} =~ athena
+       || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster_layers.py \
+          ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=1.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
+      if [[ "$?" -ne "0" ]] ; then
+        echo "ERROR running analysis script: draw_cluster_layers"
+        exit 1
+      fi
 
-    python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster.py \
-        ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=2.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
-    if [[ "$?" -ne "0" ]] ; then
-      echo "ERROR running analysis script: draw_cluster"
-      exit 1
+      python ${CB_EMCAL_SCRIPT_DIR}/draw_cluster.py \
+          ${CB_EMCAL_REC_FILE} -e ${iev} --topo-size=2.0 --compact=${CB_EMCAL_COMPACT_PATH} -o results/${particle}
+      if [[ "$?" -ne "0" ]] ; then
+        echo "ERROR running analysis script: draw_cluster"
+        exit 1
+      fi
     fi
 done
 

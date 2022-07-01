@@ -110,7 +110,7 @@ def get_all_mcp(path, evnums=None, branch='MCParticles'):
     return pd.DataFrame(data=dbuf[:idb], columns=['event', 'px', 'py', 'pz', 'pid', 'status', 'vex', 'vey', 'vez'])
 
 # read hits data from root file
-def get_hits_data(path, evnums=None, branch='RecoEcalBarreImaginglHits'):
+def get_hits_data(path, evnums=None, branch='RecoEcalBarrelImaginglHits'):
     f = ROOT.TFile(path)
     events = f.events
     if evnums is None:
