@@ -5,8 +5,8 @@ ml_shower:tagging_epimuphka_100:
     - pwd
     - ls -l
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epimuphka_100 -n 100 --particles "electron,pion-,muon,photon,kaon-" --pmin 0.5 --pmax 10
       fi
 
@@ -17,8 +17,8 @@ ml_shower:tagging_epimuphka:
   script:
     - ls -hal
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epimuphka -n 10000 --particles "electron,pion-,muon,photon,kaon-" --pmin 0.5 --pmax 10
       fi
 
@@ -28,8 +28,8 @@ ml_shower:tagging_e:
   stage: benchmarks1
   script:
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_e -n 100 --particles "electron" --pmin 0.5 --pmax 10
       fi
 
@@ -39,8 +39,8 @@ ml_shower:tagging_pi:
   stage: benchmarks1
   script:
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_pi -n 100  --particles "pion-" --pmin 0.5 --pmax 10
       fi
 
@@ -51,8 +51,8 @@ ml_shower:training_100:
   script:
     - python3 -m pip install tensorflow particle
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/scripts/ml_training.py -t imcal_epimuphka_100 --pmin 0.5 --pmax 10
       fi
 
@@ -64,8 +64,8 @@ ml_shower:training:
   script:
     - python3 -m pip install tensorflow particle
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         python3 benchmarks/imaging_shower_ML/scripts/ml_training.py -t imcal_epimuphka --pmin 0.5 --pmax 10
       fi
 

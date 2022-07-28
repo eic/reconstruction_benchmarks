@@ -12,9 +12,9 @@ from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 
-detector_name = str(os.environ.get("JUGGLER_DETECTOR", "athena"))
-detector_config = str(os.environ.get("JUGGLER_DETECTOR_CONFIG", detector_name))
-detector_version = str(os.environ.get("JUGGLER_DETECTOR_VERSION", "master"))
+detector_name = str(os.environ.get("DETECTOR", "athena"))
+detector_config = str(os.environ.get("DETECTOR_CONFIG", detector_name))
+detector_version = str(os.environ.get("DETECTOR_VERSION", "master"))
 
 detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 

@@ -15,9 +15,9 @@ from Configurables import Jug__Reco__ImagingPixelReco as ImagingPixelReco
 from Configurables import Jug__Reco__ImagingTopoCluster as ImagingTopoCluster
 from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 
-detector_name = str(os.environ.get("JUGGLER_DETECTOR", "athena"))
-detector_config = str(os.environ.get("JUGGLER_DETECTOR_CONFIG", detector_name))
-detector_version = str(os.environ.get("JUGGLER_DETECTOR_VERSION", "master"))
+detector_name = str(os.environ.get("DETECTOR", "athena"))
+detector_config = str(os.environ.get("DETECTOR_CONFIG", detector_name))
+detector_version = str(os.environ.get("DETECTOR_VERSION", "master"))
 
 detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 

@@ -45,7 +45,7 @@ imaging_ecal_pion_rejection:bench:
     - ls -lhtR
     - compile_analyses.py imaging_ecal
     - |
-      if [[ ${JUGGLER_DETECTOR} =~ athena
-         || ${JUGGLER_DETECTOR} =~ ecce && ${JUGGLER_DETECTOR_CONFIG} =~ imaging ]] ; then
+      if [[ ${DETECTOR} =~ athena
+         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
         root -b -q benchmarks/imaging_ecal/analysis/emcal_barrel_pion_rejection_analysis.cxx+
       fi
