@@ -54,13 +54,13 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 # branches needed from simulation root file
 sim_coll = [
     "MCParticles",
-    "EcalEndcapNHits",
-    "EcalEndcapPHits",
-    "EcalBarrelHits",
-    "EcalBarrelScFiHits",
-    "HcalBarrelHits",
-    "HcalEndcapPHits",
-    "HcalEndcapNHits",
+    # "EcalEndcapNHits",
+    # "EcalEndcapPHits",
+    # "EcalBarrelHits",
+    # "EcalBarrelScFiHits",
+    # "HcalBarrelHits",
+    "HcalEndcapPHits"
+    # "HcalEndcapNHits",
 ]
 
 # input and output
@@ -359,10 +359,10 @@ podout.outputCommands = ['drop *',
 
 ApplicationMgr(
     TopAlg = [podin,
-              ce_ecal_digi, ce_ecal_reco, ce_ecal_cl, ce_ecal_clreco,
-              ci_ecal_digi, ci_ecal_reco, ci_ecal_merger, ci_ecal_cl, ci_ecal_clreco,
-              cb_ecal_digi, cb_ecal_reco, cb_ecal_cl, cb_ecal_clreco,
-              scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_cl, scfi_barrel_clreco,
+              # ce_ecal_digi, ce_ecal_reco, ce_ecal_cl, ce_ecal_clreco,
+              # ci_ecal_digi, ci_ecal_reco, ci_ecal_merger, ci_ecal_cl, ci_ecal_clreco,
+              # cb_ecal_digi, cb_ecal_reco, cb_ecal_cl, cb_ecal_clreco,
+              # scfi_barrel_digi, scfi_barrel_reco, scfi_barrel_merger, scfi_barrel_cl, scfi_barrel_clreco,
               cb_hcal_digi, cb_hcal_reco, cb_hcal_merger, cb_hcal_cl, cb_hcal_clreco,
               ce_hcal_digi, ce_hcal_reco, ce_hcal_merger, ce_hcal_cl, ce_hcal_clreco,
               ci_hcal_digi, ci_hcal_reco, ci_hcal_merger, ci_hcal_cl, ci_hcal_clreco,
