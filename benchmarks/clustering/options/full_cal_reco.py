@@ -58,9 +58,9 @@ sim_coll = [
     # "EcalEndcapPHits",
     # "EcalBarrelHits",
     # "EcalBarrelScFiHits",
-    # "HcalBarrelHits",
-    "HcalEndcapPHits"
-    # "HcalEndcapNHits",
+    "HcalBarrelHits",
+    "HcalEndcapPHits",
+    "HcalEndcapNHits",
 ]
 
 # input and output
