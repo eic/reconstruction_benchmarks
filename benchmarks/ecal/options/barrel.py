@@ -21,6 +21,8 @@ if 'athena' in detector_name:
     has_ecal_barrel_scfi = True
 if 'ecce' in detector_name and 'imaging' in detector_config:
     has_ecal_barrel_scfi = True
+if 'epic' in detector_name and 'imaging' in detector_config:
+    has_ecal_barrel_scfi = True
 
 # input and output
 input_sims = [f.strip() for f in str.split(os.environ["JUGGLER_SIM_FILE"], ",") if f.strip()]
