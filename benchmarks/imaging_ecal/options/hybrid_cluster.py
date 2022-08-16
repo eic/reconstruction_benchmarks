@@ -15,18 +15,14 @@ from Configurables import Jug__Reco__ImagingPixelReco as ImagingPixelReco
 from Configurables import Jug__Reco__ImagingTopoCluster as ImagingTopoCluster
 from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 
-detector_name = str(os.environ.get("DETECTOR", "athena"))
+detector_name = str(os.environ.get("DETECTOR", "epic"))
 detector_config = str(os.environ.get("DETECTOR_CONFIG", detector_name))
-detector_version = str(os.environ.get("DETECTOR_VERSION", "master"))
+detector_version = str(os.environ.get("DETECTOR_VERSION", "main"))
 
 detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 
 # Detector features that affect reconstruction
 has_ecal_barrel_scfi = False
-if 'athena' in detector_name:
-    has_ecal_barrel_scfi = True
-if 'ecce' in detector_name and 'imaging' in detector_config:
-    has_ecal_barrel_scfi = True
 if 'epic' in detector_name and 'imaging' in detector_config:
     has_ecal_barrel_scfi = True
 

@@ -12,18 +12,14 @@ from Configurables import Jug__Reco__CalorimeterHitsMerger as CalHitsMerger
 from Configurables import Jug__Reco__CalorimeterIslandCluster as IslandCluster
 from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 
-detector_name = str(os.environ.get("DETECTOR", "athena"))
+detector_name = str(os.environ.get("DETECTOR", "epic"))
 detector_config = str(os.environ.get("DETECTOR_CONFIG", detector_name))
-detector_version = str(os.environ.get("DETECTOR_VERSION", "master"))
+detector_version = str(os.environ.get("DETECTOR_VERSION", "main"))
 
 detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 
 # Detector features that affect reconstruction
 has_ecal_barrel_scfi = False
-if 'athena' in detector_name:
-    has_ecal_barrel_scfi = True
-if 'ecce' in detector_name and 'imaging' in detector_config:
-    has_ecal_barrel_scfi = True
 if 'epic' in detector_name and 'imaging' in detector_config:
     has_ecal_barrel_scfi = True
 
@@ -35,9 +31,9 @@ kwargs = dict()
 kwargs['sf'] = float(calib_data['sampling_fraction_scfi'])
 
 # input arguments through environment variables
-kwargs['input'] = os.environ.get('CB_EMCAL_SIM_FILE', '../topside/barrel_pion0_5GeV.edm4hep.root')
+kwargs['input'] = os.environ.get('CB_EMCAL_SIM_FILE', 'barrel_pion0_5GeV.edm4hep.root')
 kwargs['output'] = os.environ.get('CB_EMCAL_REC_FILE', 'barrel_pion0_5GeV_cluster.root')
-kwargs['compact'] = os.environ.get('CB_EMCAL_COMPACT_PATH', '../topside/test.xml')
+kwargs['compact'] = os.environ.get('CB_EMCAL_COMPACT_PATH', 'epic/epic.xml')
 kwargs['nev'] = int(os.environ.get('CB_EMCAL_NUMEV', 100))
 
 if kwargs['nev'] < 1:

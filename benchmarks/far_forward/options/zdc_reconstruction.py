@@ -14,9 +14,9 @@ from Configurables import Jug__Reco__ClusterRecoCoG as RecoCoG
 kwargs = dict()
 
 # input arguments through environment variables
-kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '../atheta/zdc_photons.edm4hep.root')
+kwargs['input'] = os.environ.get('JUGGLER_SIM_FILE', '../epic/zdc_photons.edm4hep.root')
 kwargs['output'] = os.environ.get('JUGGLER_REC_FILE', 'rec_zdc_photons.root')
-kwargs['compact'] = os.environ.get('DETECTOR_COMPACT_PATH', '../atheta/athena.xml')
+kwargs['compact'] = os.environ.get('DETECTOR_COMPACT_PATH', '../epic/epic.xml')
 kwargs['nev'] = int(os.environ.get('JUGGLER_N_EVENTS', 100))
 kwargs['PbSci_sf'] = float(os.environ.get('ZDC_PbSCI_SAMP_FRAC', 1.0))
 

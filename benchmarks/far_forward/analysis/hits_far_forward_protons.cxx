@@ -104,11 +104,11 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.edm4he
                  //.Define("delta_p_over_p1",delta_p_over_p, {"p_track1", "p_thrown"})
                  //.Define("delta_p_over_p2",delta_p_over_p, {"p_track2", "p_thrown"})
                  //.Define("N_VtxBarrelHits",[](std::vector<edm4hep::SimTrackerHitData> hits) { return hits.size();},{"VertexBarrelRecHits"})
-                 .Define("N_BarrelHits", [](std::vector<edm4hep::SimTrackerHitData> hits) { return hits.size();}, {"TrackerBarrelHits"})
-                 .Define("N_EndcapHits", [](std::vector<edm4hep::SimTrackerHitData> hits) { return hits.size();}, {"TrackerEndcapHits1"})
+                 .Define("N_BarrelHits", [](std::vector<edm4hep::SimTrackerHitData> hits) { return hits.size();}, {"OuterSiBarrelHits"})
+                 .Define("N_EndcapHits", [](std::vector<edm4hep::SimTrackerHitData> hits) { return hits.size();}, {"OuterTrackerEndcapPHits"})
                  ;
 
-  auto hBarrel_x_vs_y = df0.Histo2D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "TrackerBarrelHits.position.x", "TrackerBarrelHits.position.y");
+  auto hBarrel_x_vs_y = df0.Histo2D({"hBarrel_x_vs_y", "; x ; y ",   100, -900, 900,100, -900, 900 }, "OuterSiBarrelHits.position.x", "OuterSiBarrelHits.position.y");
 
   auto hBarrel_N_vs_theta = df0.Histo1D({"hBarrel_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_BarrelHits");
   auto hEndcap_N_vs_theta = df0.Histo1D({"hEndcap_N_vs_theta", "; #theta [deg.]",   20, 0, 180 }, "theta0", "N_EndcapHits");
@@ -133,11 +133,6 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.edm4he
   h1->Divide(h2);
   h1->SetLineColor(2);
   hs->Add(h1);
-  //h1 = (TH1D*) hVtxBarrel_vs_theta->Clone();
-  //h1->SetLineColor(4);
-  //h1->SetFillStyle(3001);
-  //h1->SetFillColor(4);
-  //hs->Add(h1);
   hs->Draw("nostack, hist");
   c->BuildLegend();
   c->SaveAs("results/far_forward/B0/hits_far_forward_protons_n_hits_vs_theta.png");
@@ -147,19 +142,12 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.edm4he
   hs = new THStack("theta","; #theta  ");
   h1 = (TH1D*) hBarrel_N_vs_theta->Clone();
   h2 = (TH1D*) hBarrel_Ntheta->Clone();
-  //h1->Divide(h2);
   hs->Add(h2);
   h1 = (TH1D*) hEndcap_N_vs_theta->Clone();
   h2 = (TH1D*) hEndcap_Ntheta->Clone();
-  //h1->Divide(h2);
   h1->SetLineColor(2);
   h2->SetLineColor(2);
   hs->Add(h2);
-  //h1 = (TH1D*) hVtxBarrel_vs_theta->Clone();
-  //h1->SetLineColor(4);
-  //h1->SetFillStyle(3001);
-  //h1->SetFillColor(4);
-  //hs->Add(h1);
   hs->Draw("nostack hist");
   c->BuildLegend();
   c->SaveAs("results/far_forward/B0/hits_far_forward_protons_theta.png");
@@ -173,12 +161,6 @@ int hits_far_forward_protons(const char* fname = "sim_far_forward_protons.edm4he
   h1->SetLineColor(2);
   h2->SetLineColor(2);
   hs->Add(h2);
-  //h1 = (TH1D*) hVtxBarrel_Nhits->Clone();
-  //h1->SetLineColor(4);
-  //h1->SetFillStyle(3001);
-  //h1->SetFillColor(4);
-  //hs->Add(h1);
-  //hs->Draw("nostack hist");
   c->BuildLegend();
   c->SaveAs("results/far_forward/B0/hits_far_forward_protons_nhits.png");
   c->SaveAs("results/far_forward/B0/hits_far_forward_protons_nhits.pdf");
