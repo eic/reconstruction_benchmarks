@@ -12,6 +12,7 @@ function print_the_help {
   echo "    -n,--nevents     Number of events"
   echo "    -t,--nametag     name tag"
   echo "    -p,--particle    particle type"
+  echo "    -o,--outputdir   output directory for reco,gen, and hepmc files"
   echo "    --pmin           minimum particle momentum (GeV)"
   echo "    --pmax           maximum particle momentum (GeV)"
   echo "                     allowed types: pion0, pion+, pion-, kaon0, kaon+, kaon-, proton, neutron, electron, positron, photon"
@@ -35,6 +36,11 @@ do
       ;;
     -p|--particle)
       particle="$2"
+      shift # past argument
+      shift # past value
+      ;;
+    -o|--outputdir)
+      outputdir="$2"
       shift # past argument
       shift # past value
       ;;
