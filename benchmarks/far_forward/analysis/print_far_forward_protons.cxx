@@ -6,12 +6,12 @@
 
 #include <iostream>
 
-R__LOAD_LIBRARY(libeicd.so)
+R__LOAD_LIBRARY(libedm4eic.so)
 #include "edm4hep/MCParticleCollection.h"
-#include "eicd/TrackParametersCollection.h"
-#include "eicd/ClusterCollection.h"
-#include "eicd/ClusterData.h"
-#include "eicd/TrackerHitCollection.h"
+#include "edm4eic/TrackParametersCollection.h"
+#include "edm4eic/ClusterCollection.h"
+#include "edm4eic/ClusterData.h"
+#include "edm4eic/TrackerHitCollection.h"
 
 using ROOT::RDataFrame;
 using namespace ROOT::VecOps;

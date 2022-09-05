@@ -11,12 +11,12 @@
 #include "edm4hep/SimCalorimeterHitCollection.h"
 #include "edm4hep/MCParticleCollection.h"
 
-#include "eicd/CalorimeterHitCollection.h"
-#include "eicd/CalorimeterHitData.h"
-#include "eicd/ClusterCollection.h"
-#include "eicd/ClusterData.h"
-#include "eicd/RawCalorimeterHitCollection.h"
-#include "eicd/RawCalorimeterHitData.h"
+#include "edm4eic/CalorimeterHitCollection.h"
+#include "edm4eic/CalorimeterHitData.h"
+#include "edm4eic/ClusterCollection.h"
+#include "edm4eic/ClusterData.h"
+#include "edm4eic/RawCalorimeterHitCollection.h"
+#include "edm4eic/RawCalorimeterHitData.h"
 
 #include "common_bench/benchmark.h"
 #include "common_bench/mt.h"
@@ -135,7 +135,7 @@ void emcal_barrel_pion_rejection_analysis(
   // RecoEcalBarrelImagingHits Functions/////////////////////////////////////////////////////////////////////////////////////
   int layerNumImg;
   // Energy deposition [GeV]
-  auto ERecoImg = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImg = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       total_edep += i.energy;
@@ -144,7 +144,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Nhits in layer
-  auto nhitsImgLayer = [&layerNumImg](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto nhitsImgLayer = [&layerNumImg](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     int nhitsTot;
     for (const auto& i: evt){
       if (i.layer == layerNumImg){nhitsTot++;}
@@ -153,7 +153,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Energy deposition at a layer
-  auto ERecoImgLayer = [&layerNumImg](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer = [&layerNumImg](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == layerNumImg){total_edep += i.energy;}
@@ -162,42 +162,42 @@ void emcal_barrel_pion_rejection_analysis(
   };
   //###########################################################################################
     // Energy deposition at a layer
-  auto ERecoImgLayer1 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer1 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 1){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoImgLayer2 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer2 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 2){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoImgLayer3 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer3 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 3){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoImgLayer4 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer4 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 4){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoImgLayer5 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer5 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 5){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoImgLayer6 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoImgLayer6 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 6){total_edep += i.energy;}
@@ -207,7 +207,7 @@ void emcal_barrel_pion_rejection_analysis(
   //###########################################################################################
 
   // Energy deposition at a layer / Energy of all layers
-  auto ERecoImgLayerOverERecoImg = [&layerNumImg](const std::vector<eicd::CalorimeterHitData>& evt, const double energy) {
+  auto ERecoImgLayerOverERecoImg = [&layerNumImg](const std::vector<edm4eic::CalorimeterHitData>& evt, const double energy) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == layerNumImg){total_edep += i.energy;}
@@ -216,7 +216,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Nhits / Energy Deposition in that layer
-  auto nhitsImgLayerOverERecoImg = [&layerNumImg](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto nhitsImgLayerOverERecoImg = [&layerNumImg](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     int nhits;
     for (const auto& i: evt){
@@ -227,7 +227,7 @@ void emcal_barrel_pion_rejection_analysis(
 
   // EcalBarrelImagingClustersLayers Functions////////////////////////////////////////////////////////////////////////////////
   // Number of hits
-  auto nhitsClusLayerImg = [] (const std::vector<eicd::ClusterData>& evt) {
+  auto nhitsClusLayerImg = [] (const std::vector<edm4eic::ClusterData>& evt) {
     int nhitsTot = 0;
     for (const auto &i : evt){
       nhitsTot += i.nhits;
@@ -236,10 +236,10 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Number of clusters
-  auto nClusLayerImg = [] (const std::vector<eicd::ClusterData>& evt) {return (int) evt.size(); };
+  auto nClusLayerImg = [] (const std::vector<edm4eic::ClusterData>& evt) {return (int) evt.size(); };
 
   // Energy deposition in cluster [GeV]
-  auto EClusLayerImg = [](const std::vector<eicd::ClusterData>& evt) {
+  auto EClusLayerImg = [](const std::vector<edm4eic::ClusterData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       total_edep += i.energy;
@@ -248,7 +248,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Max Energy deposition in cluster [GeV]
-  auto EClusLayerMaxImg = [](const std::vector<eicd::ClusterData>& evt) {
+  auto EClusLayerMaxImg = [](const std::vector<edm4eic::ClusterData>& evt) {
     double max = 0.0;
     for (const auto& i: evt){
       if (i.energy > max){max = i.energy;}
@@ -257,7 +257,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Min Energy deposition in cluster [GeV]
-  auto EClusLayerMax2Img = [](const std::vector<eicd::ClusterData>& evt) {
+  auto EClusLayerMax2Img = [](const std::vector<edm4eic::ClusterData>& evt) {
     double max1 = 0.0;
     double max2 = 0.0;
     for (const auto& i: evt){
@@ -270,7 +270,7 @@ void emcal_barrel_pion_rejection_analysis(
   // May want to look at position data as well
 
   // Energy deposition [GeV]
-  auto EClusImg = [](const std::vector<eicd::ClusterData>& evt) {
+  auto EClusImg = [](const std::vector<edm4eic::ClusterData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       total_edep += i.energy;
@@ -279,7 +279,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Number of energy deposits
-  auto nhitsClusImg = [](const std::vector<eicd::ClusterData>& evt) {
+  auto nhitsClusImg = [](const std::vector<edm4eic::ClusterData>& evt) {
     int nhitsTot = 0;
     for (const auto& i: evt){
       nhitsTot += i.nhits;
@@ -288,7 +288,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Mean number of energy deposits
-  auto nhitsClusMeanImg = [](const std::vector<eicd::ClusterData>& evt) {
+  auto nhitsClusMeanImg = [](const std::vector<edm4eic::ClusterData>& evt) {
     int nhitsTot = 0;
     int count = 0;
     for (const auto& i: evt){
@@ -301,7 +301,7 @@ void emcal_barrel_pion_rejection_analysis(
   // EcalBarrelScFiHitsReco Functions/////////////////////////////////////////////////////////////////////////////////////
   int layerNumScFi;
   // Energy deposition [GeV]
-  auto ERecoScFi = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFi = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       total_edep += i.energy;
@@ -310,7 +310,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Nhits in layer
-  auto nhitsScFiLayer = [&layerNumScFi](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto nhitsScFiLayer = [&layerNumScFi](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     int nhits;
     for (const auto& i: evt){
       if (i.layer == layerNumScFi){nhits++;}
@@ -319,7 +319,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Energy deposition at a layer
-  auto ERecoScFiLayer = [&layerNumScFi](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer = [&layerNumScFi](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == layerNumScFi){total_edep += i.energy;}
@@ -328,7 +328,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // STD Deviation
-  auto ERecoSTDScFi = [](const std::vector<eicd::CalorimeterHitData>& evt, const double total_energy) {
+  auto ERecoSTDScFi = [](const std::vector<edm4eic::CalorimeterHitData>& evt, const double total_energy) {
     double std = 0.0;
     double count = 0.0;
     for (const auto& i: evt){
@@ -340,63 +340,63 @@ void emcal_barrel_pion_rejection_analysis(
     return std::sqrt(std / count);
   };
   //########################################################################################
-  auto ERecoScFiLayer1 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer1 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 1){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer2 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer2 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 2){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer3 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer3 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 3){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer4 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer4 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 4){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer5 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer5 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 5){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer6 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer6 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 6){total_edep += i.energy;}
     }
     return total_edep;
   };
-    auto ERecoScFiLayer7 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+    auto ERecoScFiLayer7 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 7){total_edep += i.energy;}
     }
     return total_edep;
   };
-    auto ERecoScFiLayer8 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+    auto ERecoScFiLayer8 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 8){total_edep += i.energy;}
     }
     return total_edep;
   };
-  auto ERecoScFiLayer9 = [](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto ERecoScFiLayer9 = [](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 9){total_edep += i.energy;}
@@ -406,7 +406,7 @@ void emcal_barrel_pion_rejection_analysis(
   //#########################################################################################
 
   // Energy deposition at a layer / Energy of all layers
-  auto ERecoScFiLayerOverERecoScFi = [&layerNumScFi](const std::vector<eicd::CalorimeterHitData>& evt, const double energy) {
+  auto ERecoScFiLayerOverERecoScFi = [&layerNumScFi](const std::vector<edm4eic::CalorimeterHitData>& evt, const double energy) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == layerNumScFi){total_edep += i.energy;}
@@ -415,7 +415,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Energy deposition at layer 4 / Energy of all layers
-  auto ERecoScFiLayerOverERecoScFi4 = [](const std::vector<eicd::CalorimeterHitData>& evt, const double energy) {
+  auto ERecoScFiLayerOverERecoScFi4 = [](const std::vector<edm4eic::CalorimeterHitData>& evt, const double energy) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       if (i.layer == 4){total_edep += i.energy;}
@@ -424,7 +424,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Nhits / Energy Deposition in that layer
-  auto nhitsScFiLayerOverERecoScFi = [&layerNumScFi](const std::vector<eicd::CalorimeterHitData>& evt) {
+  auto nhitsScFiLayerOverERecoScFi = [&layerNumScFi](const std::vector<edm4eic::CalorimeterHitData>& evt) {
     double total_edep = 0.0;
     int nhits;
     for (const auto& i: evt){
@@ -437,7 +437,7 @@ void emcal_barrel_pion_rejection_analysis(
   // May want to look at position data as well
 
   // Energy deposition [GeV]
-  auto EClusScFi = [](const std::vector<eicd::ClusterData>& evt) {
+  auto EClusScFi = [](const std::vector<edm4eic::ClusterData>& evt) {
     double total_edep = 0.0;
     for (const auto& i: evt){
       total_edep += i.energy;
@@ -446,7 +446,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Number of energy deposits
-  auto nhitsClusScFi = [](const std::vector<eicd::ClusterData>& evt) {
+  auto nhitsClusScFi = [](const std::vector<edm4eic::ClusterData>& evt) {
     int nhitsTot = 0;
     for (const auto& i: evt){
       nhitsTot += i.nhits;
@@ -455,7 +455,7 @@ void emcal_barrel_pion_rejection_analysis(
   };
 
   // Mean number of energy deposits
-  auto nhitsClusMeanScFi = [](const std::vector<eicd::ClusterData>& evt) {
+  auto nhitsClusMeanScFi = [](const std::vector<edm4eic::ClusterData>& evt) {
     int nhitsTot = 0;
     int count = 0;
     for (const auto& i: evt){
