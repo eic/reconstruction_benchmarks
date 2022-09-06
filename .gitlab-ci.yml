@@ -124,8 +124,6 @@ final_report:
 
 benchmarks:reconstruction:success:
   stage: status-report
-  needs:
-    - ["final_report"]
   extends: .status
   variables:
     STATE: "success"
@@ -134,12 +132,8 @@ benchmarks:reconstruction:success:
 
 benchmarks:reconstruction:failure:
   stage: status-report
-  needs:
-    - ["final_report"]
   extends: .status
   variables:
     STATE: "failure"
     DESCRIPTION: "The reconstruction benchmarks failed!"
   when: on_failure
-
-
