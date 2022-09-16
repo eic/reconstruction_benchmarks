@@ -47,7 +47,7 @@ stages:
           -d '{"state":"'"${STATE}"'",
                "target_url":"'"${CI_PIPELINE_URL}"'",
                "description":"'"${DESCRIPTION}"'",
-               "context":"eicweb/reconstruction_benchmarks"
+               "context":"eicweb/reconstruction_benchmarks ('"$DETECTOR_CONFIG"')"
               }' ;
       fi
 
