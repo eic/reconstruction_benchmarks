@@ -93,7 +93,7 @@ echo "JUGGLER_DETECTOR = ${JUGGLER_DETECTOR}"
 
 # Generate the input events
 python $EIC_DIR/reconstruction_benchmarks/benchmarks/imaging_ecal/scripts/gen_particles.py ${JUGGLER_GEN_FILE} -n ${JUGGLER_N_EVENTS}\
-    --angmin 5.0 --angmax 40.0 --phmin 0.0 --phmax 360.0 --pmin ${FULL_CAL_PMIN} --pmax ${FULL_CAL_PMAX}\
+    --angmin 5.0 --angmax 30.0 --phmin 0.0 --phmax 360.0 --pmin ${FULL_CAL_PMIN} --pmax ${FULL_CAL_PMAX}\
     --particles="${particle}"
 
 if [[ "$?" -ne "0" ]] ; then
