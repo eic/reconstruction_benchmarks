@@ -37,15 +37,11 @@ sim_colls = [
 ]
 
 ffi_romanpot_collections = [
-    "ForwardRomanPotHits1",
-    "ForwardRomanPotHits2"
+    "ForwardRomanPotHits",
 ]
 
 ffi_offmtracker_collections = [
-    "ForwardOffMTrackerHits1",
-    "ForwardOffMTrackerHits2",
-    "ForwardOffMTrackerHits3",
-    "ForwardOffMTrackerHits4"
+    "ForwardOffMTrackerHits",
 ]
 
 sim_colls += ffi_romanpot_collections + ffi_offmtracker_collections

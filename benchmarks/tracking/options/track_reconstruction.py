@@ -51,23 +51,16 @@ from Configurables import Jug__Reco__SimpleClustering as SimpleClustering
 algorithms = []
 
 tracker_endcap_collections = [
-    "InnerTrackerEndcapPHits",
-    "InnerTrackerEndcapNHits",
-    "MiddleTrackerEndcapPHits",
-    "MiddleTrackerEndcapNHits",
-    "OuterTrackerEndcapPHits",
-    "OuterTrackerEndcapNHits",
+    "TrackerEndcapHits",
 ]
 tracker_barrel_collections = [
-    "SagittaSiBarrelHits",
-    "OuterSiBarrelHits",
+    "SiBarrelHits",
 ]
 vertex_barrel_collections = [
     "VertexBarrelHits",
 ]
 mpgd_barrel_collections = [
-    "InnerMPGDBarrelHits",
-    "OuterMPGDBarrelHits",
+    "MPGDBarrelHits",
 ]
 
 input_collections = (
