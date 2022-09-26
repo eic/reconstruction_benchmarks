@@ -166,7 +166,7 @@ if __name__ == '__main__':
     track_eff_upper = np.minimum(np.ones(shape=rec_eta.shape), track_eff + track_err) - track_eff
 
 
-    ax.errorbar(eta_centers, track_eff, xerr=eta_binsize/2., yerr=[track_eff_lower, track_eff_upper],
+    ax.errorbar(eta_centers, track_eff, xerr=eta_binsize/2., yerr=[np.abs(track_eff_lower), np.abs(track_eff_upper)],
                 fmt='o', capsize=3)
     ax.set_ylim(0., 1.1)
     ax.set_xlim(-4.5, 4.5)
