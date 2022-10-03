@@ -20,6 +20,7 @@ ZDC_far_forward:
   parallel:
     matrix:
       - PARTICLE: ["neutron", "photon"]
+  allow_failure: true
 
 far_forward:collect:
   stage: collect
