@@ -25,6 +25,11 @@ default_type = {
         ['barrel.py'],
         ['draw_clusters.py'],
         ['EcalBarrelImagingClusters']],
+    'barrel_sciglass': [
+        ['barrel.py'],
+        ['draw_clusters.py'],
+        ['EcalBarrelClusters']],
+    
 #     'all': [
 #         ['all_ecal.py'],
 #         ['draw_clusters.py'],

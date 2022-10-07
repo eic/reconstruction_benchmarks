@@ -58,7 +58,9 @@ if __name__ == '__main__':
     parser.add_argument('--collections', dest='coll', default='',
             help='Collection names for clusters, separated by \",\"')
     args = parser.parse_args()
-
+    
+    #rec_file='home/vaibhavi/eic/benchmarks/reconstruction_benchmarks/rec_barrel_electron_5.0_5.0.root'
+    
     # multi-threading for RDataFrame
     nthreads = os.cpu_count()//2
     ROOT.ROOT.EnableImplicitMT(nthreads)
@@ -69,6 +71,7 @@ if __name__ == '__main__':
     load_root_macros(args.macros)
 
     rdf_rec = ROOT.RDataFrame('events', args.rec_file)
+    #rdf_rec = ROOT.RDataFrame('events', rec_file)
 
     if not args.coll:
         print('No collection names provided, no plots generated.')
@@ -88,14 +91,17 @@ if __name__ == '__main__':
     plots = [
         ('nhits', 'Number of Hits', 50),
         ('energy', 'Energy (GeV)', 50),
-        ('eta', '$\eta$', 50),
+        #('eta', '$\eta$', 50),
     ]
     for coll in [c.strip() for c in args.coll.split(',')]:
         df = flatten_collection(rdf_rec, coll)
         fig, axs = plt.subplots(2, 2, figsize=(12, 8), dpi=160)
-        ncl = df.groupby('event')['{}.ID.value'.format(coll)].nunique().values
-        axs[0][0].hist(ncl, weights=np.repeat(1./float(ncl.shape[0]), ncl.shape[0]),
-                bins=np.arange(0, 10), align='mid', ec='k')
+        #ncl = df.groupby('event')['{}.ID.value'.format(coll)].nunique().values
+        #axs[0][0].hist(ncl, weights=np.repeat(1./float(ncl.shape[0]), ncl.shape[0]),
+                #bins=np.arange(0, 10), align='mid', ec='k')
+        ncl = df.groupby('event')['event'].count()
+        axs[0][0].hist(ncl, weights=np.repeat(1./float(ncl.count()), ncl.count()),
+                bins=np.arange(0, 10), align='mid', ec='k')      
         axs[0][0].set_xlabel('Number of Clusters', fontsize=16)
 
         for ax, (branch, xlabel, bins) in zip(axs.flat[1:], plots):
