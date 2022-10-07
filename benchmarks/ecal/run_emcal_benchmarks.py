@@ -104,12 +104,12 @@ if 'rec' in procs:
     os.environ['JUGGLER_COMPACT_PATH'] = args.compact
     os.environ['JUGGLER_N_EVENTS'] = '{}'.format(args.nev)
 
-    for opt in opt_scripts:
-        rec_cmd = ['gaudirun.py', os.path.join(sdir, 'options', opt)]
-        return_code = subprocess.run(rec_cmd).returncode
-        if return_code is not None and return_code < 0:
-            print('ERROR running juggler ({})!'.format(opt))
-            exit(1)
+    os.environ['JANA_HOME'] = '/usr/local/lib/EICrecon'
+    rec_cmd = ['eicrecon', f'-Ppodio:output_file={rec_file}']
+    return_code = subprocess.run(rec_cmd).returncode
+    if return_code is not None and return_code < 0:
+        print('ERROR running eicrecon ({})!'.format(opt))
+        exit(1)
     process = subprocess.run(['rootls', '-t', rec_file])
 
 
