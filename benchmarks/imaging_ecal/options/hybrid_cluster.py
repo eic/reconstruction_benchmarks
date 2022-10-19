@@ -25,6 +25,8 @@ detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 has_ecal_barrel_scfi = False
 if 'epic' in detector_name and 'imaging' in detector_config:
     has_ecal_barrel_scfi = True
+if 'epic' in detector_name and 'brycecanyon' in detector_config:
+    has_ecal_barrel_scfi = True
 
 # input arguments from calibration file
 with open(f'{detector_path}/calibrations/emcal_barrel_calibration.json') as f:
