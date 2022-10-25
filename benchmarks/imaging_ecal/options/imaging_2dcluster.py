@@ -36,7 +36,7 @@ print(kwargs)
 geo_service = GeoSvc('GeoSvc', detectors=kwargs['compact'].split(','), OutputLevel=INFO)
 podioevent = EICDataSvc('EventDataSvc', inputs=kwargs['input'].split(','), OutputLevel=DEBUG)
 
-podin = PodioInput('PodioReader', collections=['MCParticles', 'EcalBarrelHits',  'EcalBarrelHitsContributions'], OutputLevel=DEBUG)
+podin = PodioInput('PodioReader', collections=['MCParticles', 'EcalBarrelImagingHits',  'EcalBarrelImagingHitsContributions'], OutputLevel=DEBUG)
 podout = PodioOutput('out', filename=kwargs['output'])
 
 
@@ -48,7 +48,7 @@ imcal_barrel_daq = dict(
         pedestalSigma=50)
 
 imcal_barrel_digi = CalHitDigi('imcal_barrel_digi',
-        inputHitCollection='EcalBarrelHits',
+        inputHitCollection='EcalBarrelImagingHits',
         outputHitCollection='EcalBarrelImagingHitsDigi',
         **imcal_barrel_daq)
 
@@ -56,7 +56,7 @@ imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
         inputHitCollection=imcal_barrel_digi.outputHitCollection,
         outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=5.0,
-        readoutClass='EcalBarrelHits',
+        readoutClass='EcalBarrelImagingHits',
         localDetFields=['system', 'module'], # use local coordinates in each module (stave)
         **imcal_barrel_daq)
 

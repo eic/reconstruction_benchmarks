@@ -64,8 +64,6 @@ from Configurables import Jug__Reco__ImagingClusterReco as ImagingClusterReco
 # branches needed from simulation root file
 sim_coll = [
     "MCParticles",
-    "EcalBarrelHits",
-    "EcalBarrelHitsContributions",
     "EcalEndcapNHits",
     "EcalEndcapNHitsContributions",
     "EcalEndcapPHits",
@@ -80,8 +78,15 @@ sim_coll = [
 
 if has_ecal_barrel_scfi:
     sim_coll += [
+        "EcalBarrelImagingHits",
+        "EcalBarrelImagingHitsContributions",
         "EcalBarrelScFiHits",
         "EcalBarrelScFiHitsContributions",
+    ]
+else:
+    sim_coll += [
+        "EcalBarrelSciGlassHits",
+        "EcalBarrelSciGlassHitsContributions",
     ]
 
 # list of algorithms
@@ -190,7 +195,7 @@ if has_ecal_barrel_scfi:
         pedestalSigma=20)   # about 6 keV
 
     cb_ecal_digi = CalHitDigi("cb_ecal_digi",
-        inputHitCollection="EcalBarrelHits",
+        inputHitCollection="EcalBarrelImagingHits",
         outputHitCollection="EcalBarrelImagingHitsDigi",
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
         **cb_ecal_daq)
@@ -200,7 +205,7 @@ if has_ecal_barrel_scfi:
         inputHitCollection=cb_ecal_digi.outputHitCollection,
         outputHitCollection="EcalBarrelImagingHitsReco",
         thresholdFactor=3,  # about 20 keV
-        readoutClass="EcalBarrelHits",  # readout class
+        readoutClass="EcalBarrelImagingHits",  # readout class
         layerField="layer",             # field to get layer id
         sectorField="module",           # field to get sector id
         samplingFraction=cb_ecal_sf,
@@ -218,7 +223,7 @@ if has_ecal_barrel_scfi:
 
     cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
         inputProtoClusters=cb_ecal_cl.outputProtoClusterCollection,
-        mcHits="EcalBarrelHits",
+        mcHits="EcalBarrelImagingHits",
         outputClusters="EcalBarrelImagingClusters",
         outputLayers="EcalBarrelImagingLayers")
     algs.append(cb_ecal_clreco)
@@ -231,17 +236,17 @@ else:
         pedestalSigma=3)
 
     cb_ecal_digi = CalHitDigi("cb_ecal_digi",
-        inputHitCollection="EcalBarrelHits",
-        outputHitCollection="EcalBarrelHitsDigi",
+        inputHitCollection="EcalBarrelSciGlassHits",
+        outputHitCollection="EcalBarrelSciGlassHitsDigi",
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
         **cb_ecal_daq)
     algs.append(cb_ecal_digi)
 
     cb_ecal_reco = CalHitReco("cb_ecal_reco",
         inputHitCollection=cb_ecal_digi.outputHitCollection,
-        outputHitCollection="EcalBarrelHitsReco",
+        outputHitCollection="EcalBarrelSciGlassHitsReco",
         thresholdFactor=3,  # about 20 keV
-        readoutClass="EcalBarrelHits",  # readout class
+        readoutClass="EcalBarrelSciGlassHits",  # readout class
         sectorField="sector",           # field to get sector id
         samplingFraction=0.998,         # this accounts for a small fraction of leakage
         **cb_ecal_daq)
@@ -258,7 +263,7 @@ else:
 
     cb_ecal_clreco = ImagingClusterReco("cb_ecal_clreco",
         inputProtoClusters=cb_ecal_cl.outputProtoClusterCollection,
-        mcHits="EcalBarrelHits",
+        mcHits="EcalBarrelSciGlassHits",
         outputClusters="EcalBarrelClusters",
         outputLayers="EcalBarrelLayers")
     algs.append(cb_ecal_clreco)

@@ -54,8 +54,8 @@ sim_coll = [
 ]
 if has_ecal_barrel_scfi:
     sim_coll += [
-      "EcalBarrelHits",
-      "EcalBarrelHitsContributions",
+      "EcalBarrelScFiHits",
+      "EcalBarrelScFiHitsContributions",
     ]
 
 algorithms = []

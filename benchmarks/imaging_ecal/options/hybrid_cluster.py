@@ -58,15 +58,21 @@ podioevent = EICDataSvc('EventDataSvc', inputs=kwargs['input'].split(','), Outpu
 
 sim_colls = [
     'MCParticles',
-    'EcalBarrelHits',
-    'EcalBarrelHitsContributions',
 ]
 ecal_barrel_scfi_collections = [
+    'EcalBarrelImagingHits',
+    'EcalBarrelImagingHitsContributions',
     'EcalBarrelScFiHits',
     'EcalBarrelScFiHitsContributions'
 ]
+ecal_barrel_sciglass_collections = [
+    'EcalBarrelSciGlassHits',
+    'EcalBarrelSciGlassHitsContributions',
+]
 if has_ecal_barrel_scfi:
     sim_colls += ecal_barrel_scfi_collections
+else:
+    sim_colls += ecal_barrel_sciglass_collections
 
 # list of algorithms
 algorithms = []
@@ -88,7 +94,7 @@ if has_ecal_barrel_scfi:
 
     imcaldigi = CalHitDigi('imcal_digi',
         OutputLevel=DEBUG,
-        inputHitCollection='EcalBarrelHits',
+        inputHitCollection='EcalBarrelImagingHits',
         outputHitCollection='DigiEcalBarrelImagingHits',
         energyResolutions=[0., 0.02, 0.],
         **imcaldaq)
@@ -98,7 +104,7 @@ if has_ecal_barrel_scfi:
         #OutputLevel=DEBUG,
         inputHitCollection=imcaldigi.outputHitCollection,
         outputHitCollection='RecoEcalBarrelImagingHits',
-        readoutClass='EcalBarrelHits',
+        readoutClass='EcalBarrelImagingHits',
         layerField='layer',
         sectorField='module',
         samplingFraction=kwargs['img_sf'],
@@ -121,7 +127,7 @@ if has_ecal_barrel_scfi:
         inputProtoClusters=imcalcluster.outputProtoClusterCollection,
         outputLayers='EcalBarrelImagingClustersLayers',
         outputClusters='EcalBarrelImagingClusters',
-        mcHits="EcalBarrelHits")
+        mcHits="EcalBarrelImagingHits")
     algorithms.append(clusterreco)
 
     # scfi layers
@@ -184,17 +190,17 @@ else:
         pedestalSigma=3)
 
     sciglass_ecal_digi = CalHitDigi("sciglass_ecal_digi",
-        inputHitCollection="EcalBarrelHits",
-        outputHitCollection="EcalBarrelHitsDigi",
+        inputHitCollection="EcalBarrelSciGlassHits",
+        outputHitCollection="EcalBarrelSciGlassHitsDigi",
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
         **sciglass_ecal_daq)
     algorithms.append(sciglass_ecal_digi)
 
     sciglass_ecal_reco = CalHitReco("sciglass_ecal_reco",
         inputHitCollection=sciglass_ecal_digi.outputHitCollection,
-        outputHitCollection="EcalBarrelHitsReco",
+        outputHitCollection="EcalBarrelSciGlassHitsReco",
         thresholdFactor=3,  # about 20 keV
-        readoutClass="EcalBarrelHits",  # readout class
+        readoutClass="EcalBarrelSciGlassHits",  # readout class
         sectorField="sector",           # field to get sector id
         samplingFraction=0.998,         # this accounts for a small fraction of leakage
         **sciglass_ecal_daq)
@@ -211,7 +217,7 @@ else:
 
     sciglass_ecal_clreco = ImagingClusterReco("sciglass_ecal_clreco",
         inputProtoClusters=sciglass_ecal_cl.outputProtoClusterCollection,
-        mcHits="EcalBarrelHits",
+        mcHits="EcalBarrelSciGlassHits",
         outputClusters="EcalBarrelClusters",
         outputLayers="EcalBarrelLayers")
     algorithms.append(sciglass_ecal_clreco)

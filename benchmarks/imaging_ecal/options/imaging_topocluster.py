@@ -37,7 +37,7 @@ geo_service = GeoSvc("GeoSvc", detectors=kwargs['compact'].split(','), OutputLev
 podioevent = EICDataSvc("EventDataSvc", inputs=kwargs['input'].split(','), OutputLevel=DEBUG)
 out = PodioOutput("out", filename=kwargs['output'])
 
-podioinput = PodioInput("PodioReader", collections=["MCParticles", "EcalBarrelHits", "EcalBarrelHitsContributions"], OutputLevel=DEBUG)
+podioinput = PodioInput("PodioReader", collections=["MCParticles", "EcalBarrelImagingHits", "EcalBarrelImagingHitsContributions"], OutputLevel=DEBUG)
 
 # use the same daq_setting for digi/reco pair
 daq_setting = dict(
@@ -47,7 +47,7 @@ daq_setting = dict(
         pedestalSigma=50)   # 50/32767*3 MeV ~ 5 keV
 imcaldigi = CalorimeterHitDigi("imcal_digi",
         # OutputLevel=DEBUG,
-        inputHitCollection="EcalBarrelHits",
+        inputHitCollection="EcalBarrelImagingHits",
         outputHitCollection="DigiEcalBarrelImagingHits",
         energyResolutions=[0., 0.02, 0.],
         **daq_setting)
@@ -55,7 +55,7 @@ imcalreco = ImagingPixelReco("imcal_reco",
         # OutputLevel=DEBUG,
         inputHitCollection=imcaldigi.outputHitCollection,
         outputHitCollection="RecoEcalBarrelImagingHits",
-        readoutClass="EcalBarrelHits",
+        readoutClass="EcalBarrelImagingHits",
         layerField="layer",
         sectorField="module",
         **daq_setting)
@@ -74,7 +74,7 @@ clusterreco = ImagingClusterReco("imcal_clreco",
         inputProtoClusterCollection=imcalcluster.outputProtoClusterCollection,
         outputLayerCollection="EcalBarrelImagingClustersLayers",
         outputClusterCollection="EcalBarrelImagingClusters",
-        mcHits="EcalBarrelHits",
+        mcHits="EcalBarrelImagingHits",
         samplingFraction=sf)
 
 out.outputCommands = ["keep *"]

@@ -34,7 +34,7 @@ sf = float(os.environ.get('JUGGLER_SAMP_FRAC', '1.0'))
 geo_service  = GeoSvc('GeoSvc', detectors=[f.strip() for f in kwargs['compact'].split(',')])
 podev = EICDataSvc('EventDataSvc', inputs=[f.strip() for f in kwargs['input'].split(',')])
 
-podin = PodioInput('PodioReader', collections=['MCParticles', 'EcalBarrelHits', 'EcalBarrelHitsContributions', 'EcalBarrelScFiHits', 'EcalBarrelScFiHitsContributions'])
+podin = PodioInput('PodioReader', collections=['MCParticles', 'EcalBarrelImagingHits', 'EcalBarrelImagingHitsContributions', 'EcalBarrelScFiHits', 'EcalBarrelScFiHitsContributions'])
 podout = PodioOutput('out', filename=kwargs['output'])
 
 # Central Barrel Ecal (Imaging Cal.)
@@ -45,7 +45,7 @@ becal_img_daq = dict(
         pedestalSigma=20)   # about 6 keV
 
 becal_img_digi = CalHitDigi('becal_img_digi',
-        inputHitCollection='EcalBarrelHits',
+        inputHitCollection='EcalBarrelImagingHits',
         outputHitCollection='EcalBarrelImagingHitsDigi',
         energyResolutions=[0., 0.02, 0.],   # 2% flat resolution
         **becal_img_daq)
@@ -54,7 +54,7 @@ becal_img_reco = CalHitReco('becal_img_reco',
         inputHitCollection=becal_img_digi.outputHitCollection,
         outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=3,  # about 20 keV
-        readoutClass='EcalBarrelHits',  # readout class
+        readoutClass='EcalBarrelImagingHits',  # readout class
         layerField='layer',             # field to get layer id
         sectorField='module',           # field to get sector id
         **becal_img_daq)
@@ -119,7 +119,7 @@ becal_scfi_sorter = MLDataSorter('becal_scfi_sorter',
 becal_combiner = MLDataCombiner('becal_combiner',
         inputHits1=becal_img_sorter.outputHitCollection,
         inputHits2=becal_scfi_sorter.outputHitCollection,
-        outputHits='EcalBarrelHitsCombinedML',
+        outputHits='EcalBarrelImagingHitsCombinedML',
         layerIncrement=100,
         rule=kwargs['combine'])
 
