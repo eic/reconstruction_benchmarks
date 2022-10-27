@@ -165,14 +165,25 @@ else:
     )
     algorithms.append(sciglass_ecal_cl)
 
-    sciglass_ecal_clreco = RecoCoG(
+    sciglass_ecal_clreco = ImagingClusterReco(
         "sciglass_ecal_clreco",
-        inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
+        inputProtoClusters=sciglass_ecal_cl.outputProtoClusterCollection,
         mcHits="EcalBarrelSciGlassHits",
-        outputClusterCollection="EcalBarrelClusters",
-        OutputLevel=DEBUG
-    )
+        outputClusters="EcalBarrelClusters",
+        outputLayers="EcalBarrelLayers")
+        OutputLevel = DEBUG
+        )
     algorithms.append(sciglass_ecal_clreco)
+
+
+#    sciglass_ecal_clreco = RecoCoG(
+#        "sciglass_ecal_clreco",
+#        inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
+#        mcHits="EcalBarrelSciGlassHits",
+#        outputClusterCollection="EcalBarrelClusters",
+#        OutputLevel=DEBUG
+#    )
+#    algorithms.append(sciglass_ecal_clreco)
 
     #sciglass_barrel_clreco = RecoCoG(
      #   "sciglass_barrel_clreco",
