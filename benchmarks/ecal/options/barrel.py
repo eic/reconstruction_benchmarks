@@ -178,7 +178,7 @@ else:
         "sciglass_barrel_clreco",
         inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
         outputClusterCollection="EcalBarrelScFiClusters",
-    #    logWeightBase=6.2,
+        logWeightBase=6.2,
      )
      algorithms.append(sciglass_barrel_clreco)
 
