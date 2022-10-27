@@ -170,7 +170,7 @@ else:
         inputProtoClusters=sciglass_ecal_cl.outputProtoClusterCollection,
         mcHits="EcalBarrelSciGlassHits",
         outputClusters="EcalBarrelClusters",
-        outputLayers="EcalBarrelLayers")
+        outputLayers="EcalBarrelLayers",
         OutputLevel = DEBUG
         )
     algorithms.append(sciglass_ecal_clreco)
