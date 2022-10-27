@@ -165,26 +165,26 @@ else:
     )
     algorithms.append(sciglass_ecal_cl)
 
-    sciglass_ecal_clreco = RecoCoG(
-        "sciglass_ecal_clreco",
-        inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
-        # mcHits="EcalBarrelSciGlassHits",
-        outputClusterCollection="EcalBarrelClusters",
-        #OutputLevel=DEBUG
-    )
-    algorithms.append(sciglass_ecal_clreco)
-
-    # sciglass_barrel_clreco = RecoCoG(
-    #    "sciglass_barrel_clreco",
+    #sciglass_ecal_clreco = RecoCoG(
+    #    "sciglass_ecal_clreco",
     #    inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
-    #    outputClusterCollection="EcalBarrelScFiClusters",
+        # mcHits="EcalBarrelSciGlassHits",
+    #    outputClusterCollection="EcalBarrelClusters",
+        #OutputLevel=DEBUG
+    #)
+    #algorithms.append(sciglass_ecal_clreco)
+
+     sciglass_barrel_clreco = RecoCoG(
+        "sciglass_barrel_clreco",
+        inputProtoClusterCollection=sciglass_ecal_cl.outputProtoClusterCollection,
+        outputClusterCollection="EcalBarrelScFiClusters",
     #    logWeightBase=6.2,
-    # )
-    # algorithms.append(sciglass_barrel_clreco)
+     )
+     algorithms.append(sciglass_barrel_clreco)
 
 
 podout.outputCommands = [
-    "drop *",
+    #"drop *",
     "keep MCParticles",
     "keep *HitsReco",
     "keep *HitsDigi",
