@@ -195,17 +195,17 @@ else:
 
 
 podout.outputCommands = [
-    #"drop *",
+    "keep *",
     "keep MCParticles",
     "keep *HitsReco",
     "keep *HitsDigi",
     "keep *Cluster*",
 ]
 
-ApplicationMgr(
-    TopAlg=algorithms,
-    EvtSel="NONE",
-    EvtMax=n_events,
-    ExtSvc=[podioevent],
-    OutputLevel=DEBUG,
-)
+#ApplicationMgr(
+#    TopAlg=algorithms,
+#    EvtSel="NONE",
+#    EvtMax=n_events,
+#    ExtSvc=[podioevent],
+#    OutputLevel=DEBUG,
+#)
