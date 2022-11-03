@@ -160,8 +160,8 @@ if has_ecal_barrel_scfi:
         #OutputLevel=DEBUG,
         inputHitCollection=scfi_barrel_reco.outputHitCollection,
         outputHitCollection="EcalBarrelScFiGridReco",
-        fields=["fiber"],
-        fieldRefNumbers=[1],
+        fields=["fiber", "z"],
+        fieldRefNumbers=[1, 1],
         readoutClass="EcalBarrelScFiHits")
     algorithms.append(scfi_barrel_merger)
 
