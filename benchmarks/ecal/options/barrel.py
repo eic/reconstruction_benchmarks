@@ -202,10 +202,10 @@ podout.outputCommands = [
     "keep *Cluster*",
 ]
 
-#ApplicationMgr(
-#    TopAlg=algorithms,
-#    EvtSel="NONE",
-#    EvtMax=n_events,
-#    ExtSvc=[podioevent],
-#    OutputLevel=DEBUG,
-#)
+ApplicationMgr(
+    TopAlg=algorithms,
+    EvtSel="NONE",
+    EvtMax=n_events,
+    ExtSvc=[podioevent],
+    OutputLevel=DEBUG,
+)
