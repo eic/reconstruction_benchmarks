@@ -1,4 +1,4 @@
-ml_shower:tagging_epimuphka_100:
+ml_shower:epi_separation:
   extends: .rec_benchmark
   stage: benchmarks1
   script:
@@ -7,74 +7,7 @@ ml_shower:tagging_epimuphka_100:
     - |
       if [[ ${DETECTOR} =~ athena
          || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epimuphka_100 -n 100 --particles "electron,pion-,muon,photon,kaon-" --pmin 0.5 --pmax 10
+        pip3 install -r rbenchmarks/imaging_shower_ML/equirements.txt
+        python3 benchmarks/imaging_shower_ML/run_benchmark.py -t imcal_epi -n 1000 --pmin 1.8 --pmax 2.2 --nocut-samples
       fi
-
-ml_shower:tagging_epimuphka:
-  extends: .rec_benchmark
-  when: manual
-  stage: benchmarks1
-  script:
-    - ls -hal
-    - |
-      if [[ ${DETECTOR} =~ athena
-         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_epimuphka -n 10000 --particles "electron,pion-,muon,photon,kaon-" --pmin 0.5 --pmax 10
-      fi
-
-ml_shower:tagging_e:
-  extends: .rec_benchmark
-  when: manual
-  stage: benchmarks1
-  script:
-    - |
-      if [[ ${DETECTOR} =~ athena
-         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_e -n 100 --particles "electron" --pmin 0.5 --pmax 10
-      fi
-
-ml_shower:tagging_pi:
-  extends: .rec_benchmark
-  when: manual
-  stage: benchmarks1
-  script:
-    - |
-      if [[ ${DETECTOR} =~ athena
-         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/sim_rec_tag.py -t imcal_pi -n 100  --particles "pion-" --pmin 0.5 --pmax 10
-      fi
-
-ml_shower:training_100:
-  extends: .rec_benchmark
-  stage: process
-  needs: ["ml_shower:tagging_epimuphka_100"]#, "ml_shower:tagging_e", "ml_shower:tagging_pi"]
-  script:
-    - python3 -m pip install tensorflow particle
-    - |
-      if [[ ${DETECTOR} =~ athena
-         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/scripts/ml_training.py -t imcal_epimuphka_100 --pmin 0.5 --pmax 10
-      fi
-
-ml_shower:training:
-  extends: .rec_benchmark
-  stage: process
-  when: manual
-  needs: ["ml_shower:tagging_epimuphka"]#, "ml_shower:tagging_e", "ml_shower:tagging_pi"]
-  script:
-    - python3 -m pip install tensorflow particle
-    - |
-      if [[ ${DETECTOR} =~ athena
-         || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        python3 benchmarks/imaging_shower_ML/scripts/ml_training.py -t imcal_epimuphka --pmin 0.5 --pmax 10
-      fi
-
-ml_shower:test:
-  extends: .rec_benchmark
-  when: manual
-  stage: collect
-  needs: ["ml_shower:training"]
-  script:
-    - ls -lrth
-    # TODO
 

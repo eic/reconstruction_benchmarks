@@ -102,7 +102,7 @@ common:detector:
       - runner_system_failure
   interruptible: true
 
-include: 
+include:
   - local: 'benchmarks/ecal/config.yml'
   - local: 'benchmarks/track_finding/config.yml'
   - local: 'benchmarks/track_fitting/config.yml'
