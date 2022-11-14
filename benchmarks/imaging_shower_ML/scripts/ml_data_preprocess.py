@@ -1,5 +1,9 @@
 '''
-    A script to prepare datasets for ML training
+    A script to prepare datasets for ML training.
+    It may also apply E/p cut to clean-up the samples
+
+    Chao Peng (ANL)
+    2022/11/13
 '''
 import ROOT
 import os

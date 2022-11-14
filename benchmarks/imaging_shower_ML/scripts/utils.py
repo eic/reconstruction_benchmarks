@@ -1,3 +1,9 @@
+'''
+    functions and objects that are commonly used by all scripts within this benchmark
+
+    Chao Peng (ANL)
+    2022/11/13
+'''
 import ROOT
 import pandas as pd
 import numpy as np
