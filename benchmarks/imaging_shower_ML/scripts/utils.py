@@ -20,7 +20,7 @@ class dotdict(dict):
 # basic information share among all scripts
 imcal_info = dotdict(
         nlayers_img=6,
-        nlayers_scfi=20,
+        nlayers_scfi=16,
         ml_data_key='/ml_data',
         truth_data_key='/truth',
     )
