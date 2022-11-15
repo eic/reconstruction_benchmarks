@@ -221,7 +221,8 @@ if __name__ == '__main__':
             '-o {epscan_dir} --name-tag {ntag}',
             '--batch-size {batch}',
             '-s {seed}',
-            '-e 0.97'
+            '--optimize-for 11',
+            '--optimize-efficiency 0.97',
             ]
         cmd = ' '.join(cmd).format(**kwargs).split(' ')
         return_code = subprocess.run(cmd).returncode
@@ -255,6 +256,8 @@ if __name__ == '__main__':
             '-s {seed}',
             '--batch-size 256',
             '--epochs 20',
+            '--optimize-for 11',
+            '--optimize-efficiency 0.98',
             '--test-size {test_size}',
             ]
         cmd = ' '.join(cmd).format(**kwargs).split(' ')

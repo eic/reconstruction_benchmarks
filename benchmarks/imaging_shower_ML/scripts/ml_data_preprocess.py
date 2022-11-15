@@ -1,10 +1,10 @@
-'''
+"""
     A script to prepare datasets for ML training.
     It may also apply E/p cut to clean-up the samples
 
     Chao Peng (ANL)
     2022/11/13
-'''
+"""
 import ROOT
 import os
 import gc
@@ -20,10 +20,10 @@ pd.set_option('display.max_rows', 500)
 
 # normalizing range for features
 # NOTE: assumed for barrel ecal, using the range of 0.5 - 2 meters to normalize the r0 values
-WIN_ETA = (-0.2, 0.2) # unitless
-WIN_PHI = (-0.4, 0.4) # rad
-WIN_R0 = (500, 2000) # mm
-WIN_EH = (0, 0.05) # GeV
+WIN_ETA = (-0.2, 0.2)   # unitless
+WIN_PHI = (-0.4, 0.4)   # rad
+WIN_R0 = (500, 2000)    # mm
+WIN_EH = (0, 0.05)      # GeV
 
 
 # only positive weights are returned
@@ -39,9 +39,9 @@ def read_epcut(path):
         return None
     with open(args.epcut, 'r') as f:
         data = json.load(f)
-        epcut = data.get('best', {})
-        epcut.update(data.get('info', {}))
-        return epcut
+        thecut = data.get('best', {})
+        thecut.update(data.get('info', {}))
+        return thecut
 
 
 def lin_norm(vals, window, val_name='', var_name='', warn_win_size=True):
@@ -99,7 +99,8 @@ def format_ml_data(dfh, dft, nlayers=20, nhits=50,
 
     # data for ML
     dfml = dfh[['event', 'layer']].copy()
-    # NOTE: not much a difference observed between eratio or normalized E with a narrow momentum range (e.g., 1.5-2.5 GeV/c)
+    # NOTE: not much a difference observed between eratio or normalized E with a narrow momentum range
+    #       (e.g., 1.5-2.5 GeV/c)
     dfml.loc[:, 'eh'] = dfh['eratio'].values
     # dfml.loc[:, 'eh'] = lin_norm(dfh['energy'].values, win_eh, "Ehit")
     dfml.loc[:, 'r0'] = lin_norm(r0, win_r0, "r0")
@@ -115,13 +116,13 @@ def format_ml_data(dfh, dft, nlayers=20, nhits=50,
     # padding with zeros
     # NOTE: if more than nhits per layer, the least energetic hits are dropped because of the previous energy sorting
     dfml = dfml.reindex(
-                pd.MultiIndex.from_product([dfml.index.levels[0], np.arange(nlayers) + 1, np.arange(nhits) + 1],
-                names=['event', 'layer', 'hit']),
+                pd.MultiIndex.from_product(
+                    [dfml.index.levels[0], np.arange(nlayers) + 1, np.arange(nhits) + 1],
+                    names=['event', 'layer', 'hit']),
                 fill_value=0
                 )
 
     return dfml, list(event_group.groups.keys())
-
 
 
 if __name__ == '__main__':

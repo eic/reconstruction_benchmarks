@@ -4,9 +4,10 @@
     Chao Peng (ANL)
     2022/11/13
 '''
-import ROOT
+import json
 import pandas as pd
 import numpy as np
+from collections import OrderedDict
 
 
 class dotdict(dict):
@@ -23,6 +24,24 @@ imcal_info = dotdict(
         ml_data_key='/ml_data',
         truth_data_key='/truth',
     )
+
+# a lookup table to convert pdgcode to text
+par_table = OrderedDict()
+par_table[11] = dotdict(name='electron', full='electron', latex='e^-')
+par_table[-211] = dotdict(name='pion-', full='pion-minus', latex='\pi^-')
+
+
+# an encoder to serialize numpy data
+class NpEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, np.integer):
+            return int(obj)
+        if isinstance(obj, np.floating):
+            return float(obj)
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return super(NpEncoder, self).default(obj)
+
 
 # read from RDataFrame and flatten a given collection, return pandas dataframe
 def flatten_collection(rdf, collection, ev_range=None, cols=None, event_colname='event'):
