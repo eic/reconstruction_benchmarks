@@ -131,7 +131,7 @@ if __name__ == '__main__':
 
     if args.seed > 0:
         np.random.seed(args.seed)
-        tf.random.seed(args.seed)
+        tf.random.set_seed(args.seed)
 
     df = pd.read_hdf(args.data_store, key=imcal_info.ml_data_key)
     # NOTE: assumed event index is exactly the same as df
@@ -274,7 +274,8 @@ if __name__ == '__main__':
                 ),
             test=OrderedDict(
                 sample_size=count_pid_labels(ytest, pids),
-                efficiencies=OrderedDict([(labels.name, eff) for labels, eff in effs])
+                efficiencies=OrderedDict([(labels.name, eff) for labels, eff in effs]),
+                rejections=OrderedDict([(labels.name, 1./eff) for labels, eff in effs]),
                 ),
             )
     res_json = json.dumps(result, indent=4, cls=NpEncoder)

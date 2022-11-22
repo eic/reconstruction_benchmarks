@@ -7,7 +7,7 @@ ml_shower:epi_separation:
     - |
       if [[ ${DETECTOR} =~ athena
          || ${DETECTOR} =~ ecce && ${DETECTOR_CONFIG} =~ imaging ]] ; then
-        pip3 install -r rbenchmarks/imaging_shower_ML/equirements.txt
+        pip3 install -r benchmarks/imaging_shower_ML/requirements.txt
         python3 benchmarks/imaging_shower_ML/run_benchmark.py -t imcal_epi -n 1000 --pmin 1.8 --pmax 2.2 --nocut-samples
       fi
 
