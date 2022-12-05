@@ -12,6 +12,7 @@
 '''
 import os
 import sys
+import json
 import subprocess
 import argparse
 
@@ -267,4 +268,17 @@ if __name__ == '__main__':
             exit(return_code)
 
     # TODO: collect the two-step results (e/p cut and ML)
+
+    # save run information
+    # NOTE: runs with the same outdir will be combined (overwrite if nametag is the same)
+    run_data = {args.ntag: kwargs}
+    try:
+        with open(os.path.join(args.outdir, 'result.json'), 'r') as f:
+            run_data = json.load(f)
+            run_data.update({args.ntag: kwargs})
+    except (FileNotFoundError, json.decoder.JSONDecodeError):
+        pass
+
+    with open(os.path.join(args.outdir, 'result.json'), 'w') as f:
+        f.write(json.dumps(run_data, sort_keys=True, indent=4))
 
