@@ -86,3 +86,8 @@ def cartesian_to_polar(x, y, z):
     return r, theta, phi, rc, eta
 
 
+def center_of_gravity(x, y, z, w, wbase=0.):
+    wclip = np.clip(w + wbase, 0., None)
+    wn = wclip/np.sum(wclip)
+    return np.sum(x*wn), np.sum(y*wn), np.sum(z*wn)
+

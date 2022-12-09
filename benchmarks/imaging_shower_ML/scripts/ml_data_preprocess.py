@@ -74,7 +74,6 @@ def format_ml_data(dfh, dft, nlayers=20, nhits=50,
 
     # calculate weighted center of the event, in the future this can be replaced by tracking input
     # NOTE: assumed single particle events
-    # log weighting (4.6
     dfh.loc[:, 'logw'] = log_weights(dfh['eratio'].values)
     dfh.loc[:, 'wtotal'] = event_group['logw'].transform('sum')
     # sanity check
