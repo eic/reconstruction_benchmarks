@@ -104,12 +104,10 @@ rootls -t "${CB_EMCAL_SIM_FILE}"
 # Directory for plots
 mkdir -p results
 
-CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
-# Run Juggler
-gaudirun.py ${CB_EMCAL_OPTION_DIR}/hybrid_cluster.py
-# gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
+# Run EICrecon
+eicrecon ${CB_EMCAL_SIM_FILE} -Ppodio:output=${CB_EMCAL_SIM_FILE}
 if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running juggler"
+  echo "ERROR running EICrecon"
   exit 1
 fi
 
