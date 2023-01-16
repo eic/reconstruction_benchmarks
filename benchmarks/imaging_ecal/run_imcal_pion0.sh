@@ -101,7 +101,7 @@ rootls -t "${CB_EMCAL_SIM_FILE}"
 mkdir -p results
 
 # Run EICrecon
-eicrecon ${CB_EMCAL_SIM_FILE} -Ppodio:output=${CB_EMCAL_SIM_FILE}
+eicrecon ${CB_EMCAL_SIM_FILE} -Ppodio:output=${CB_EMCAL_SIM_FILE} -Pdd4hep:xml_files=${CB_EMCAL_COMPACT_PATH}
 if [[ "$?" -ne "0" ]] ; then
   echo "ERROR running EICrecon"
   exit 1
