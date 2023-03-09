@@ -22,7 +22,7 @@ import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
 
-from utils import imcal_info, par_table, NpEncoder
+from utils import dotdict, imcal_info, par_table, NpEncoder
 
 
 # default color cycle of matplotlib
@@ -38,23 +38,23 @@ def count_pid_labels(label_lst, pid_list):
     return res
 
 
-def build_model():
+## Slightly beefier VGG-style CNN
+def build_vgg(input_shape, n_labels=2):
     my_model = keras.Sequential([
-        keras.layers.Conv2D(64, (3, 3), padding='same', activation='relu', input_shape=xdata.shape[1:]),
-        keras.layers.MaxPooling2D((2, 2), strides=2),
-        keras.layers.Dropout(0.25),
-        keras.layers.Conv2D(128, (2, 2), padding='same', activation='relu'),
-        keras.layers.MaxPooling2D((2, 2), strides=2),
-        keras.layers.Conv2D(64, (2, 2), padding='same', activation='relu'),
-        keras.layers.MaxPooling2D((2, 2), strides=2),
-        keras.layers.Dropout(0.25),
-
+        keras.layers.Conv2D(64, kernel_size=(3, 3), activation='relu',padding='same',input_shape=input_shape),
+        keras.layers.Conv2D(64, kernel_size=(3, 3), activation='relu',padding='same'),
+        keras.layers.MaxPooling2D(pool_size=(2, 2),strides=2),
+        keras.layers.Conv2D(128, kernel_size=(3, 3), activation='relu'),
+        keras.layers.Conv2D(128, kernel_size=(3, 3), activation='relu'),
+        keras.layers.Conv2D(128, kernel_size=(3, 3), activation='relu'),
+        keras.layers.MaxPooling2D(pool_size=(2, 2),strides=2),
         keras.layers.Flatten(),
-        keras.layers.Dense(128, activation='relu'),
-        # keras.layers.Dropout(0.25),
-        keras.layers.Dense(32, activation='relu'),
-        keras.layers.Dense(len(pid_labels), activation='softmax')
+        keras.layers.Dense(1024, activation='relu'),
+        keras.layers.Dense(1024, activation='relu'),
+        #keras.layers.Dense(512, activation='relu'),
+        keras.layers.Dense(n_labels, activation='softmax')
         ])
+
     return my_model
 
 
@@ -89,7 +89,7 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--epochs', type=int,
-            default=20,
+            default=10,
             help='epochs for ML training.'
             )
     parser.add_argument(
@@ -196,7 +196,7 @@ if __name__ == '__main__':
     else:
         with strategy.scope():
             train_dataset = tf.data.Dataset.from_tensor_slices((xtrain, ytrain, wtrain))
-            model = build_model()
+            model = build_vgg(xdata.shape[1:], len(pid_labels))
             model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4),
                           loss=keras.losses.SparseCategoricalCrossentropy(from_logits=False),
                           metrics=['accuracy'])

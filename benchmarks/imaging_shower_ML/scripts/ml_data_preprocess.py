@@ -74,7 +74,7 @@ def format_ml_data(dfh, dft, nlayers=20, nhits=50,
 
     # calculate weighted center of the event, in the future this can be replaced by tracking input
     # NOTE: assumed single particle events
-    # log weighting (4.6
+    # log weighting -4.6
     dfh.loc[:, 'logw'] = log_weights(dfh['eratio'].values)
     dfh.loc[:, 'wtotal'] = event_group['logw'].transform('sum')
     # sanity check
@@ -128,12 +128,12 @@ def format_ml_data(dfh, dft, nlayers=20, nhits=50,
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Visualize the cluster (layer-wise) from analysis')
     parser.add_argument(
-            'file', type=str,
-            help='path to the input file.'
+            'files', type=str,
+            help='path to the input files, separated by \",\".'
             )
     parser.add_argument(
             '-o', type=str,
-            default='.',
+            default='ml_data.h5',
             dest='outpath',
             help='path to output data file (hdf5).'
             )
@@ -193,7 +193,8 @@ if __name__ == '__main__':
         np.random.seed(args.seed)
 
     # read data and MCParticles
-    rdf = ROOT.RDataFrame("events", args.file)
+    print([f.strip() for f in args.files.split(',')])
+    rdf = ROOT.RDataFrame("events", [f.strip() for f in args.files.split(',')])
     # event range
     ntotal = rdf.Count().GetValue()
     ev_bins = np.append(np.arange(0, ntotal, args.batch_size), [ntotal])

@@ -28,7 +28,16 @@ imcal_info = dotdict(
 # a lookup table to convert pdgcode to text
 par_table = OrderedDict()
 par_table[11] = dotdict(name='electron', full='electron', latex='e^-')
+par_table[-11] = dotdict(name='positron', full='positron', latex='e^+')
+par_table[13] = dotdict(name='muon', full='muon', latex='\mu^-')
+par_table[22] = dotdict(name='photon', full='photon', latex='\gamma')
+par_table[111] = dotdict(name='pion0', full='pion-zero', latex='\pi^0')
 par_table[-211] = dotdict(name='pion-', full='pion-minus', latex='\pi^-')
+par_table[211] = dotdict(name='pion+', full='pion-plus', latex='\pi^+')
+par_table[-321] = dotdict(name='kaon-', full='kaon-minus', latex='K^-')
+par_table[321] = dotdict(name='kaon+', full='kaon-plus', latex='K^+')
+par_table[2212] = dotdict(name='proton', full='proton', latex='p')
+par_table[2112] = dotdict(name='neutron', full='neutron', latex='n')
 
 
 # an encoder to serialize numpy data
