@@ -42,14 +42,20 @@ def hits2image(rhits, n_eta=224, n_phi=224, s_eta=0.001, s_phi=0.001):
     # print(xc, yc, zc, etac, phic)
 
     # data
-    ml_data = np.zeros(shape=(n_eta, n_phi, 6), dtype=float)
+    ml_data = np.zeros(shape=(n_eta, n_phi, 5), dtype=float)
     jvec, kvec = np.floor((eta - etac)/s_eta + n_eta/2.).astype(int), np.floor((phi - phic)/s_phi + n_phi/2.).astype(int)
     layers = hits_data.T[4].astype(int) - 1
     for j, k, er, l in zip(jvec, kvec, eratio, layers):
         if j < neta and j >= 0 and k < n_phi and k >=0:
-            ml_data[j, k, l] += er
-            # ml_data[j, k, 0] += er
-            # ml_data[j, k, 1] += 1.0
+            # ml_data[j, k, l] += er
+            ml_data[j, k, 0] += er
+            ml_data[j, k, 1] += 1.0
+            if l == 0:
+                ml_data[j, k, 2] += er
+            if l == 1:
+                ml_data[j, k, 3] += er
+            if l == 5:
+                ml_data[j, k, 4] += er
     # ml_data[:, :, 1] /= len(hits_data)
     return ml_data
 
