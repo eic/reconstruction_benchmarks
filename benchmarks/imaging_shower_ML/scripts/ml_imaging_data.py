@@ -45,7 +45,7 @@ def hits2image(rhits, neta=224, nphi=224, seta=0.001, sphi=0.001):
     jvec, kvec = np.floor((eta - etac)/seta + neta/2.).astype(int), np.floor((phi - phic)/sphi + nphi/2.).astype(int)
     for j, k, er in zip(jvec, kvec, eratio):
         if j < neta and j >= 0 and k < nphi and k >=0:
-            ml_data[j, k, 0] = er
+            ml_data[j, k, 0] += er
             ml_data[j, k, 1] += 1.0
     ml_data[:, :, 1] /= len(hits_data)
     return ml_data
