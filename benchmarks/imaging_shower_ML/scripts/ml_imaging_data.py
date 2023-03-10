@@ -56,7 +56,7 @@ def hits2image(rhits, n_eta=224, n_phi=224, s_eta=0.001, s_phi=0.001):
                 ml_data[j, k, 3] += er
             if l == 5:
                 ml_data[j, k, 4] += er
-    # ml_data[:, :, 1] /= len(hits_data)
+    ml_data[:, :, 1] /= len(hits_data)
     return ml_data
 
 
