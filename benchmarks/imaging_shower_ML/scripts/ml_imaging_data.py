@@ -13,6 +13,7 @@ import json
 import numpy as np
 import pandas as pd
 import argparse
+import h5py
 from utils import flatten_collection, cartesian_to_polar, imcal_info
 from matplotlib import pyplot as plt
 
@@ -27,7 +28,7 @@ def log_weights(val, basis=4.6):
     return np.clip(w, 0., None)
 
 
-def hits2image(rhits, neta=224, nphi=224, seta=0.001, sphi=0.001):
+def hits2image(rhits, n_eta=224, n_phi=224, s_eta=0.001, s_phi=0.001):
     hits_data = np.array([(h.position.x, h.position.y, h.position.z, h.energy, h.layer) for h in rhits])
     r, theta, phi, rxy, eta = cartesian_to_polar(*hits_data.T[:3])
 
@@ -41,10 +42,10 @@ def hits2image(rhits, neta=224, nphi=224, seta=0.001, sphi=0.001):
     # print(xc, yc, zc, etac, phic)
 
     # data
-    ml_data = np.zeros(shape=(neta, nphi, 2), dtype=float)
-    jvec, kvec = np.floor((eta - etac)/seta + neta/2.).astype(int), np.floor((phi - phic)/sphi + nphi/2.).astype(int)
+    ml_data = np.zeros(shape=(n_eta, n_phi, 2), dtype=float)
+    jvec, kvec = np.floor((eta - etac)/s_eta + n_eta/2.).astype(int), np.floor((phi - phic)/s_phi + n_phi/2.).astype(int)
     for j, k, er in zip(jvec, kvec, eratio):
-        if j < neta and j >= 0 and k < nphi and k >=0:
+        if j < neta and j >= 0 and k < n_phi and k >=0:
             ml_data[j, k, 0] += er
             ml_data[j, k, 1] += 1.0
     ml_data[:, :, 1] /= len(hits_data)
@@ -75,7 +76,7 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--shape',
-            default="224,224",
+            default="112,112",
             dest='shape',
             help='2d data shape \"i,j\".'
             )
@@ -91,12 +92,12 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--phi-size', type=float,
-            default=0.001,
+            default=0.002,
             help='bin size of phi (rad).'
             )
     parser.add_argument(
             '--eta-size', type=float,
-            default=0.001,
+            default=0.002,
             help='bin size of eta.'
             )
     parser.add_argument(
@@ -110,15 +111,7 @@ if __name__ == '__main__':
             help='Append data to pre-existing data file.'
             )
     args = parser.parse_args()
-
-    data_store = pd.HDFStore(args.outpath)
-    # print(data_store.keys())
-    # clear data store
-    if not args.append_data:
-        for dkey in [imcal_info.ml_data_key, imcal_info.truth_data_key]:
-            if dkey in data_store.keys():
-                data_store.remove(dkey)
-                print('Prepare ML data: remove pre-existed dataset {}'.format(dkey))
+    h5f = h5py.File(args.outpath, 'w')
 
     if args.seed > 0:
         np.random.seed(args.seed)
@@ -135,15 +128,13 @@ if __name__ == '__main__':
     neta, nphi = int(shape[0]), int(shape[1])
     seta = args.eta_size
     sphi = args.phi_size
-
+    print(neta, nphi, seta, sphi)
     # event range
     ntotal = rtree.GetEntries()
     ev_bins = np.append(np.arange(0, ntotal, args.batch_size), [ntotal])
 
     for ev_begin, ev_end in zip(ev_bins[:-1], ev_bins[1:]):
         gc.collect()
-        print('Prepare ML data: processing events {:d} - {:d}'.format(ev_begin, ev_end))
-
         dfm = flatten_collection(rdf, args.truth_branch, (int(ev_begin), int(ev_end)), cols=[
                 'generatorStatus',
                 'PDG',
@@ -168,13 +159,24 @@ if __name__ == '__main__':
             hits = getattr(rtree, args.img_branch)
             if not len(hits):
                 continue
-            hits2image(hits, neta, nphi, seta, sphi)
             ievs.append(i)
-            img_data.append(hits2image(hits).reshape(neta*nphi*2))
-        dfi = pd.DataFrame(data=img_data, index=ievs)
+            img_data.append(hits2image(hits, neta, nphi, seta, sphi))
         dfm = dfm[dfm.index.isin(ievs)].sort_index()
-        data_store.append(imcal_info.ml_data_key, dfm, format='t',  data_columns=True)
-        data_store.append(imcal_info.truth_data_key, dfm[['PDG', 'P', 'mass']], format='t', data_columns=True)
+        labels = dfm[['PDG', 'P', 'mass']].values
+        img_data = np.array(img_data)
+        # create datasets
+        if ev_begin == 0:
+            h5f.create_dataset(imcal_info.ml_data_key, data=img_data, compression="gzip",
+                               chunks=True, maxshape=(None, *img_data.shape[1:]))
+            h5f.create_dataset(imcal_info.truth_data_key, data=labels, compression="gzip",
+                               chunks=True, maxshape=(None, *labels.shape[1:]))
+        # Append new data to it
+        else:
+            h5f[imcal_info.ml_data_key].resize((h5f[imcal_info.ml_data_key].shape[0] + img_data.shape[0]), axis=0)
+            h5f[imcal_info.ml_data_key][-img_data.shape[0]:] = img_data
 
-    print('processed {:d}/{:d} events'.format(rtree.GetEntries(), rtree.GetEntries()))
-    data_store.close()
+            h5f[imcal_info.truth_data_key].resize((h5f[imcal_info.truth_data_key].shape[0] + labels.shape[0]), axis=0)
+            h5f[imcal_info.truth_data_key][-labels.shape[0]:] = labels
+        print("saved data {} - {}".format(h5f[imcal_info.ml_data_key].shape, h5f[imcal_info.truth_data_key].shape))
+
+    h5f.close()
