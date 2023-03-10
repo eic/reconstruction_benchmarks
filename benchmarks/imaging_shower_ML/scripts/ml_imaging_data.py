@@ -10,6 +10,7 @@ import os
 import gc
 import sys
 import json
+import glob
 import numpy as np
 import pandas as pd
 import argparse
@@ -64,7 +65,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Visualize the cluster (layer-wise) from analysis')
     parser.add_argument(
             'files', type=str,
-            help='path to the input files, separated by \",\".'
+            help='path to the input file, support wild-card.'
             )
     parser.add_argument(
             '-o', type=str,
@@ -125,7 +126,9 @@ if __name__ == '__main__':
         np.random.seed(args.seed)
 
     # read data and MCParticles
-    files = [f.strip() for f in args.files.split(',')]
+    files = glob.glob(args.files)
+    print('input data files:')
+    print(files)
     rtree = ROOT.TChain('events')
     for f in files:
         rtree.Add(f)
@@ -136,7 +139,7 @@ if __name__ == '__main__':
     neta, nphi = int(shape[0]), int(shape[1])
     seta = args.eta_size
     sphi = args.phi_size
-    print(neta, nphi, seta, sphi)
+    # print(neta, nphi, seta, sphi)
     # event range
     ntotal = rtree.GetEntries()
     ev_bins = np.append(np.arange(0, ntotal, args.batch_size), [ntotal])
@@ -168,10 +171,25 @@ if __name__ == '__main__':
             if not len(hits):
                 continue
             ievs.append(i)
-            img_data.append(hits2image(hits, neta, nphi, seta, sphi))
+            ml_data = hits2image(hits, neta, nphi, seta, sphi)
+            img_data.append(ml_data)
+            if args.vis:
+                fig, axes = plt.subplot_mosaic("AAABBB;AAABBB;AAABBB;CCDDEE;CCDDEE", dpi=160)
+                channels = ['Edep', 'Nhits', 'Edep @ 1st layer', 'Edep @ 2nd layer', 'Edep @ 6th layer']
+                for i, (_, ax) in enumerate(axes.items()):
+                    ax.axis('off')
+                    ax.imshow(ml_data[:, :, i])
+                    ax.axis('off')
+                    if i >= 2:
+                        ax.set_title(channels[i], y=-0.20)
+                    else:
+                        ax.set_title(channels[i])
+                fig.savefig('test.png')
+                exit(0)
         dfm = dfm[dfm.index.isin(ievs)].sort_index()
         labels = dfm[['PDG', 'P', 'mass']].values
         img_data = np.array(img_data)
+
         # create datasets
         if ev_begin == 0:
             h5f.create_dataset(imcal_info.ml_data_key, data=img_data, compression="gzip",
