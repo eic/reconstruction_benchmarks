@@ -88,10 +88,10 @@ def flatten_collection(rdf, collection, ev_range=None, cols=None, event_colname=
 
 def cartesian_to_polar(x, y, z):
     r = np.sqrt(x**2 + y**2 + z**2)
-    rc = np.sqrt(x**2 + y**2)
+    rxy = np.sqrt(x**2 + y**2)
     theta = np.arccos(z / r)
     phi = np.arctan2(y, x)
     eta = -np.log(np.tan(theta / 2.))
-    return r, theta, phi, rc, eta
+    return r, theta, phi, rxy, eta
 
 
