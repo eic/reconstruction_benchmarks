@@ -90,22 +90,22 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--epochs', type=int,
-            default=10,
+            default=15,
             help='epochs for ML training.'
             )
     parser.add_argument(
             '--batch-size', type=int,
-            default=32,
+            default=128,
             help='batch size for ML training.'
             )
     parser.add_argument(
             '--optimize-for', type=int,
-            default=11,
+            default=22,
             help='optimize cut for a target particle (PDGCODE).'
             )
     parser.add_argument(
             '--optimize-efficiency', type=float,
-            default=0.98,
+            default=0.95,
             help='used when --optimize-for is specified, try to keep the efficiency with optimized cuts.'
             )
     parser.add_argument(
@@ -136,10 +136,9 @@ if __name__ == '__main__':
 
     hf = h5py.File(args.data_store, 'r')
     # preload all datasets
-    xdata = hf.get(imcal_info.ml_data_key)
+    xdata = hf.get(imcal_info.ml_data_key)[...]
     ml_tags = hf.get(imcal_info.truth_data_key)[...]
     ml_pids = pd.Series(data=ml_tags[:, 0])
-    print('ML training: input sample size {} - {}'.format(xdata.shape, ml_tags.shape))
 
     # fill dictionary if not pre-defined
     data_pid = ml_pids.unique()
@@ -162,7 +161,8 @@ if __name__ == '__main__':
         pid_weights[pid] = kwargs.get('weight_{}'.format(part.full.replace('-', '_')), 1.0)
         pid_labels[pid] = len(pid_labels)
     pids = list(pid_labels.keys())
-    # print(pid_labels)
+    print('ML training: input sample size {} - {}'.format(xdata.shape, ml_tags.shape))
+    print(pid_labels)
     # print(pid_weights)
 
     # data shape
@@ -175,7 +175,7 @@ if __name__ == '__main__':
 
     # seperate train and test data
     indices = np.arange(len(xdata))
-    # np.random.shuffle(indices)
+    np.random.shuffle(indices)
     id_train = indices[int(len(indices)*args.test_size):]
     id_test = indices[:int(len(indices)*args.test_size)]
     # test data will be used for benchmarking, no need for sampling weights
