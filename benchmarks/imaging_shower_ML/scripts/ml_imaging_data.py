@@ -11,10 +11,10 @@ import gc
 import sys
 import json
 import glob
+import h5py
 import numpy as np
 import pandas as pd
 import argparse
-import h5py
 from utils import flatten_collection, cartesian_to_polar, imcal_info
 from matplotlib import pyplot as plt
 
@@ -115,15 +115,22 @@ if __name__ == '__main__':
             help='Visualizing a few events and save them in a pdf file.'
             )
     parser.add_argument(
-            '--append-data', action='store_true',
+            '--shuffle', action='store_true',
             default=False,
-            help='Append data to pre-existing data file.'
+            help='Shuffle data at the end.'
+            )
+    parser.add_argument(
+            '--shuffle-batch', type=int,
+            default=256,
+            help='Batch size for shuffling data.'
             )
     args = parser.parse_args()
     h5f = h5py.File(args.outpath, 'w')
 
-    if args.seed > 0:
-        np.random.seed(args.seed)
+    if args.seed <= 0:
+        args.seed = int.from_bytes(os.urandom(4), byteorder='big', signed=False)
+        print('Using a random seed {:d}.'.format(args.seed))
+    np.random.seed(args.seed)
 
     # read data and MCParticles
     files = glob.glob(args.files)
@@ -132,7 +139,6 @@ if __name__ == '__main__':
     rtree = ROOT.TChain('events')
     for f in files:
         rtree.Add(f)
-    rdf = ROOT.RDataFrame('events', files)
 
     # image size
     shape = args.shape.split(',')
@@ -142,37 +148,41 @@ if __name__ == '__main__':
     # print(neta, nphi, seta, sphi)
     # event range
     ntotal = rtree.GetEntries()
-    ev_bins = np.append(np.arange(0, ntotal, args.batch_size), [ntotal])
+    evlist = np.arange(ntotal)
+    if args.shuffle:
+        print('reading data with fully randomized indeces will be very slow. Using a batch size of {:d} to mitigate it'.format(args.shuffle_batch))
+        tmp_bins = np.split(evlist, np.cumsum(np.repeat(args.shuffle_batch, ntotal//args.shuffle_batch)))
+        np.random.shuffle(tmp_bins)
+        evlist = np.hstack(tmp_bins)
+        # np.random.shuffle(evlist)
+    ev_bins = np.split(evlist, np.cumsum(np.repeat(args.batch_size, ntotal//args.batch_size)))
 
-    for ev_begin, ev_end in zip(ev_bins[:-1], ev_bins[1:]):
+    first_save = True
+    for events in ev_bins:
         gc.collect()
-        dfm = flatten_collection(rdf, args.truth_branch, (int(ev_begin), int(ev_end)), cols=[
-                'generatorStatus',
-                'PDG',
-                'momentum.x', 'momentum.y', 'momentum.z',
-                'mass'
-                ])
-
-        # select incident particles
-        dfm = dfm[dfm['generatorStatus'].isin([0, 1])]
-        # NOTE: assumed single particles
-        dfm = dfm.groupby('event').first()
-        # True momentum
-        dfm.loc[:, 'P'] = np.sqrt(dfm['momentum.x']**2 + dfm['momentum.y']**2 + dfm['momentum.z']**2)
-        # print(dfm)
-
         img_data = []
-        ievs = []
-        for i in np.arange(ev_begin, ev_end):
-            # if i % 100 == 0:
-            #     print('processed {:d}/{:d} events'.format(i, rtree.GetEntries()))
+        truth_data = []
+        ievs, mevs = [], []
+        for i in events:
             rtree.GetEntry(i)
+
+            # valid hits data
             hits = getattr(rtree, args.img_branch)
             if not len(hits):
                 continue
             ievs.append(i)
+
+            # truth data
+            for truth in getattr(rtree, args.truth_branch):
+                mevs.append(i)
+                truth_data.append([truth.generatorStatus, truth.PDG,
+                                   truth.momentum.x, truth.momentum.y, truth.momentum.z,
+                                   truth.mass])
+            # imaging data
             ml_data = hits2image(hits, neta, nphi, seta, sphi)
             img_data.append(ml_data)
+
+            # event display
             if args.vis:
                 fig, axes = plt.subplot_mosaic("AAABBB;AAABBB;AAABBB;CCDDEE;CCDDEE", dpi=160)
                 channels = ['Edep', 'Nhits', 'Edep @ 1st layer', 'Edep @ 2nd layer', 'Edep @ 6th layer']
@@ -186,16 +196,33 @@ if __name__ == '__main__':
                         ax.set_title(channels[i])
                 fig.savefig('test.png')
                 exit(0)
-        dfm = dfm[dfm.index.isin(ievs)].sort_index()
+
+        # truth data process
+        dfm = pd.DataFrame(data=truth_data, columns=[
+                'generatorStatus',
+                'PDG',
+                'momentum.x', 'momentum.y', 'momentum.z',
+                'mass'
+                ])
+        # select incident particles
+        dfm = dfm[dfm['generatorStatus'].isin([0, 1])]
+        dfm.loc[:, 'event'] = mevs
+        # NOTE: assumed single particles
+        dfm = dfm.groupby('event').first()
+        # True momentum
+        dfm.loc[:, 'P'] = np.sqrt(dfm['momentum.x']**2 + dfm['momentum.y']**2 + dfm['momentum.z']**2)
+        # print(dfm)
+
         labels = dfm[['PDG', 'P', 'mass']].values
         img_data = np.array(img_data)
 
         # create datasets
-        if ev_begin == 0:
+        if first_save:
             h5f.create_dataset(imcal_info.ml_data_key, data=img_data, compression="gzip",
                                chunks=True, maxshape=(None, *img_data.shape[1:]))
             h5f.create_dataset(imcal_info.truth_data_key, data=labels, compression="gzip",
                                chunks=True, maxshape=(None, *labels.shape[1:]))
+            first_save = False
         # Append new data to it
         else:
             h5f[imcal_info.ml_data_key].resize((h5f[imcal_info.ml_data_key].shape[0] + img_data.shape[0]), axis=0)
