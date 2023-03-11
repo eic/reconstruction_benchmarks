@@ -121,7 +121,7 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--shuffle-batch', type=int,
-            default=256,
+            default=32,
             help='Batch size for shuffling data.'
             )
     args = parser.parse_args()
@@ -151,12 +151,12 @@ if __name__ == '__main__':
     evlist = np.arange(ntotal)
     if args.shuffle:
         print('reading data with fully randomized indices will be very slow. Using a batch size of {:d} to mitigate it'.format(args.shuffle_batch))
+        print('generally this batch size is better to be much smaller than training batch size, otherwise it may cause convergence issue.')
         tmp_bins = np.split(evlist, np.cumsum(np.repeat(args.shuffle_batch, ntotal//args.shuffle_batch)))
         np.random.shuffle(tmp_bins)
         evlist = np.hstack(tmp_bins)
         # np.random.shuffle(evlist)
     ev_bins = np.split(evlist, np.cumsum(np.repeat(args.batch_size, ntotal//args.batch_size)))
-
     first_save = True
     for events in ev_bins:
         gc.collect()
@@ -215,6 +215,10 @@ if __name__ == '__main__':
 
         labels = dfm[['PDG', 'P', 'mass']].values
         img_data = np.array(img_data)
+        # print(dfm.value_counts('PDG'))
+
+        if not len(img_data):
+            continue
 
         # create datasets
         if first_save:
