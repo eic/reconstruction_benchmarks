@@ -150,7 +150,7 @@ if __name__ == '__main__':
     ntotal = rtree.GetEntries()
     evlist = np.arange(ntotal)
     if args.shuffle:
-        print('reading data with fully randomized indeces will be very slow. Using a batch size of {:d} to mitigate it'.format(args.shuffle_batch))
+        print('reading data with fully randomized indices will be very slow. Using a batch size of {:d} to mitigate it'.format(args.shuffle_batch))
         tmp_bins = np.split(evlist, np.cumsum(np.repeat(args.shuffle_batch, ntotal//args.shuffle_batch)))
         np.random.shuffle(tmp_bins)
         evlist = np.hstack(tmp_bins)
