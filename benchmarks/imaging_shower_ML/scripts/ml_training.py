@@ -9,6 +9,7 @@ import os
 import sys
 import json
 import argparse
+import h5py
 import pandas as pd
 import numpy as np
 from collections import OrderedDict
@@ -89,22 +90,22 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--epochs', type=int,
-            default=10,
+            default=15,
             help='epochs for ML training.'
             )
     parser.add_argument(
             '--batch-size', type=int,
-            default=512,
+            default=128,
             help='batch size for ML training.'
             )
     parser.add_argument(
             '--optimize-for', type=int,
-            default=11,
+            default=22,
             help='optimize cut for a target particle (PDGCODE).'
             )
     parser.add_argument(
             '--optimize-efficiency', type=float,
-            default=0.98,
+            default=0.95,
             help='used when --optimize-for is specified, try to keep the efficiency with optimized cuts.'
             )
     parser.add_argument(
@@ -133,14 +134,14 @@ if __name__ == '__main__':
         np.random.seed(args.seed)
         tf.random.set_seed(args.seed)
 
-    df = pd.read_hdf(args.data_store, key=imcal_info.ml_data_key)
-    # NOTE: assumed event index is exactly the same as df
-    dft = pd.read_hdf(args.data_store, key=imcal_info.truth_data_key)
-    print('ML training: input sample size.')
-    print(dft['PDG'].value_counts())
+    hf = h5py.File(args.data_store, 'r')
+    # preload all datasets
+    xdata = hf.get(imcal_info.ml_data_key)[...]
+    ml_tags = hf.get(imcal_info.truth_data_key)[...]
+    ml_pids = pd.Series(data=ml_tags[:, 0])
 
     # fill dictionary if not pre-defined
-    data_pid = dft['PDG'].unique()
+    data_pid = ml_pids.unique()
     for pid in data_pid:
         if pid not in par_table.keys():
             print('WARNING = ML training: particle ({}) not found in table, updating it.'.format(pid))
@@ -160,19 +161,17 @@ if __name__ == '__main__':
         pid_weights[pid] = kwargs.get('weight_{}'.format(part.full.replace('-', '_')), 1.0)
         pid_labels[pid] = len(pid_labels)
     pids = list(pid_labels.keys())
-    # print(pid_labels)
+    print('ML training: input sample size {} - {}'.format(xdata.shape, ml_tags.shape))
+    print(pid_labels)
     # print(pid_weights)
 
     # data shape
     # NOTE: number of layers for combined data
     nlayers = imcal_info.nlayers_img + imcal_info.nlayers_scfi
-    # NOTE: index levels should be [event, layer_type, layer, hit], change the code if data structure is changed
-    nhits = df.index.levels[-1].max()
 
     # training datasets
-    xdata = df.values.reshape(dft.shape[0], nlayers, nhits, len(df.columns))
-    ydata = dft['PDG'].map(pid_labels).values
-    wdata = dft['PDG'].map(pid_weights).values
+    ydata = ml_pids.map(pid_labels).values
+    wdata = ml_pids.map(pid_weights).values
 
     # seperate train and test data
     indices = np.arange(len(xdata))

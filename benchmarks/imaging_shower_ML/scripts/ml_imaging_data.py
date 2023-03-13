@@ -129,7 +129,7 @@ if __name__ == '__main__':
 
     if args.seed <= 0:
         args.seed = int.from_bytes(os.urandom(4), byteorder='big', signed=False)
-        print('Using a random seed {:d}.'.format(args.seed))
+    print('Using a random seed {:d}.'.format(args.seed))
     np.random.seed(args.seed)
 
     # read data and MCParticles

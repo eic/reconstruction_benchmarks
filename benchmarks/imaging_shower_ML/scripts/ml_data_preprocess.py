@@ -10,6 +10,8 @@ import os
 import gc
 import sys
 import json
+import glob
+import h5py
 import numpy as np
 import pandas as pd
 import argparse
@@ -20,8 +22,8 @@ pd.set_option('display.max_rows', 500)
 
 # normalizing range for features
 # NOTE: assumed for barrel ecal, using the range of 0.5 - 2 meters to normalize the r0 values
-WIN_ETA = (-0.2, 0.2)   # unitless
-WIN_PHI = (-0.4, 0.4)   # rad
+WIN_ETA = (-0.4, 0.4)   # unitless
+WIN_PHI = (-0.6, 0.6)   # rad
 WIN_R0 = (500, 2000)    # mm
 WIN_EH = (0, 0.05)      # GeV
 
@@ -49,7 +51,7 @@ def lin_norm(vals, window, val_name='', var_name='', warn_win_size=True):
     if warn_win_size and len(vals) > 1000:
         perc = (np.percentile(vals, 5), np.percentile(vals, 95))
         if perc[0] < window[0] or perc[1] > window[1]:
-            warnstr = 'WARNING = Prepare ML data: normalization window {} does not fit {} values {}.'\
+            warnstr = 'WARNING = Prepare ML data: normalization window {} does not fit 95 percentile of {} values {}.'\
                       .format(window, val_name, perc)
             if var_name:
                 warnstr += ' Try adjust {}'.format(var_name)
@@ -129,7 +131,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Visualize the cluster (layer-wise) from analysis')
     parser.add_argument(
             'files', type=str,
-            help='path to the input files, separated by \",\".'
+            help='path to the input file, support wild-card.'
             )
     parser.add_argument(
             '-o', type=str,
@@ -139,7 +141,7 @@ if __name__ == '__main__':
             )
     parser.add_argument(
             '--batch-size', type=int,
-            default=100000,
+            default=10000,
             help='batch size to process data.'
             )
     parser.add_argument(
@@ -173,28 +175,20 @@ if __name__ == '__main__':
             default=None,
             help='A json file contains epcut information (best will be used).'
             )
-    parser.add_argument(
-            '--append-data', action='store_true',
-            default=False,
-            help='Append data to pre-existing data file.'
-            )
     args = parser.parse_args()
+    h5f = h5py.File(args.outpath, 'w')
 
-    data_store = pd.HDFStore(args.outpath)
-    # print(data_store.keys())
-    # clear data store
-    if not args.append_data:
-        for dkey in [imcal_info.ml_data_key, imcal_info.truth_data_key]:
-            if dkey in data_store.keys():
-                data_store.remove(dkey)
-                print('Prepare ML data: remove pre-existed dataset {}'.format(dkey))
-
-    if args.seed > 0:
-        np.random.seed(args.seed)
+    if args.seed <= 0:
+        args.seed = int.from_bytes(os.urandom(4), byteorder='big', signed=False)
+    print('Using a random seed {:d}.'.format(args.seed))
+    np.random.seed(args.seed)
 
     # read data and MCParticles
-    print([f.strip() for f in args.files.split(',')])
-    rdf = ROOT.RDataFrame("events", [f.strip() for f in args.files.split(',')])
+    # read data and MCParticles
+    files = glob.glob(args.files)
+    print('input data files:')
+    print(files)
+    rdf = ROOT.RDataFrame("events", files)
     # event range
     ntotal = rdf.Count().GetValue()
     ev_bins = np.append(np.arange(0, ntotal, args.batch_size), [ntotal])
@@ -205,6 +199,7 @@ if __name__ == '__main__':
 
     # process events
     # avoid insane amount of memory use with a large dataset
+    first_save = True
     for ev_begin, ev_end in zip(ev_bins[:-1], ev_bins[1:]):
         gc.collect()
         print('Prepare ML data: processing events {:d} - {:d}'.format(ev_begin, ev_end))
@@ -285,10 +280,25 @@ if __name__ == '__main__':
         # combine two datasets
         df = pd.concat([dfi.reset_index(), dfs.reset_index()], ignore_index=True)\
                .set_index(['event', 'ltype', 'layer', 'hit']).sort_index()
+        ml_data = df.values.reshape(len(ievs), imcal_info.nlayers_img + imcal_info.nlayers_scfi, args.nhits, len(df.columns))
+        tag_data = dfm[['PDG', 'P', 'mass']].values
+        if not len(ml_data):
+            continue
+
+        # create datasets
+        if first_save:
+            h5f.create_dataset(imcal_info.ml_data_key, data=ml_data, compression="gzip",
+                               chunks=True, maxshape=(None, *ml_data.shape[1:]))
+            h5f.create_dataset(imcal_info.truth_data_key, data=tag_data, compression="gzip",
+                               chunks=True, maxshape=(None, *tag_data.shape[1:]))
+            first_save = False
+        # Append new data to it
+        else:
+            h5f[imcal_info.ml_data_key].resize((h5f[imcal_info.ml_data_key].shape[0] + ml_data.shape[0]), axis=0)
+            h5f[imcal_info.ml_data_key][-ml_data.shape[0]:] = ml_data
+
+            h5f[imcal_info.truth_data_key].resize((h5f[imcal_info.truth_data_key].shape[0] + tag_data.shape[0]), axis=0)
+            h5f[imcal_info.truth_data_key][-tag_data.shape[0]:] = tag_data
+        print("saved data {} - {}".format(h5f[imcal_info.ml_data_key].shape, h5f[imcal_info.truth_data_key].shape))
         # print(df.head(100))
-        data_store.append(imcal_info.ml_data_key, df, format='t',  data_columns=True)
-        data_store.append(imcal_info.truth_data_key, dfm[['PDG', 'P', 'mass']], format='t', data_columns=True)
-
-    data_store.close()
-
-
+    h5f.close()
