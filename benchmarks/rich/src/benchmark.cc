@@ -11,7 +11,7 @@
 #include <podio/ROOTFrameReader.h>
 #include <podio/Frame.h>
 
-#include "PhotoMultiplierHitDigiAnalysis.h"
+#include "RawHitAnalysis.h"
 
 using namespace benchmarks;
 
@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
   std::string ana_file_name = "out_rich.root";
   std::vector<std::string> rec_files;
   std::vector<std::string> analysis_algorithms = {
-    "PhotoMultiplierHitDigi"
+    "RawHit"
   };
 
   // usage guide
@@ -150,8 +150,8 @@ int main(int argc, char** argv) {
     // --------------------------------------------------------------
 
     // digitizer ....................................................
-    if(analysis_algorithm == "PhotoMultiplierHitDigi") {
-      auto digi_algo = std::make_shared<PhotoMultiplierHitDigiAnalysis>();
+    if(analysis_algorithm == "RawHit") {
+      auto digi_algo = std::make_shared<RawHitAnalysis>();
       ana_file->mkdir("digi")->cd();
       digi_algo->AlgorithmInit(algo.log);
       algo.process = [digi_algo] (podio::Frame& frame) {

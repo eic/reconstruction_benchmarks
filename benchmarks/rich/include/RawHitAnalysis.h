@@ -4,19 +4,21 @@
 #pragma once
 
 #include <spdlog/spdlog.h>
+
 #include <TH1D.h>
 #include <TH2D.h>
 #include <TMath.h>
+
 #include <edm4eic/RawTrackerHitCollection.h>
 
 namespace benchmarks {
 
-  class PhotoMultiplierHitDigiAnalysis {
+  class RawHitAnalysis {
 
     public:
 
-      PhotoMultiplierHitDigiAnalysis() = default;
-      ~PhotoMultiplierHitDigiAnalysis() {}
+      RawHitAnalysis() = default;
+      ~RawHitAnalysis() {}
 
       // algorithm methods
       void AlgorithmInit(std::shared_ptr<spdlog::logger>& logger);

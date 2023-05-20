@@ -1,11 +1,11 @@
 // Copyright 2023, Christopher Dilks
 // Subject to the terms in the LICENSE file found in the top-level directory.
 
-#include "PhotoMultiplierHitDigiAnalysis.h"
+#include "RawHitAnalysis.h"
 
 // AlgorithmInit
 //---------------------------------------------------------------------------
-void benchmarks::PhotoMultiplierHitDigiAnalysis::AlgorithmInit(
+void benchmarks::RawHitAnalysis::AlgorithmInit(
     std::shared_ptr<spdlog::logger>& logger
     )
 {
@@ -31,7 +31,7 @@ void benchmarks::PhotoMultiplierHitDigiAnalysis::AlgorithmInit(
 
 // AlgorithmProcess
 //---------------------------------------------------------------------------
-void benchmarks::PhotoMultiplierHitDigiAnalysis::AlgorithmProcess(
+void benchmarks::RawHitAnalysis::AlgorithmProcess(
     const edm4eic::RawTrackerHitCollection& hits
     )
 {
@@ -48,5 +48,5 @@ void benchmarks::PhotoMultiplierHitDigiAnalysis::AlgorithmProcess(
 
 // AlgorithmFinish
 //---------------------------------------------------------------------------
-void benchmarks::PhotoMultiplierHitDigiAnalysis::AlgorithmFinish() {
+void benchmarks::RawHitAnalysis::AlgorithmFinish() {
 }
