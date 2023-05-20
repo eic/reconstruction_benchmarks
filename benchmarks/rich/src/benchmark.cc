@@ -11,7 +11,9 @@
 #include <podio/ROOTFrameReader.h>
 #include <podio/Frame.h>
 
+#include "SimHitAnalysis.h"
 #include "RawHitAnalysis.h"
+#include "IrtCherenkovParticleIDAnalysis.h"
 
 using namespace benchmarks;
 
@@ -32,7 +34,9 @@ int main(int argc, char** argv) {
   std::string ana_file_name = "out_rich.root";
   std::vector<std::string> rec_files;
   std::vector<std::string> analysis_algorithms = {
-    "RawHit"
+    "SimHit",
+    "RawHit",
+    "IrtCherenkovParticleID"
   };
 
   // usage guide
@@ -149,6 +153,20 @@ int main(int argc, char** argv) {
     // define how to run each algorithm
     // --------------------------------------------------------------
 
+    // truth hits (photons) .........................................
+    if(analysis_algorithm == "SimHit") {
+      auto sim_algo = std::make_shared<SimHitAnalysis>();
+      ana_file->mkdir("phot")->cd();
+      sim_algo->AlgorithmInit(algo.log);
+      algo.process = [sim_algo] (podio::Frame& frame) {
+        sim_algo->AlgorithmProcess(
+            frame.get<edm4hep::MCParticleCollection>("MCParticles"),
+            frame.get<edm4hep::SimTrackerHitCollection>("DRICHHits")
+            );
+      };
+      algo.finish = [sim_algo] () { sim_algo->AlgorithmFinish(); };
+    }
+
     // digitizer ....................................................
     if(analysis_algorithm == "RawHit") {
       auto digi_algo = std::make_shared<RawHitAnalysis>();
@@ -160,6 +178,33 @@ int main(int argc, char** argv) {
             );
       };
       algo.finish = [digi_algo] () { digi_algo->AlgorithmFinish(); };
+    }
+
+    // IRT ..........................................................
+    if(analysis_algorithm == "IrtCherenkovParticleID") {
+      std::vector<std::string> radiators = { "Aerogel", "Gas", "Merged" };
+      std::unordered_map<std::string, std::shared_ptr<IrtCherenkovParticleIDAnalysis>> irt_algos;
+      for(auto radiator : radiators)
+        irt_algos.insert({radiator, std::make_shared<IrtCherenkovParticleIDAnalysis>()});
+
+      for(auto& [radiator, irt_algo] : irt_algos) {
+        ana_file->mkdir(("irt"+radiator).c_str())->cd();
+        irt_algo->AlgorithmInit(radiator, algo.log);
+      }
+
+      algo.process = [irt_algos] (podio::Frame& frame) {
+        auto mc_parts = frame.get<edm4hep::MCParticleCollection>("MCParticles");
+        for(auto& [radiator, irt_algo] : irt_algos) {
+          auto cherenkov_pids = frame.get<edm4eic::CherenkovParticleIDCollection>("DRICH"+radiator+"IrtCherenkovParticleID");
+          irt_algo->AlgorithmProcess(mc_parts, cherenkov_pids);
+        }
+      };
+
+      algo.finish = [irt_algos] () {
+        for(auto& [radiator, irt_algo] : irt_algos)
+          irt_algo->AlgorithmFinish();
+      };
+
     }
 
     // unknown algorithm ............................................
