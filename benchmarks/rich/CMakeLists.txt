@@ -9,8 +9,8 @@ list(REMOVE_ITEM algo_sources ${algo_exe_source})
 
 # library
 set(algo_lib ${PROJECT_NAME})
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(${algo_lib} SHARED ${algo_sources})
+target_include_directories(${algo_lib} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(${algo_lib} PRIVATE -Wall -Wno-misleading-indentation)
 
 # executable
@@ -30,14 +30,5 @@ target_link_libraries(${algo_exe}
   )
 
 # installation
-install(FILES
-  ${algo_headers}
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}
-)
-install(TARGETS ${algo_exe} ${algo_lib}
-  EXPORT ${PROJECT_NAME}Targets
-  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${CMAKE_PROJECT_NAME}
-)
+install(FILES ${algo_headers} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME})
+install(TARGETS ${algo_exe} ${algo_lib})
