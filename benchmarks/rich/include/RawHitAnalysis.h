@@ -22,7 +22,7 @@ namespace benchmarks {
 
       // algorithm methods
       void AlgorithmInit(std::shared_ptr<spdlog::logger>& logger);
-      void AlgorithmProcess(const edm4eic::RawTrackerHitCollection& hits);
+      void AlgorithmProcess(const edm4eic::RawTrackerHitCollection& raw_hits);
       void AlgorithmFinish();
 
     private:

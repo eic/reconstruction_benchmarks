@@ -34,13 +34,13 @@ namespace benchmarks {
   // AlgorithmProcess
   //---------------------------------------------------------------------------
   void RawHitAnalysis::AlgorithmProcess(
-      const edm4eic::RawTrackerHitCollection& hits
+      const edm4eic::RawTrackerHitCollection& raw_hits
       )
   {
     // loop over digitized hits
-    for(const auto& hit : hits) {
-      auto adc = hit.getCharge();
-      auto tdc = hit.getTimeStamp();
+    for(const auto& raw_hit : raw_hits) {
+      auto adc = raw_hit.getCharge();
+      auto tdc = raw_hit.getTimeStamp();
       m_adc_dist->Fill(adc);
       m_tdc_dist->Fill(tdc);
       m_tdc_vs_adc->Fill(adc,tdc);

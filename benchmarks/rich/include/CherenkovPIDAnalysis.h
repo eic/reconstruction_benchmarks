@@ -20,11 +20,11 @@
 
 namespace benchmarks {
 
-  class IrtCherenkovParticleIDAnalysis {
+  class CherenkovPIDAnalysis {
 
     public:
-      IrtCherenkovParticleIDAnalysis() = default;
-      ~IrtCherenkovParticleIDAnalysis() {}
+      CherenkovPIDAnalysis() = default;
+      ~CherenkovPIDAnalysis() {}
 
       // algorithm methods
       void AlgorithmInit(

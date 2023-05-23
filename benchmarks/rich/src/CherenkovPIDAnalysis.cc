@@ -1,13 +1,13 @@
 // Copyright 2023, Christopher Dilks
 // Subject to the terms in the LICENSE file found in the top-level directory.
 
-#include "IrtCherenkovParticleIDAnalysis.h"
+#include "CherenkovPIDAnalysis.h"
 
 namespace benchmarks {
 
   // AlgorithmInit
   //---------------------------------------------------------------------------
-  void IrtCherenkovParticleIDAnalysis::AlgorithmInit(
+  void CherenkovPIDAnalysis::AlgorithmInit(
       std::string                      rad_name,
       std::shared_ptr<spdlog::logger>& logger
       )
@@ -95,12 +95,11 @@ namespace benchmarks {
 
   // AlgorithmProcess
   //---------------------------------------------------------------------------
-  void IrtCherenkovParticleIDAnalysis::AlgorithmProcess(
+  void CherenkovPIDAnalysis::AlgorithmProcess(
       const edm4hep::MCParticleCollection&          mc_parts,
       const edm4eic::CherenkovParticleIDCollection& cherenkov_pids
       )
   {
-
     m_log->trace("-> {} Radiator:", m_rad_name);
 
     // get thrown momentum from a single MCParticle
@@ -173,7 +172,7 @@ namespace benchmarks {
       std::string pdg_max_weight_str = "UNKNOWN";
       if(pdg_max_weight!=0 && !std::isnan(pdg_max_weight))
         pdg_max_weight_str = std::to_string(pdg_max_weight);
-      m_log->trace(" Highest weight is {} for PDG {} (string='{}')", max_weight, pdg_max_weight, pdg_max_weight_str);
+      m_log->trace("  Highest weight is {} for PDG {} (string='{}')", max_weight, pdg_max_weight, pdg_max_weight_str);
       m_highestWeight_dist->Fill(pdg_max_weight_str.c_str(), 1);
       m_highestWeight_vs_p->Fill(charged_particle_momentum, pdg_max_weight_str.c_str(), 1);
 
@@ -183,7 +182,7 @@ namespace benchmarks {
 
   // AlgorithmFinish
   //---------------------------------------------------------------------------
-  void IrtCherenkovParticleIDAnalysis::AlgorithmFinish() {
+  void CherenkovPIDAnalysis::AlgorithmFinish() {
   }
 
 }

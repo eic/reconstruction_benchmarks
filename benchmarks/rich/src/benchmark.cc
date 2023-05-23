@@ -13,10 +13,27 @@
 
 #include "SimHitAnalysis.h"
 #include "RawHitAnalysis.h"
-#include "IrtCherenkovParticleIDAnalysis.h"
+#include "CherenkovPIDAnalysis.h"
 
 using namespace benchmarks;
 
+// -------------------------------------------------------------
+
+// main logger
+std::shared_ptr<spdlog::logger> m_log;
+
+// get a collection, and check its validity
+template<class C>
+const C& GetCollection(podio::Frame& frame, std::string name) {
+  const auto& coll = frame.get<C>(name);
+  if(!coll.isValid())
+    m_log->error("invalid collection '{}'", name);
+  return coll;
+}
+
+// -------------------------------------------------------------
+// MAIN
+// -------------------------------------------------------------
 int main(int argc, char** argv) {
 
   // -------------------------------------------------------------
@@ -24,7 +41,7 @@ int main(int argc, char** argv) {
   // -------------------------------------------------------------
 
   // loggers
-  auto m_log = spdlog::default_logger()->clone("benchmark_rich");
+  m_log = spdlog::default_logger()->clone("benchmark_rich");
   auto log_level = spdlog::level::info;
   m_log->set_level(log_level);
 
@@ -36,7 +53,7 @@ int main(int argc, char** argv) {
   std::vector<std::string> analysis_algorithms = {
     "SimHit",
     "RawHit",
-    "IrtCherenkovParticleID"
+    "CherenkovPID"
   };
 
   // usage guide
@@ -160,42 +177,45 @@ int main(int argc, char** argv) {
       sim_algo->AlgorithmInit(algo.log);
       algo.process = [sim_algo] (podio::Frame& frame) {
         sim_algo->AlgorithmProcess(
-            frame.get<edm4hep::MCParticleCollection>("MCParticles"),
-            frame.get<edm4hep::SimTrackerHitCollection>("DRICHHits")
+            GetCollection<edm4hep::MCParticleCollection>(frame,"MCParticles"),
+            GetCollection<edm4hep::SimTrackerHitCollection>(frame,"DRICHHits")
             );
       };
       algo.finish = [sim_algo] () { sim_algo->AlgorithmFinish(); };
     }
 
     // digitizer ....................................................
-    if(analysis_algorithm == "RawHit") {
+    else if(analysis_algorithm == "RawHit") {
       auto digi_algo = std::make_shared<RawHitAnalysis>();
       ana_file->mkdir("digi")->cd();
       digi_algo->AlgorithmInit(algo.log);
       algo.process = [digi_algo] (podio::Frame& frame) {
         digi_algo->AlgorithmProcess(
-            frame.get<edm4eic::RawTrackerHitCollection>("DRICHRawHits")
+            GetCollection<edm4eic::RawTrackerHitCollection>(frame,"DRICHRawHits")
             );
       };
       algo.finish = [digi_algo] () { digi_algo->AlgorithmFinish(); };
     }
 
     // IRT ..........................................................
-    if(analysis_algorithm == "IrtCherenkovParticleID") {
+    else if(analysis_algorithm == "CherenkovPID") {
       std::vector<std::string> radiators = { "Aerogel", "Gas", "Merged" };
-      std::unordered_map<std::string, std::shared_ptr<IrtCherenkovParticleIDAnalysis>> irt_algos;
+      std::map<std::string, std::shared_ptr<CherenkovPIDAnalysis>> irt_algos;
       for(auto radiator : radiators)
-        irt_algos.insert({radiator, std::make_shared<IrtCherenkovParticleIDAnalysis>()});
+        irt_algos.insert({radiator, std::make_shared<CherenkovPIDAnalysis>()});
 
       for(auto& [radiator, irt_algo] : irt_algos) {
-        ana_file->mkdir(("irt"+radiator).c_str())->cd();
+        ana_file->mkdir(("pid"+radiator).c_str())->cd();
         irt_algo->AlgorithmInit(radiator, algo.log);
       }
 
       algo.process = [irt_algos] (podio::Frame& frame) {
-        auto mc_parts = frame.get<edm4hep::MCParticleCollection>("MCParticles");
+        const auto& mc_parts = GetCollection<edm4hep::MCParticleCollection>(frame,"MCParticles");
         for(auto& [radiator, irt_algo] : irt_algos) {
-          auto cherenkov_pids = frame.get<edm4eic::CherenkovParticleIDCollection>("DRICH"+radiator+"IrtCherenkovParticleID");
+          const auto& cherenkov_pids = GetCollection<edm4eic::CherenkovParticleIDCollection>(
+              frame,
+              "DRICH" + radiator + "IrtCherenkovParticleID"
+              );
           irt_algo->AlgorithmProcess(mc_parts, cherenkov_pids);
         }
       };
@@ -224,7 +244,7 @@ int main(int argc, char** argv) {
 
   // open the input files
   podio::ROOTFrameReader podioReader;
-  m_log->critical("podio::ROOTFrameReader cannot yet support multiple files; reading only the first");
+  m_log->warn("podio::ROOTFrameReader cannot yet support multiple files; reading only the first");
   // podioReader.openFiles(rec_files);
   podioReader.openFile(rec_files.front());
 
