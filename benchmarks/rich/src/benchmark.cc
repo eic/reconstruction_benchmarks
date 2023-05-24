@@ -55,12 +55,17 @@ int main(int argc, char** argv) {
     "RawHit",
     "CherenkovPID"
   };
+  auto list_algorithms = [&analysis_algorithms] () {
+    for(auto analysis_algorithm : analysis_algorithms)
+      std::cout << "        " << analysis_algorithm << std::endl;
+    std::cout << std::endl;
+  };
 
   // usage guide
-  auto PrintUsage = [&argv, analysis_algorithms, ana_file_name] () {
-    std::cout << "\nUSAGE: " << argv[0] << std::endl
+  auto PrintUsage = [&argv, &list_algorithms, ana_file_name] () {
+    std::cout << "\nUSAGE: " << argv[0] << " -i [INPUT FILES]... [OPTIONS]..." << std::endl
       << "\nREQUIRED OPTIONS:\n"
-      << " -i [INPUT FILES...]\n"
+      << " -i [INPUT FILES]...\n"
       << "    input file from reconstruction output;\n"
       << "    can specify more than one (delimited by space)\n"
       << "\nOPTIONAL OPTIONS:\n"
@@ -70,14 +75,11 @@ int main(int argc, char** argv) {
       << "    number of events to process (default: process all)\n"
       << " -v: verbose output\n"
       << " -vv: more verbose output\n"
-      << " -a [ALGORITHMS...]\n"
+      << " -a [ALGORITHMS]...\n"
       << "    list of analysis algorithms to run (delimited by spaces)\n"
       << "    default: run all of them\n"
       << "    available algorithms:\n";
-    for(auto analysis_algorithm : analysis_algorithms)
-      std::cout << "      - " << analysis_algorithm << std::endl;
-    std::cout << std::endl;
-
+    list_algorithms();
   };
   if(argc==1) {
     PrintUsage();

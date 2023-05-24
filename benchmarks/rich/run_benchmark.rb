@@ -17,18 +17,20 @@ IdealParticle = 'pi+'
 
 # default opt
 opt = OpenStruct.new
-opt.evgen      = ''
-opt.sim_file   = 'sim.edm4hep.root'
-opt.rec_file   = 'rec.edm4hep.root'
-opt.ana_file   = 'ana.edm4hep.root'
-opt.run_sim    = true
-opt.run_rec    = true
-opt.run_ana    = true
-opt.num_events = 10
-opt.algos      = Array.new
-opt.plots      = Array.new
-opt.verbosity  = 0
-opt.dry_run    = false
+opt.evgen         = ''
+opt.ana_only      = false
+opt.sim_file      = 'sim.edm4hep.root'
+opt.rec_file      = 'rec.edm4hep.root'
+opt.ana_file      = 'ana.edm4hep.root'
+opt.run_sim       = true
+opt.run_rec       = true
+opt.run_ana       = true
+opt.num_events    = 10
+opt.benchmark_exe = 'benchmark_rich_reconstruction'
+opt.algos         = Array.new
+opt.plots         = Array.new
+opt.verbosity     = 0
+opt.dry_run       = false
 
 # available event generation modes
 avail_evgens = [
@@ -41,7 +43,10 @@ avail_evgens = [
 OptionParser.new do |o|
   o.banner = "USAGE: #{$0} [OPTIONS]..."
   o.separator ''
-  o.separator 'required options:'.upcase
+  o.separator 'required options, one of either:'.upcase
+  o.separator ''
+  o.on("-b", "--benchmark-only", "Run only the analysis benchmark") { |a| opt.ana_only=true }
+  o.separator ''
   o.on("-e", "--evgen [EVGEN_MODE]", "Event generation mode, one of:") do |a|
     unless avail_evgens.include? a
       $stderr.puts "ERROR: unknown event generation mode '#{a}'"
@@ -49,30 +54,39 @@ OptionParser.new do |o|
     end
     opt.evgen = a
   end
-  avail_evgens.each{ |i| o.separator i.rjust 50 }
+  avail_evgens.each{ |it| o.separator ' '*40+it }
   o.separator ''
   o.separator 'optional options:'.upcase
-  o.on("--sim-file", "simulation file name",     "default = #{opt.sim_file}") { |a| opt.sim_file=a }
-  o.on("--rec-file", "reconstruction file name", "default = #{opt.rec_file}") { |a| opt.rec_file=a }
-  o.on("--ana-file", "analysis file name",       "default = #{opt.ana_file}") { |a| opt.ana_file=a }
+  o.separator ''
+  o.on("--sim-file [FILE]", "simulation file name",     "default = #{opt.sim_file}") { |a| opt.sim_file=a }
+  o.on("--rec-file [FILE]", "reconstruction file name", "default = #{opt.rec_file}") { |a| opt.rec_file=a }
+  o.on("--ana-file [FILE]", "analysis file name",       "default = #{opt.ana_file}") { |a| opt.ana_file=a }
+  o.separator ''
+  o.on("--[no-]run-sim", "simulation on/off",         "default = #{opt.run_sim ? 'on' : 'off'}") { |a| opt.run_sim=a }
+  o.on("--[no-]run-rec", "reconstruction on/off",     "default = #{opt.run_rec ? 'on' : 'off'}") { |a| opt.run_rec=a }
+  o.on("--[no-]run-ana", "analysis benchmark on/off", "default = #{opt.run_ana ? 'on' : 'off'}") { |a| opt.run_ana=a }
   o.separator ''
   o.on("-n", "--num-events [NUM_EVENTS]", Integer, "Number of events", "default = #{opt.num_events}") { |a| opt.num_events=a }
+  o.on("-a", "--algos [ALGORITHMS]...", Array, "List of analysis algorithms to run; default = all",
+       "delimit by commas, no spaces",
+       "for more info, run:  #{opt.benchmark_exe}") { |a| opt.algos=a }
+  o.on("-p", "--plots [PLOTS]...",      Array, "List of plots to draw", 
+       "delimit by commas, no spaces",
+       "default = all") { |a| opt.plots=a }
+  o.on("-x", "--benchmark-exe [EXECUTABLE]", "benchmark executable",
+       "default = #{opt.benchmark_exe} (from $PATH)") { |a| opt.benchmark_exe=a}
   o.separator ''
-  o.on("--[no-]sim", "simulation on/off",     "default = #{opt.run_sim ? 'on' : 'off'}") { |a| opt.run_sim=a }
-  o.on("--[no-]rec", "reconstruction on/off", "default = #{opt.run_rec ? 'on' : 'off'}") { |a| opt.run_rec=a }
-  o.on("--[no-]ana", "analysis on/off",       "default = #{opt.run_ana ? 'on' : 'off'}") { |a| opt.run_ana=a }
-  o.separator ''
-  o.on("-a", "--algos [ALGORITHMS]...", Array, "List of analysis algorithms to run", "default = all") { |a| opt.algos=a }
-  o.on("-p", "--plots [PLOTS]...",      Array, "List of plots to draw",              "default = all") { |a| opt.plots=a }
-  o.separator ''
-  o.on("-v", "Increase verbosity (-vv for more verbose)") { |a| opt.verbosity+=1 }
-  o.on("-d", "--dry-run" "Dry run (just print commands)") { |a| opt.dry_run=true }
+  o.on("-v", "--verbose", "Increase verbosity (-vv for more verbose)") { |a| opt.verbosity+=1 }
+  o.on("-d", "--dry-run", "Dry run (just print commands)") { |a| opt.dry_run=true }
   o.separator ''
   o.on_tail("-h", "--help", "Show this message") do
     puts o
     exit 2
   end
 end.parse!(ARGV.length>0 ? ARGV : ['--help'])
+puts 'settings: {'.upcase
+opt.each_pair { |k,v| puts "#{k.to_s.rjust(20)} => #{v}" }
+puts '}'
 
 # get compact file
 if ENV['DETECTOR_PATH'].nil? or ENV['DETECTOR_CONFIG'].nil?
@@ -96,6 +110,7 @@ evgen_fixed_angle = Proc.new do |theta, energy, particle|
     '--runType',        'batch',
     '--compactFile',    compact_file,
     '--outputFile',     opt.sim_file,
+    '--part.userParticleHandler=""',
     '--enableGun',
     '--numberOfEvents', opt.num_events,
     '--gun.particle',   particle,
@@ -112,7 +127,7 @@ case opt.evgen
 when 'idealAngle'
   evgen_cmd = evgen_fixed_angle.call IdealTheta, IdealEnergy, IdealParticle
 else
-  exit 1 # error already handled above
+  exit 1 unless opt.ana_only
 end
 
 
@@ -131,7 +146,7 @@ output_collections = [
 ]
 recon_cmd = [
   'eicrecon',
-  "-Ppodio:output_include_collections=\"#{output_collections.join ','}\""
+  "-Ppodio:output_include_collections=\"#{output_collections.join ','}\"",
   '-Pjana:nevents="0"',
   '-Pjana:debug_plugin_loading="1"',
   '-Pacts:MaterialMap="calibrations/materials-map.cbor"',
@@ -140,16 +155,20 @@ recon_cmd = [
 ]
 
 # execute commands
-# NOTE: `raise` exits with non-zero exit code, if the `system` command failed
 # ---------------------------------------------------
-exe = Proc.new |cmd_args, name|
+
+exe = Proc.new do |cmd_args, name|
   cmd = cmd_args.join ' '
   puts "#{name} command:".upcase
+  puts cmd
   unless opt.dry_run
     system cmd or raise "#{name} failed!"
   end
   puts '-'*50
 end
+
 puts '-'*50
-exe.call evgen_cmd
-exe.call recon_cmd
+unless opt.ana_only
+  exe.call evgen_cmd, 'event generator' if opt.run_sim
+  exe.call recon_cmd, 'reconstruction'  if opt.run_rec
+end
