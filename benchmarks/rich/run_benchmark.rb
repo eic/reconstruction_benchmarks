@@ -178,6 +178,7 @@ output_collections = [
   "DRICHAerogelIrtCherenkovParticleID",
   "DRICHGasIrtCherenkovParticleID",
   "DRICHMergedIrtCherenkovParticleID",
+  "ReconstructedChargedParticleAssociationsWithDRICHPID",
 ]
 recon_cmd = [
   'eicrecon',
