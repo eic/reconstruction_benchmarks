@@ -15,11 +15,11 @@
 
 namespace benchmarks {
 
-  class LinkPIDAnalysis {
+  class ReconstructedParticleAnalysis {
 
     public:
-      LinkPIDAnalysis() = default;
-      ~LinkPIDAnalysis() {}
+      ReconstructedParticleAnalysis() = default;
+      ~ReconstructedParticleAnalysis() {}
 
       // algorithm methods
       void AlgorithmInit(std::shared_ptr<spdlog::logger>& logger);

@@ -14,7 +14,7 @@
 #include "SimHitAnalysis.h"
 #include "RawHitAnalysis.h"
 #include "CherenkovPIDAnalysis.h"
-#include "LinkPIDAnalysis.h"
+#include "ReconstructedParticleAnalysis.h"
 
 using namespace benchmarks;
 
@@ -54,8 +54,8 @@ int main(int argc, char** argv) {
   std::vector<std::string> analysis_algorithms = {
     "SimHit",
     "RawHit",
-    "CherenkovPID"/*,
-    "LinkPID"*/
+    "CherenkovPID",
+    "ReconstructedParticle"
   };
   auto list_algorithms = [&analysis_algorithms] () {
     for(auto analysis_algorithm : analysis_algorithms)
@@ -232,15 +232,15 @@ int main(int argc, char** argv) {
     }
 
     // linking to reconstructed particles ...........................
-    else if(analysis_algorithm == "LinkPID") {
-      auto link_algo = std::make_shared<LinkPIDAnalysis>();
+    else if(analysis_algorithm == "ReconstructedParticle") {
+      auto link_algo = std::make_shared<ReconstructedParticleAnalysis>();
       ana_file->mkdir("link")->cd();
       link_algo->AlgorithmInit(algo.log);
       algo.process = [link_algo] (podio::Frame& frame) {
         link_algo->AlgorithmProcess(
             GetCollection<edm4eic::MCRecoParticleAssociationCollection>(
               frame,
-              "ReconstructedChargedParticleAssociationsWithDRICHPID"
+              "ReconstructedChargedParticleAssociations"
               )
             );
       };

@@ -1,13 +1,13 @@
 // Copyright 2023, Christopher Dilks
 // Subject to the terms in the LICENSE file found in the top-level directory.
 
-#include "LinkPIDAnalysis.h"
+#include "ReconstructedParticleAnalysis.h"
 
 namespace benchmarks {
 
   // AlgorithmInit
   //---------------------------------------------------------------------------
-  void LinkPIDAnalysis::AlgorithmInit(std::shared_ptr<spdlog::logger>& logger) {
+  void ReconstructedParticleAnalysis::AlgorithmInit(std::shared_ptr<spdlog::logger>& logger) {
     m_log = logger;
 
     // initialize plots
@@ -26,7 +26,7 @@ namespace benchmarks {
 
   // AlgorithmProcess
   //---------------------------------------------------------------------------
-  void LinkPIDAnalysis::AlgorithmProcess(
+  void ReconstructedParticleAnalysis::AlgorithmProcess(
       const edm4eic::MCRecoParticleAssociationCollection& in_assocs
       )
   {
@@ -74,7 +74,7 @@ namespace benchmarks {
 
   // AlgorithmFinish
   //---------------------------------------------------------------------------
-  void LinkPIDAnalysis::AlgorithmFinish() {
+  void ReconstructedParticleAnalysis::AlgorithmFinish() {
 
     // compute fraction of correct PDG for each x-axis bin
     for(int bx=1; bx<=m_correct_vs_p_transient->GetNbinsX(); bx++) {
