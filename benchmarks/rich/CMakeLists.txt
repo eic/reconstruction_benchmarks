@@ -30,5 +30,5 @@ target_link_libraries(${algo_exe}
   )
 
 # installation
-install(FILES ${algo_headers} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME})
+install(FILES ${algo_headers} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${CMAKE_PROJECT_NAME}/${det_name})
 install(TARGETS ${algo_exe} ${algo_lib})
