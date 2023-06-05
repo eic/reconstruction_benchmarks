@@ -21,11 +21,11 @@ compact_path = str(
 )
 
 # Detector features that affect reconstruction
-has_ecal_barrel_scfi = False
-if "epic" in detector_name and "imaging" in detector_config:
-    has_ecal_barrel_scfi = True
-if 'epic' in detector_name and 'brycecanyon' in detector_config:
-    has_ecal_barrel_scfi = True
+has_ecal_barrel_scfi = True
+if "epic" in detector_name and "sciglass" in detector_config:
+    has_ecal_barrel_scfi = False
+if 'epic' in detector_name and 'arches' in detector_config:
+    has_ecal_barrel_scfi = False
 
 # input and output
 input_sims = [
