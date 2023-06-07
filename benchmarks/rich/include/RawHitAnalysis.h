@@ -10,6 +10,9 @@
 #include <TMath.h>
 
 #include <edm4eic/RawTrackerHitCollection.h>
+#include <edm4eic/MCRecoTrackerHitAssociationCollection.h>
+
+#include "Tools.h"
 
 namespace benchmarks {
 
@@ -22,7 +25,10 @@ namespace benchmarks {
 
       // algorithm methods
       void AlgorithmInit(std::shared_ptr<spdlog::logger>& logger);
-      void AlgorithmProcess(const edm4eic::RawTrackerHitCollection& raw_hits);
+      void AlgorithmProcess(
+          const edm4eic::RawTrackerHitCollection& raw_hits,
+          const edm4eic::MCRecoTrackerHitAssociationCollection& assocs
+          );
       void AlgorithmFinish();
 
     private:
@@ -35,6 +41,7 @@ namespace benchmarks {
       TH1D *m_adc_dist;
       TH1D *m_tdc_dist;
       TH2D *m_tdc_vs_adc;
+      TH1D *m_phot_spectrum;
 
       // logging
       std::shared_ptr<spdlog::logger> m_log;

@@ -90,6 +90,18 @@ namespace benchmarks {
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::GetNumPDGs()+1, 0, Tools::GetNumPDGs()+1
         );
+
+    // format histograms
+    auto format1D = [] (auto h) {
+      h->SetLineColor(kAzure);
+      h->SetFillColor(kAzure);
+    };
+    format1D(m_npe_dist);
+    format1D(m_theta_dist);
+    format1D(m_thetaResid_dist);
+    format1D(m_mcWavelength_dist);
+    format1D(m_mcRindex_dist);
+    format1D(m_highestWeight_dist);
   }
 
 

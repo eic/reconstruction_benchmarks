@@ -35,6 +35,7 @@ namespace benchmarks {
       // histograms
       TH2D *m_nphot_vs_p;
       TH1D *m_nphot_vs_p__transient; // transient (not written)
+      TH1D *m_phot_spectrum;
 
       // logger
       std::shared_ptr<spdlog::logger> m_log;

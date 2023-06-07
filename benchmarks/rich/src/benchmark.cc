@@ -195,7 +195,8 @@ int main(int argc, char** argv) {
       digi_algo->AlgorithmInit(algo.log);
       algo.process = [digi_algo] (podio::Frame& frame) {
         digi_algo->AlgorithmProcess(
-            GetCollection<edm4eic::RawTrackerHitCollection>(frame,"DRICHRawHits")
+            GetCollection<edm4eic::RawTrackerHitCollection>(frame,"DRICHRawHits"),
+            GetCollection<edm4eic::MCRecoTrackerHitAssociationCollection>(frame,"DRICHRawHitsAssociations")
             );
       };
       algo.finish = [digi_algo] () { digi_algo->AlgorithmFinish(); };

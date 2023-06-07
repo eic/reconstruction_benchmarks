@@ -23,6 +23,13 @@ namespace benchmarks {
         m_nphot_vs_p->GetXaxis()->GetXmin(),
         m_nphot_vs_p->GetXaxis()->GetXmax()
         );
+    m_phot_spectrum = new TH1D(
+        "phot_spectrum_sim",
+        "Photon wavelength at emission point -- all photons incident on sensors;#lambda [nm]",
+        Tools::wl_bins, Tools::wl_min, Tools::wl_max
+        );
+    m_phot_spectrum->SetLineColor(kViolet+2);
+    m_phot_spectrum->SetFillColor(kViolet+2);
   }
 
 
@@ -39,8 +46,10 @@ namespace benchmarks {
     part->SetSingleParticle(mc_parts);
     auto thrown_momentum = part->GetMomentum();
 
-    // fill 1D thrown momentum histogram `m_nphot_vs_p__transient` for each (pre-digitized) sensor hit
+    // loop over hits
     for(const auto& sim_hit : sim_hits) {
+
+      // - fill 1D thrown momentum histogram `m_nphot_vs_p__transient` for each (pre-digitized) sensor hit
       // FIXME: get thrown momentum from multi-track events; but in this attempt
       // below the parent momentum is not consistent; instead for now we use
       // `thrown_momentum` from truth above
@@ -49,6 +58,11 @@ namespace benchmarks {
       if(photon.parents_size()>0) thrown_momentum = edm4hep::utils::p(photon.getParents(0));
       */
       m_nphot_vs_p__transient->Fill(thrown_momentum);
+
+      // fill photon spectrum
+      auto wavelength = Tools::GetPhotonWavelength(sim_hit, m_log);
+      if(wavelength>=0)
+        m_phot_spectrum->Fill(wavelength);
     }
 
     // use `m_nphot_vs_p__transient` results to fill 2D hist `m_nphot_vs_p` for this event

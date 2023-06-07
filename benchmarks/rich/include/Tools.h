@@ -17,8 +17,8 @@
 #include <Evaluator/DD4hepUnits.h>
 
 // data model
-#include <edm4eic/CherenkovParticleIDCollection.h>
-#include <edm4hep/ParticleIDCollection.h>
+#include <edm4hep/SimTrackerHitCollection.h>
+#include <edm4hep/utils/kinematics.h>
 
 namespace benchmarks {
 
@@ -32,6 +32,9 @@ namespace benchmarks {
       // h*c constant, for wavelength <=> energy conversion [GeV*nm]
       // obtained from `dd4hep::h_Planck * dd4hep::c_light / (dd4hep::GeV * dd4hep::nm)`
       static constexpr double HC = 1.239841875e-06;
+
+      // opticalphoton PDG
+      static constexpr int PHOTON_PDG = -22;
 
       // -------------------------------------------------------------------------------------
       // PDG mass lookup
@@ -60,6 +63,24 @@ namespace benchmarks {
 
       static int GetNumPDGs() { return GetPDGMasses().size(); };
 
+
+      // -------------------------------------------------------------------------------------
+      // get photon wavelength
+      static double GetPhotonWavelength(const edm4hep::SimTrackerHit& hit, std::shared_ptr<spdlog::logger> log) {
+        auto phot = hit.getMCParticle();
+        if(!phot.isAvailable()) {
+          log->error("no MCParticle in hit");
+          return -1.0;
+        }
+        if(phot.getPDG() != PHOTON_PDG) {
+          log->warn("hit MCParticle is not an opticalphoton; PDG is {}; ignoring", phot.getPDG());
+          return -1.0;
+        }
+        auto momentum   = edm4hep::utils::p(phot);
+        auto wavelength = momentum > 0 ? HC / momentum : 0.0;
+        return wavelength;
+      }
+
       // -------------------------------------------------------------------------------------
       // binning
       static constexpr int    n_bins         = 100;
@@ -72,6 +93,9 @@ namespace benchmarks {
       static constexpr double theta_max      = 300;
       static constexpr double thetaResid_max = 100;
       static constexpr int    phi_bins       = 100;
+      static constexpr int    wl_bins        = 120;
+      static constexpr double wl_min         = 0;
+      static constexpr double wl_max         = 1200;
 
   }; // class Tools
 } // namespace benchmarks

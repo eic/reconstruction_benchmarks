@@ -20,6 +20,11 @@ namespace benchmarks {
         adc_max/2, 0, adc_max/2,
         tdc_max/2, 0, tdc_max/2
         );
+    m_phot_spectrum = new TH1D(
+        "phot_spectrum_rec",
+        "Photon wavelength at emission point -- only photons from digitized hits;#lambda [nm]",
+        Tools::wl_bins, Tools::wl_min, Tools::wl_max
+        );
 
     // format histograms
     auto format1D = [] (auto h) {
@@ -28,22 +33,35 @@ namespace benchmarks {
     };
     format1D(m_adc_dist);
     format1D(m_tdc_dist);
+    m_phot_spectrum->SetLineColor(kViolet+2);
+    m_phot_spectrum->SetFillColor(kViolet+2);
   }
 
 
   // AlgorithmProcess
   //---------------------------------------------------------------------------
   void RawHitAnalysis::AlgorithmProcess(
-      const edm4eic::RawTrackerHitCollection& raw_hits
+      const edm4eic::RawTrackerHitCollection& raw_hits,
+      const edm4eic::MCRecoTrackerHitAssociationCollection& assocs
       )
   {
-    // loop over digitized hits
+
+    // loop over all raw hits (including noise)
     for(const auto& raw_hit : raw_hits) {
       auto adc = raw_hit.getCharge();
       auto tdc = raw_hit.getTimeStamp();
       m_adc_dist->Fill(adc);
       m_tdc_dist->Fill(tdc);
       m_tdc_vs_adc->Fill(adc,tdc);
+    }
+
+    // loop over hits with associations (no noise)
+    for(const auto& assoc : assocs) {
+      for(const auto& hit : assoc.getSimHits()) {
+        auto wavelength = Tools::GetPhotonWavelength(hit, m_log);
+        if(wavelength>=0)
+          m_phot_spectrum->Fill(wavelength);
+      }
     }
   }
 
