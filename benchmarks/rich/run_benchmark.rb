@@ -1,4 +1,4 @@
-#!/usr/bin/ruby
+#!/usr/bin/env ruby
 # Copyright 2023, Christopher Dilks
 # Subject to the terms in the LICENSE file found in the top-level directory.
 
@@ -201,6 +201,14 @@ analysis_cmd = [
 analysis_cmd.append "-a #{opt.algos.join ' '}" if opt.algos.size > 0
 analysis_cmd.append '-' + 'v'*opt.verbosity if opt.verbosity > 0
 
+# define analysis draw command
+# ---------------------------------------------------
+draw_cmd = [
+  "#{__dir__}/draw_benchmark.py",
+  "-i #{opt.ana_file}",
+  "-o #{opt.ana_file.gsub(/edm4hep.root$/,"plots")}"
+]
+
 # execute commands
 # ---------------------------------------------------
 
@@ -229,3 +237,4 @@ puts '-'*50
 exe.call evgen_cmd,    'event generation', :sim
 exe.call recon_cmd,    'reconstruction',   :rec
 exe.call analysis_cmd, 'analysis',         :ana
+exe.call draw_cmd,     'draw',             :ana
