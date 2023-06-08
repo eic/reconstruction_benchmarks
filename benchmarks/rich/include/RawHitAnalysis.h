@@ -42,6 +42,7 @@ namespace benchmarks {
       TH1D *m_tdc_dist;
       TH2D *m_tdc_vs_adc;
       TH1D *m_phot_spectrum;
+      TH1D *m_nhits_dist;
 
       // logging
       std::shared_ptr<spdlog::logger> m_log;

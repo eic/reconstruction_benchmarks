@@ -14,7 +14,10 @@ namespace benchmarks {
     m_log = logger;
 
     // initialize histograms
-    m_nphot_vs_p = new TH2D("nphot_vs_p", "N_{photons} vs. Thrown Momentum;p [GeV];N_{photons}",
+    m_nphot_dist = new TH1D("nphot_dist", "Number of incident photons;N_{photons}",
+        Tools::nphot_max, 0, Tools::nphot_max
+        );
+    m_nphot_vs_p = new TH2D("nphot_vs_p", "Number of incident photons vs. Thrown Momentum;p [GeV];N_{photons}",
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::nphot_max,     0, Tools::nphot_max
         );
@@ -25,11 +28,13 @@ namespace benchmarks {
         );
     m_phot_spectrum = new TH1D(
         "phot_spectrum_sim",
-        "Photon wavelength at emission point -- all photons incident on sensors;#lambda [nm]",
+        "Incident photon wavelength;#lambda [nm], at emission point",
         Tools::wl_bins, Tools::wl_min, Tools::wl_max
         );
     m_phot_spectrum->SetLineColor(kViolet+2);
     m_phot_spectrum->SetFillColor(kViolet+2);
+    m_nphot_dist->SetLineColor(kCyan+2);
+    m_nphot_dist->SetFillColor(kCyan+2);
   }
 
 
@@ -45,6 +50,9 @@ namespace benchmarks {
     auto part = std::make_unique<ChargedParticle>(m_log);
     part->SetSingleParticle(mc_parts);
     auto thrown_momentum = part->GetMomentum();
+
+    // fill nphot distribution
+    m_nphot_dist->Fill(sim_hits.size());
 
     // loop over hits
     for(const auto& sim_hit : sim_hits) {

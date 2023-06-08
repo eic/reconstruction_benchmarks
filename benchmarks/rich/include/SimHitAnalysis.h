@@ -33,6 +33,7 @@ namespace benchmarks {
     private:
 
       // histograms
+      TH1D *m_nphot_dist;
       TH2D *m_nphot_vs_p;
       TH1D *m_nphot_vs_p__transient; // transient (not written)
       TH1D *m_phot_spectrum;

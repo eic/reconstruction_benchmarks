@@ -61,14 +61,18 @@ canv_dict = {
 
 # draw photon spectra
 canv = canv_dict["photon_spectra"]
-canv.Divide(1,2)
-for i in range(2):
+canv.Divide(2,2)
+for i in range(4):
     canv.GetPad(i+1).SetGrid(1,1)
     canv.GetPad(i+1).SetLogy()
 canv.cd(1)
 ana_file.Get("phot/phot_spectrum_sim").Draw()
 canv.cd(2)
+ana_file.Get("phot/nphot_dist").Draw()
+canv.cd(3)
 ana_file.Get("digi/phot_spectrum_rec").Draw()
+canv.cd(4)
+ana_file.Get("digi/nhits_dist").Draw()
 
 # draw digitization
 canv = canv_dict["digitization"]

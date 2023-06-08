@@ -22,8 +22,11 @@ namespace benchmarks {
         );
     m_phot_spectrum = new TH1D(
         "phot_spectrum_rec",
-        "Photon wavelength at emission point -- only photons from digitized hits;#lambda [nm]",
+        "Photon wavelength for digitized hits;#lambda [nm], at emission point",
         Tools::wl_bins, Tools::wl_min, Tools::wl_max
+        );
+    m_nhits_dist = new TH1D("nhits_dist", "Number of digitized hits;N_{hits}",
+        Tools::npe_max, 0, Tools::npe_max
         );
 
     // format histograms
@@ -35,6 +38,8 @@ namespace benchmarks {
     format1D(m_tdc_dist);
     m_phot_spectrum->SetLineColor(kViolet+2);
     m_phot_spectrum->SetFillColor(kViolet+2);
+    m_nhits_dist->SetLineColor(kCyan+2);
+    m_nhits_dist->SetFillColor(kCyan+2);
   }
 
 
@@ -45,6 +50,9 @@ namespace benchmarks {
       const edm4eic::MCRecoTrackerHitAssociationCollection& assocs
       )
   {
+
+    // fill nhits
+    m_nhits_dist->Fill(raw_hits.size());
 
     // loop over all raw hits (including noise)
     for(const auto& raw_hit : raw_hits) {
