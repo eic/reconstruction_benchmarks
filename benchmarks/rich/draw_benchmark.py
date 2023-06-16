@@ -12,7 +12,7 @@ r.gROOT.SetBatch(True)
 ################################################################
 
 ana_file_name = 'out/ana.edm4hep.root'
-output_dir    = 'out/ana_plots'
+output_dir    = 'out/ana.plots'
 
 helpStr = f'''
 {sys.argv[0]} [OPTIONS]
