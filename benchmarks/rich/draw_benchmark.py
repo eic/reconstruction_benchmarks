@@ -49,22 +49,38 @@ output_dir    = {output_dir}
 
 # make canvases
 ana_file = r.TFile.Open(ana_file_name, "READ")
-def make_canv(name, dimx=1200, dimy=800):
-    return r.TCanvas(name, name, dimx, dimy)
+def make_canv(name, nx, ny):
+    canv = r.TCanvas(name, name, nx*600, ny*400)
+    canv.Divide(nx,ny)
+    return canv
 canv_dict = {
-    "photon_spectra": make_canv("photon_spectra"),
-    "digitization":   make_canv("digitization"),
-    "pidAerogel":     make_canv("pidAerogel"),
-    "pidGas":         make_canv("pidGas"),
-    "pidMerged":      make_canv("pidMerged"),
+    "photon_spectra": make_canv("photon_spectra", 2, 2),
+    "digitization":   make_canv("digitization",   2, 2),
+    "pidAerogel":     make_canv("pidAerogel",     5, 2),
+    "pidGas":         make_canv("pidGas",         5, 2),
+    "pidMerged":      make_canv("pidMerged",      5, 2),
 }
+
+# helper functions
+def loop_pads(canv, op):
+    for pad in canv.GetListOfPrimitives():
+        if pad.InheritsFrom(r.TVirtualPad.Class()):
+            op(pad)
+def draw_profile(hist, style="COLZ"):
+    prof = hist.ProfileX("_pfx", 1, -1, "i")
+    prof.SetLineColor(r.kBlack)
+    prof.SetLineWidth(3)
+    hist.Draw(style)
+    prof.Draw("SAME")
+
+################################################################
 
 # draw photon spectra
 canv = canv_dict["photon_spectra"]
-canv.Divide(2,2)
-for i in range(4):
-    canv.GetPad(i+1).SetGrid(1,1)
-    canv.GetPad(i+1).SetLogy()
+def canv_op(pad):
+    pad.SetGrid(1,1)
+    pad.SetLogy()
+loop_pads(canv, canv_op)
 canv.cd(1)
 ana_file.Get("phot/phot_spectrum_sim").Draw()
 canv.cd(2)
@@ -76,13 +92,13 @@ ana_file.Get("digi/nhits_dist").Draw()
 
 # draw digitization
 canv = canv_dict["digitization"]
-canv.Divide(2,2)
-for i in range(4):
-    canv.GetPad(i+1).SetGrid(1,1)
-    if(i<2):
-        canv.GetPad(i+1).SetLogy()
+def canv_op(pad):
+    pad.SetGrid(1,1)
+    if pad.GetNumber() < 3:
+        pad.SetLogy()
     else:
-        canv.GetPad(i+1).SetLogz()
+        pad.SetLogz()
+loop_pads(canv, canv_op)
 canv.cd(1)
 ana_file.Get("digi/adc_dist").Draw()
 canv.cd(2)
@@ -94,17 +110,34 @@ ana_file.Get("digi/tdc_vs_adc").Draw("COLZ")
 for rad in ["Aerogel", "Gas", "Merged"]:
     pid_name = f'pid{rad}'
     canv = canv_dict[pid_name]
-    canv.Divide(2,2)
-    for i in range(4):
-        canv.GetPad(i+1).SetGrid(1,1)
+    def canv_op(pad):
+        pad.SetGrid(1,1)
+    loop_pads(canv, canv_op)
     canv.cd(1)
     ana_file.Get(f'{pid_name}/npe_dist_{rad}').Draw()
     canv.cd(2)
     ana_file.Get(f'{pid_name}/theta_dist_{rad}').Draw()
     canv.cd(3)
-    ana_file.Get(f'{pid_name}/thetaResid_dist_{rad}').Draw()
+    hist = ana_file.Get(f'{pid_name}/thetaResid_dist_{rad}')
+    hist.DrawCopy()
     canv.cd(4)
+    hist.SetTitle(hist.GetTitle() + " - ZOOM")
+    RESID_MAX = 10
+    hist.GetXaxis().SetRangeUser(-RESID_MAX, RESID_MAX)
+    hist.Draw()
+    hist.Fit("gaus", "", "", -RESID_MAX, RESID_MAX)
+    canv.cd(5)
     ana_file.Get(f'{pid_name}/highestWeight_dist_{rad}').Draw()
+    canv.cd(6)
+    draw_profile(ana_file.Get(f'{pid_name}/npe_vs_p_{rad}'))
+    canv.cd(7)
+    draw_profile(ana_file.Get(f'{pid_name}/theta_vs_p_{rad}'))
+    canv.cd(8)
+    draw_profile(ana_file.Get(f'{pid_name}/thetaResid_vs_p_{rad}'))
+    canv.cd(9)
+    ana_file.Get(f'{pid_name}/photonTheta_vs_photonPhi_{rad}').Draw("COLZ")
+    canv.cd(10)
+    ana_file.Get(f'{pid_name}/mcRindex_{rad}').Draw()
 
 
 # FINISH
