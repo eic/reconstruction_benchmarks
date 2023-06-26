@@ -61,7 +61,7 @@ def gen_sim_rec(**kwargs):
         '--particles {particles}',
         ]
     gen_cmd = ' '.join(gen_cmd).format(**kwargs).split(' ')
-    subprocess.run(gen_cmd)
+    subprocess.run(gen_cmd, check=True)
 
     # simulation
     sim_cmd = [
@@ -81,7 +81,7 @@ def gen_sim_rec(**kwargs):
     if return_code is not None and return_code < 0:
         print("ERROR running simulation!")
         exit(return_code)
-    subprocess.run(['rootls', '-t', kwargs['sim_file']])
+    subprocess.run(['rootls', '-t', kwargs['sim_file']], check=True)
 
     # reconstruction with juggler
     # export to environment variables (used to pass arguments to the option file)
@@ -102,7 +102,7 @@ def gen_sim_rec(**kwargs):
     if return_code is not None and return_code < 0:
         print("ERROR running juggler (reconstruction)!")
         exit(return_code)
-    process = subprocess.run(['rootls', '-t', kwargs['rec_file']])
+    process = subprocess.run(['rootls', '-t', kwargs['rec_file']], check=True)
 
 
 

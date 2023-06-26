@@ -50,7 +50,7 @@ if 'sim' in procs:
             '--angmin', '85', '--angmax', '95',
             '--pmin', '{}'.format(args.pmin), '--pmax', '{}'.format(args.pmax),
             '--particles', args.particles]
-    subprocess.run(gen_cmd)
+    subprocess.run(gen_cmd, check=True)
     # simulation
     sim_cmd = ['ddsim',
             '--part.minimalKineticEnergy', '1*TeV',
@@ -69,7 +69,7 @@ if 'sim' in procs:
     if return_code is not None and return_code < 0:
         print("ERROR running simulation!")
         exit(return_code)
-    subprocess.run(['rootls', '-t', sim_file])
+    subprocess.run(['rootls', '-t', sim_file], check=True)
 
 
 if 'rec' in procs:
@@ -93,7 +93,7 @@ if 'rec' in procs:
     if return_code is not None and return_code < 0:
         print("ERROR running juggler (reconstruction)!")
         exit(return_code)
-    process = subprocess.run(['rootls', '-t', rec_file])
+    process = subprocess.run(['rootls', '-t', rec_file], check=True)
 
 
 if 'tag' in procs:
