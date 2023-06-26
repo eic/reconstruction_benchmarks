@@ -22,7 +22,7 @@ PARTICLES = {
 
 # p in GeV, angle in degree, vertex in mm
 def gen_event(prange=(8, 100), arange=(0, 20), phrange=(0., 360.), parts=[(p, m) for p, m in PARTICLES.values()]):
-    evt = hm.GenEvent(momentum_unit=hm.Units.MomentumUnit.GEV, length_unit=hm.Units.LengthUnit.MM)
+    evt = hm.GenEvent(hm.Units.MomentumUnit.GEV, hm.Units.LengthUnit.MM)
     pid, mass = parts[np.random.randint(len(parts))]
 
     # final state

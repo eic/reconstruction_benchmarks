@@ -22,7 +22,7 @@ PARTICLES = {
 
 
 def gen_event(p, theta, phi, pid, mass):
-    evt = hm.GenEvent(momentum_unit=hm.Units.MomentumUnit.GEV, length_unit=hm.Units.LengthUnit.MM)
+    evt = hm.GenEvent(hm.Units.MomentumUnit.GEV, hm.Units.LengthUnit.MM)
     # final state
     state = 1
     e0 = np.sqrt(p*p + mass*mass)
