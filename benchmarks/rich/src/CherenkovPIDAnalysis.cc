@@ -27,7 +27,7 @@ namespace benchmarks {
     m_npe_dist = new TH1D(
         "npe_dist_"+m_rad_name_trun,
         "Overall NPE for "+m_rad_title+";NPE",
-        Tools::npe_bins, 0, Tools::npe_max
+        Tools::npe_max, 0, Tools::npe_max
         );
     m_theta_dist = new TH1D(
         "theta_dist_"+m_rad_name_trun,
@@ -70,7 +70,7 @@ namespace benchmarks {
         "npe_vs_p_"+m_rad_name_trun,
         "Overall NPE vs. Particle Momentum for "+m_rad_title+";p [GeV];NPE",
         Tools::momentum_bins, 0, Tools::momentum_max,
-        Tools::npe_bins, 0, Tools::npe_max
+        Tools::npe_max, 0, Tools::npe_max
         );
     m_theta_vs_p = new TH2D(
         "theta_vs_p_"+m_rad_name_trun,
@@ -88,6 +88,32 @@ namespace benchmarks {
         "highestWeight_vs_p_"+m_rad_name_trun,
         "Highest PDG Weight vs. Particle Momentum for "+m_rad_title+";p [GeV]",
         Tools::momentum_bins, 0, Tools::momentum_max,
+        Tools::GetNumPDGs()+1, 0, Tools::GetNumPDGs()+1
+        );
+
+    // pseudorapidity scans
+    m_npe_vs_eta = new TH2D(
+        "npe_vs_eta_"+m_rad_name_trun,
+        "Overall NPE vs. Pseudorapidity for "+m_rad_title+";#eta;NPE",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
+        Tools::npe_max, 0, Tools::npe_max
+        );
+    m_theta_vs_eta = new TH2D(
+        "theta_vs_eta_"+m_rad_name_trun,
+        "Estimated Cherenkov Angle vs. Pseudorapidity for "+m_rad_title+";#eta;#theta [mrad]",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
+        Tools::theta_bins, 0, Tools::theta_max
+        );
+    m_thetaResid_vs_eta = new TH2D(
+        "thetaResid_vs_eta_"+m_rad_name_trun,
+        "Estimated Cherenkov Angle Residual vs. Pseudorapidity for "+m_rad_title+";#eta;#Delta#theta [mrad]",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
+        Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
+        );
+    m_highestWeight_vs_eta = new TH2D(
+        "highestWeight_vs_eta_"+m_rad_name_trun,
+        "Highest PDG Weight vs. Pseudorapidity for "+m_rad_title+";#eta",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::GetNumPDGs()+1, 0, Tools::GetNumPDGs()+1
         );
 
@@ -118,6 +144,7 @@ namespace benchmarks {
     auto part = std::make_unique<ChargedParticle>(m_log);
     part->SetSingleParticle(mc_parts);
     auto thrown_momentum = part->GetMomentum();
+    auto thrown_eta      = part->GetEta();
     auto thrown_pdg      = part->GetPDG();
 
     // loop over `CherenkovParticleID` objects
@@ -140,6 +167,7 @@ namespace benchmarks {
       */
       // alternatively: use `thrown_momentum` (FIXME: will not work for multi-track events)
       auto charged_particle_momentum = thrown_momentum;
+      auto charged_particle_eta      = thrown_eta;
       auto charged_particle_pdg      = thrown_pdg;
       auto charged_particle_mass     = Tools::GetPDGMass(charged_particle_pdg);
       m_log->trace("  Charged Particle PDG={}, mass={} GeV, p={} GeV from truth",
@@ -150,6 +178,7 @@ namespace benchmarks {
       for(const auto& [theta,phi] : cherenkov_pid.getThetaPhiPhotons())
         theta_rec += theta;
       theta_rec /= cherenkov_pid.getNpe();
+      auto theta_rec_mrad = theta_rec * 1e3; // [rad] -> [mrad]
 
       // calculate expected Cherenkov angle `theta_exp` and residual `theta_resid`,
       // using refractive index from MC truth
@@ -159,18 +188,22 @@ namespace benchmarks {
           ( mc_rindex * charged_particle_momentum )
           );
       auto theta_resid = theta_rec - theta_exp;
+      auto theta_resid_mrad = theta_resid * 1e3; // [rad] -> [mrad]
 
       // fill PID histograms
-      m_npe_dist->Fill(cherenkov_pid.getNpe());
-      m_npe_vs_p->Fill(charged_particle_momentum,cherenkov_pid.getNpe());
-      m_theta_dist->Fill(theta_rec*1e3); // [rad] -> [mrad]
-      m_theta_vs_p->Fill(charged_particle_momentum,theta_rec*1e3); // [rad] -> [mrad]
-      m_thetaResid_dist->Fill(theta_resid*1e3); // [rad] -> [mrad]
-      m_thetaResid_vs_p->Fill(charged_particle_momentum,theta_resid*1e3); // [rad] -> [mrad]
+      m_npe_dist->Fill(   cherenkov_pid.getNpe());
+      m_npe_vs_p->Fill(   charged_particle_momentum, cherenkov_pid.getNpe());
+      m_npe_vs_eta->Fill( charged_particle_eta,      cherenkov_pid.getNpe());
+      m_theta_dist->Fill(   theta_rec_mrad);
+      m_theta_vs_p->Fill(   charged_particle_momentum, theta_rec_mrad);
+      m_theta_vs_eta->Fill( charged_particle_eta,      theta_rec_mrad);
+      m_thetaResid_dist->Fill(   theta_resid_mrad);
+      m_thetaResid_vs_p->Fill(   charged_particle_momentum, theta_resid_mrad);
+      m_thetaResid_vs_eta->Fill( charged_particle_eta,      theta_resid_mrad);
       for(const auto& [theta,phi] : cherenkov_pid.getThetaPhiPhotons())
-        m_photonTheta_vs_photonPhi->Fill(phi,theta*1e3); // [rad] -> [mrad]
-      m_mcWavelength_dist->Fill( Tools::HC / cherenkov_pid.getPhotonEnergy() ); // energy [GeV] -> wavelength [nm]
-      m_mcRindex_dist->Fill(mc_rindex);
+        m_photonTheta_vs_photonPhi->Fill( phi, theta*1e3); // [rad] -> [mrad]
+      m_mcWavelength_dist->Fill(  Tools::HC / cherenkov_pid.getPhotonEnergy() ); // energy [GeV] -> wavelength [nm]
+      m_mcRindex_dist->Fill( mc_rindex);
 
       // find the PDG hypothesis with the highest weight
       float max_weight     = -1000;
@@ -185,8 +218,9 @@ namespace benchmarks {
       if(pdg_max_weight!=0 && !std::isnan(pdg_max_weight))
         pdg_max_weight_str = std::to_string(pdg_max_weight);
       m_log->trace("  Highest weight is {} for PDG {} (string='{}')", max_weight, pdg_max_weight, pdg_max_weight_str);
-      m_highestWeight_dist->Fill(pdg_max_weight_str.c_str(), 1);
-      m_highestWeight_vs_p->Fill(charged_particle_momentum, pdg_max_weight_str.c_str(), 1);
+      m_highestWeight_dist->Fill(   pdg_max_weight_str.c_str(), 1);
+      m_highestWeight_vs_p->Fill(   charged_particle_momentum,  pdg_max_weight_str.c_str(), 1);
+      m_highestWeight_vs_eta->Fill( charged_particle_eta,       pdg_max_weight_str.c_str(), 1);
 
     } // end loop over `CherenkovParticleID` objects
   }

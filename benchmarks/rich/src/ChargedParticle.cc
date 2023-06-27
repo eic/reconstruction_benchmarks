@@ -7,7 +7,8 @@ namespace benchmarks {
 
   // set info from a single MCParticle
   void ChargedParticle::SetSingleParticle(const edm4hep::MCParticle& mc_part) {
-    m_momentum = edm4hep::utils::p(mc_part);
+    m_momentum = edm4hep::utils::magnitude(mc_part.getMomentum());
+    m_eta      = edm4hep::utils::eta(mc_part.getMomentum());
     m_pdg      = mc_part.getPDG();
   }
 

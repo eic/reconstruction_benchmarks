@@ -71,9 +71,9 @@ def make_canv(name, nx, ny):
 canv_dict = {
     "photon_spectra": make_canv("photon_spectra", 2, 2),
     "digitization":   make_canv("digitization",   2, 2),
-    "pidAerogel":     make_canv("pidAerogel",     5, 2),
-    "pidGas":         make_canv("pidGas",         5, 2),
-    "pidMerged":      make_canv("pidMerged",      5, 2),
+    "pidAerogel":     make_canv("pidAerogel",     5, 3),
+    "pidGas":         make_canv("pidGas",         5, 3),
+    "pidMerged":      make_canv("pidMerged",      2, 3),
 }
 
 # helper functions
@@ -95,11 +95,15 @@ def draw_profile(hist, rad, style="BOX"):
     prof.SetMarkerColor(r.kRed)
     prof.SetMarkerSize(2)
     hist_rebinned = hist.Clone(f'{hist.GetName()}_rebin')
-    hist_rebinned.RebinX(RADIATORS[rad]['p_rebin'])
+    if 'vs_p' in hist.GetName():
+        hist_rebinned.RebinX(RADIATORS[rad]['p_rebin'])
+    else:
+        hist_rebinned.RebinX(4)
     hist_rebinned.SetLineColor(r.kBlue)
     hist_rebinned.SetFillColor(r.kBlue)
     for p in [hist_rebinned, prof]:
-        p.GetXaxis().SetRangeUser(0, RADIATORS[rad]['p_max'])
+        if 'vs_p' in hist.GetName():
+            p.GetXaxis().SetRangeUser(0, RADIATORS[rad]['p_max'])
         if 'rindex_ref' in RADIATORS[rad] and 'theta_vs_p' in hist.GetName():
             p.GetYaxis().SetRangeUser(0, 1.5*calculate_theta_max(RADIATORS[rad]['rindex_ref']))
     hist_rebinned.Draw(style)
@@ -153,8 +157,8 @@ ana_file.Get("digi/tdc_dist").Draw()
 canv.cd(3)
 ana_file.Get("digi/tdc_vs_adc").Draw("COLZ")
 
-# draw CherenkovPID
-for rad in ["Aerogel", "Gas", "Merged"]:
+# draw CherenkovPID for each radiator
+for rad in ["Aerogel", "Gas"]:
     pid_name = f'pid{rad}'
     canv = canv_dict[pid_name]
     def canv_op(pad):
@@ -195,7 +199,35 @@ for rad in ["Aerogel", "Gas", "Merged"]:
     ana_file.Get(f'{pid_name}/photonTheta_vs_photonPhi_{rad}').Draw("COLZ")
     canv.cd(10)
     ana_file.Get(f'{pid_name}/mcRindex_{rad}').Draw()
+    canv.cd(11)
+    hist = ana_file.Get(f'{pid_name}/npe_vs_eta_{rad}')
+    draw_profile(hist, rad)
+    canv.cd(12)
+    hist = ana_file.Get(f'{pid_name}/theta_vs_eta_{rad}')
+    draw_profile(hist, rad)
+    canv.cd(13)
+    hist = ana_file.Get(f'{pid_name}/thetaResid_vs_eta_{rad}')
+    hist.GetYaxis().SetRangeUser(-RESID_MAX, RESID_MAX)
+    draw_profile(hist, rad)
 
+# draw CherenkovPID for merged radiators
+pid_name = f'pidMerged'
+canv = canv_dict[pid_name]
+def canv_op(pad):
+    pad.SetGrid(1,1)
+loop_pads(canv, canv_op)
+canv.cd(1)
+ana_file.Get(f'{pid_name}/npe_dist_Merged').Draw()
+canv.cd(2)
+ana_file.Get(f'{pid_name}/highestWeight_dist_Merged').Draw()
+canv.cd(3)
+hist = ana_file.Get(f'{pid_name}/npe_vs_p_Merged')
+draw_profile(hist, 'Merged')
+canv.cd(4)
+ana_file.Get(f'{pid_name}/photonTheta_vs_photonPhi_Merged').Draw("COLZ")
+canv.cd(5)
+hist = ana_file.Get(f'{pid_name}/npe_vs_eta_Merged')
+draw_profile(hist, 'Merged')
 
 # FINISH
 ################################################################

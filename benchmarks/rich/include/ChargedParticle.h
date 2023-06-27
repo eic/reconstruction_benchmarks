@@ -6,7 +6,7 @@
 #include <spdlog/spdlog.h>
 
 #include <edm4hep/MCParticleCollection.h>
-#include <edm4hep/utils/kinematics.h>
+#include <edm4hep/utils/vector_utils.h>
 
 namespace benchmarks {
 
@@ -18,8 +18,9 @@ namespace benchmarks {
       ~ChargedParticle() {}
 
       // accessors
-      float GetMomentum() { return m_momentum; };
-      float GetPDG()      { return m_pdg;      };
+      double GetMomentum() { return m_momentum; };
+      double GetEta()      { return m_eta;      };
+      int    GetPDG()      { return m_pdg;      };
 
       // set info from a single MCParticle
       void SetSingleParticle(const edm4hep::MCParticle& mc_part);
@@ -29,8 +30,9 @@ namespace benchmarks {
     private:
 
       // members
-      float m_momentum = 0.0;
-      int   m_pdg      = 0;
+      double m_momentum;
+      double m_eta;
+      int    m_pdg = 0;
 
       // logger
       std::shared_ptr<spdlog::logger> m_log;

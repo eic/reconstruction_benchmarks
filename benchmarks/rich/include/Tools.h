@@ -85,9 +85,11 @@ namespace benchmarks {
       // binning
       static constexpr int    n_bins         = 100;
       static constexpr int    momentum_bins  = 500;
-      static constexpr int    momentum_max   = 70;
-      static constexpr int    npe_bins       = 100;
-      static constexpr double npe_max        = 100;
+      static constexpr double momentum_max   = 70;
+      static constexpr int    eta_bins       = 50;
+      static constexpr double eta_min        = 0;
+      static constexpr double eta_max        = 5;
+      static constexpr int    npe_max        = 50;
       static constexpr int    nphot_max      = 3000;
       static constexpr int    theta_bins     = 1500;
       static constexpr double theta_max      = 300;
