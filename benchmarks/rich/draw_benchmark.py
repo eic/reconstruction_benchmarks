@@ -106,6 +106,8 @@ def draw_profile(hist, rad, style="BOX"):
             p.GetXaxis().SetRangeUser(0, RADIATORS[rad]['p_max'])
         if 'rindex_ref' in RADIATORS[rad] and 'theta_vs_p' in hist.GetName():
             p.GetYaxis().SetRangeUser(0, 1.5*calculate_theta_max(RADIATORS[rad]['rindex_ref']))
+        if 'thetaResid_vs' in hist.GetName():
+            p.GetYaxis().SetRangeUser(-RESID_MAX, RESID_MAX)
     hist_rebinned.Draw(style)
     prof.Draw("SAME")
 
