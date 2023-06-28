@@ -179,7 +179,8 @@ for rad in ["Aerogel", "Gas"]:
     resid_dev  = hist.GetStdDev()
     nsigma = 3
     hist.Fit("gaus", "", "", resid_mode - nsigma*resid_dev, resid_mode + nsigma*resid_dev)
-    hist.GetFunction("gaus").SetLineWidth(5)
+    if hist.GetFunction("gaus"):
+        hist.GetFunction("gaus").SetLineWidth(5)
     canv.cd(5)
     ana_file.Get(f'{pid_name}/highestWeight_dist_{rad}').Draw()
     canv.cd(6)
