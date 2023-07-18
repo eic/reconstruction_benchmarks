@@ -9,6 +9,7 @@ namespace benchmarks {
   void ChargedParticle::SetSingleParticle(const edm4hep::MCParticle& mc_part) {
     m_momentum = edm4hep::utils::p(mc_part);
     m_pdg      = mc_part.getPDG();
+    m_generatorstatus = mc_part.getGeneratorStatus();
   }
 
   // set info from a (thrown) MCParticle of a collection
@@ -19,9 +20,10 @@ namespace benchmarks {
         this->SetSingleParticle(mc_part);
         n_thrown++;
       }
+      m_thrown = n_thrown;
     }
     if(n_thrown == 0) m_log->warn("ChargedParticle::SetSingleParticle: no particle found");
-    if(n_thrown >  1) m_log->warn("ChargedParticle::SetSingleParticle: found {} particles (more than one)", n_thrown);
+    if(n_thrown >  3) m_log->warn("ChargedParticle::SetSingleParticle: found {} particles (more than one)", n_thrown);
   }
 
 }

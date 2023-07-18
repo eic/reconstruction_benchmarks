@@ -19,8 +19,9 @@ namespace benchmarks {
 
       // accessors
       float GetMomentum() { return m_momentum; };
-      float GetPDG()      { return m_pdg;      };
-
+      int GetPDG()      { return m_pdg;      };
+      int GetGeneratorStatus() {return m_generatorstatus;};
+      int GetThrown(){return m_thrown;}; 
       // set info from a single MCParticle
       void SetSingleParticle(const edm4hep::MCParticle& mc_part);
       // set info from a (thrown) MCParticle of a collection
@@ -31,7 +32,8 @@ namespace benchmarks {
       // members
       float m_momentum = 0.0;
       int   m_pdg      = 0;
-
+      int   m_generatorstatus=0;
+      int   m_thrown  = 0; 
       // logger
       std::shared_ptr<spdlog::logger> m_log;
 
