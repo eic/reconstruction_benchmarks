@@ -11,6 +11,7 @@
 #include <TRegexp.h>
 
 #include <edm4eic/CherenkovParticleIDCollection.h>
+#include <edm4eic/CherenkovParticleID.h>
 #include <edm4hep/MCParticleCollection.h>
 #include <edm4hep/utils/vector_utils.h>
 #include <edm4hep/utils/kinematics.h>
