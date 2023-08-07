@@ -106,7 +106,7 @@ if has_ecal_barrel_scfi:
         outputHitCollection='RecoEcalBarrelImagingHits',
         readoutClass='EcalBarrelImagingHits',
         layerField='layer',
-        sectorField='module',
+        sectorField='sector',
         samplingFraction=kwargs['img_sf'],
         **imcaldaq)
     algorithms.append(imcalreco)
@@ -149,8 +149,8 @@ if has_ecal_barrel_scfi:
         thresholdFactor=5.0,
         readoutClass="EcalBarrelScFiHits",
         layerField="layer",
-        sectorField="module",
-        localDetFields=["system", "module"], # use local coordinates in each module (stave)
+        sectorField="sector",
+        localDetFields=["system", "sector"], # use local coordinates in each sector
         samplingFraction=kwargs['scfi_sf'],
         **scfi_barrel_daq)
     algorithms.append(scfi_barrel_reco)
