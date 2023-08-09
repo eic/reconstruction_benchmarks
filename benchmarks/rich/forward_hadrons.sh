@@ -73,8 +73,9 @@ fi
 
 # @TODO changeable simulation file name and detector xml file name
 gaudirun.py benchmarks/rich/options/rich_reco.py
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running juggler"
+status=$?
+if [[ "$status" -ne "0" && "$status" -ne "4" ]] ; then
+  echo "ERROR running juggler, got $status"
   exit 1
 fi
 

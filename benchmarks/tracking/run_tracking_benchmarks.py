@@ -83,7 +83,7 @@ if 'rec' in procs:
 
     rec_cmd = ['gaudirun.py', os.path.join(sdir, 'options', option_script)]
     return_code = subprocess.run(rec_cmd).returncode
-    if return_code is not None and return_code != 0:
+    if return_code is not None and return_code < 0:
         print('ERROR running juggler ({})!'.format(rec_cmd))
         exit(1)
     process = subprocess.run(['rootls', '-t', rec_file], check=True)

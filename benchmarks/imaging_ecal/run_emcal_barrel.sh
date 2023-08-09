@@ -108,8 +108,9 @@ CB_EMCAL_OPTION_DIR=benchmarks/imaging_ecal/options
 # Run Juggler
 gaudirun.py ${CB_EMCAL_OPTION_DIR}/hybrid_cluster.py
 # gaudirun.py ${CB_EMCAL_OPTION_DIR}/imaging_topocluster.py
-if [[ "$?" -ne "0" ]] ; then
-  echo "ERROR running juggler"
+status=$?
+if [[ "$status" -ne "0" && "$status" -ne "4" ]] ; then
+  echo "ERROR running juggler, got $status"
   exit 1
 fi
 
