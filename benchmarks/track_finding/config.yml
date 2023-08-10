@@ -20,4 +20,4 @@ track_finding:collect:
     - ["track_finding:multiple_tracks"]
   script:
     - echo "Done collecting artifacts."
-
+  allow_failure: true
