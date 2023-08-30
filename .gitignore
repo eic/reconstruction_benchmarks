@@ -18,6 +18,8 @@ BUILD*/*
 RELEASE*/*
 TEST*/*
 .local/*
+build/*
+install/*
 
 # cmake
 CMakeCache.txt
