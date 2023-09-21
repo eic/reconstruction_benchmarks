@@ -18,6 +18,7 @@ default:
       - results
       - config
       - .env
+      - summary.txt
     reports:
       dotenv: .env
 
@@ -118,6 +119,7 @@ final_report:
   script:
     # disabled while we address ACTS issues
     #- mkdir -p results/views && cd results/views && bash ../../bin/download_views
+    - find results -print | sort | tee summary.txt
     - echo "It was a success!"
   allow_failure: true
 
