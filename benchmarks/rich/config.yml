@@ -1,8 +1,26 @@
-rich_job_x:
-  extends: .rec_benchmark
-  timeout: 24 hours
-  stage: run
+rich_compile:
+  stage: compile
+  extends: .compile_benchmark
   script:
-    - bash benchmarks/rich/forward_hadrons.sh
+    - cmake -S . -B build -DCMAKE_INSTALL_PREFIX=.local
+    - cmake --build build -j2
+    - cmake --install build
 
+drich_fixed_eta:
+  extends: .rec_benchmark
+  timeout: 2 hours
+  stage: run
+  needs: 
+    - rich_compile
+  script:
+    - |
+      for mode in fixedEtaIdeal fixedEtaMin fixedEtaMax ; do
+        ruby benchmarks/rich/run_benchmark.rb --ci -s $mode --num-events 50
+      done
 
+rich_collect:
+  stage: collect
+  needs:
+    - drich_fixed_eta
+  script:
+    - echo "Done collecting artifacts."
