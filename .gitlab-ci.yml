@@ -1,8 +1,6 @@
 image: ${BENCHMARKS_REGISTRY}/${BENCHMARKS_CONTAINER}:${BENCHMARKS_TAG}
 
 default:
-  before_script:
-    - source .local/bin/env.sh
   interruptible: true
   tags:
     - phy-scratch
@@ -76,7 +74,9 @@ common:detector:
   stage: initialize
   needs: ["common:setup"]
   script:
-    - source .local/bin/env.sh && build_detector.sh
+    - source .local/bin/env.sh 
+    - ./.local/bin/print_env.sh
+    - ./.local/bin/build_detector.sh
     - mkdir_local_data_link sim_output
     - mkdir -p results
     - mkdir -p config
