@@ -75,6 +75,7 @@ common:setup:
       git clone -b "${COMMON_BENCH_VERSION}" https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
   script:
     - source setup/bin/env.sh && ./setup/bin/install_common.sh
+    - ./.local/bin/print_env.sh
 
 common:detector:
   stage: initialize
