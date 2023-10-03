@@ -52,16 +52,22 @@ namespace benchmarks {
       TH1D *m_mcWavelength_dist;
       TH1D *m_mcRindex_dist;
       TH1D *m_highestWeight_dist;
+      TH1D *m_speTheta_dist;
+      TH1D *m_speResid_dist;
       TH2D *m_photonTheta_vs_photonPhi;
       // - momentum scans
       TH2D *m_npe_vs_p;
       TH2D *m_theta_vs_p;
+      TH2D *m_spetheta_vs_p;
       TH2D *m_thetaResid_vs_p;
+      TH2D *m_spethetaResid_vs_p;
       TH2D *m_highestWeight_vs_p;
       // - pseudorapidity scans
       TH2D *m_npe_vs_eta;
       TH2D *m_theta_vs_eta;
+      TH2D *m_spetheta_vs_eta;
       TH2D *m_thetaResid_vs_eta;
+      TH2D *m_spehetaResid_vs_eta;
       TH2D *m_highestWeight_vs_eta;
 
       // logger

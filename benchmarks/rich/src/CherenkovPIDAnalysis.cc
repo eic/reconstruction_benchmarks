@@ -31,20 +31,32 @@ namespace benchmarks {
         );
     m_theta_dist = new TH1D(
         "theta_dist_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle for "+m_rad_title+";#theta [mrad]",
+        "Reconstructed Cherenkov Angle for "+m_rad_title+";#theta [mrad]",
         Tools::theta_bins, 0, Tools::theta_max
         );
     m_thetaResid_dist = new TH1D(
         "thetaResid_dist_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle Residual for "+m_rad_title+";#Delta#theta [mrad]",
+        "Reconstructed Cherenkov Angle Residual for "+m_rad_title+";#Delta#theta [mrad]",
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
     m_photonTheta_vs_photonPhi = new TH2D(
         "photonTheta_vs_photonPhi_"+m_rad_name_trun,
-        "Estimated Photon #theta vs #phi for "+m_rad_title+";#phi [rad];#theta [mrad]",
+        "Reconstructed Photon #theta vs #phi for "+m_rad_title+";#phi [rad];#theta [mrad]",
         Tools::phi_bins, -TMath::Pi(), TMath::Pi(),
         Tools::theta_bins, 0, Tools::theta_max
         );
+    m_speTheta_dist = new TH1D(
+      "speTheta_dist_"+m_rad_name_trun,
+      "Reconstructed Photon SPE #theta for" +m_rad_title+";#theta[mrad],
+      Tools::theta_bins, 0, Tools::theta_max
+    );
+     
+    m_speResid_dist = new TH1D(
+      "speResid_dist_"+m_rad_name_trun,
+      "Reconstructed SPE Cherenkov Angle Residual for "+m_rad_title+";#Delta#theta [mrad]",
+      Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
+    );
+
 
     // truth distributions
     m_mcWavelength_dist = new TH1D(
@@ -74,13 +86,25 @@ namespace benchmarks {
         );
     m_theta_vs_p = new TH2D(
         "theta_vs_p_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle vs. Particle Momentum for "+m_rad_title+";p [GeV];#theta [mrad]",
+        "Reconstructed Cherenkov Angle vs. Particle Momentum for "+m_rad_title+";p [GeV];#theta [mrad]",
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::theta_bins, 0, Tools::theta_max
         );
     m_thetaResid_vs_p = new TH2D(
         "thetaResid_vs_p_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle Residual vs. Particle Momentum for "+m_rad_title+";p [GeV];#Delta#theta [mrad]",
+        "Reconstructed Cherenkov Angle Residual vs. Particle Momentum for "+m_rad_title+";p [GeV];#Delta#theta [mrad]",
+        Tools::momentum_bins, 0, Tools::momentum_max,
+        Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
+        );
+    m_spetheta_vs_p = new TH2D(
+        "theta_vs_p_"+m_rad_name_trun,
+        "Reconstructed Cherenkov Angle vs. Particle Momentum for "+m_rad_title+";p [GeV];#theta [mrad]",
+        Tools::momentum_bins, 0, Tools::momentum_max,
+        Tools::theta_bins, 0, Tools::theta_max
+        );
+    m_spethetaResid_vs_p = new TH2D(
+        "thetaResid_vs_p_"+m_rad_name_trun,
+        "Reconstructed Cherenkov Angle Residual vs. Particle Momentum for "+m_rad_title+";p [GeV];#Delta#theta [mrad]",
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
@@ -100,16 +124,29 @@ namespace benchmarks {
         );
     m_theta_vs_eta = new TH2D(
         "theta_vs_eta_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle vs. Pseudorapidity for "+m_rad_title+";#eta;#theta [mrad]",
+        "Reconstructed Cherenkov Angle vs. Pseudorapidity for "+m_rad_title+";#eta;#theta [mrad]",
         Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::theta_bins, 0, Tools::theta_max
         );
     m_thetaResid_vs_eta = new TH2D(
         "thetaResid_vs_eta_"+m_rad_name_trun,
-        "Estimated Cherenkov Angle Residual vs. Pseudorapidity for "+m_rad_title+";#eta;#Delta#theta [mrad]",
+        "Reconstructed Cherenkov Angle Residual vs. Pseudorapidity for "+m_rad_title+";#eta;#Delta#theta [mrad]",
         Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
+    m_spetheta_vs_eta = new TH2D(
+        "theta_vs_eta_"+m_rad_name_trun,
+        "Reconstructed SPE Cherenkov Angle vs. Pseudorapidity for "+m_rad_title+";#eta;#theta [mrad]",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
+        Tools::theta_bins, 0, Tools::theta_max
+        );
+    m_spethetaResid_vs_eta = new TH2D(
+        "thetaResid_vs_eta_"+m_rad_name_trun,
+        "Reconstructed SPE Cherenkov Angle Residual vs. Pseudorapidity for "+m_rad_title+";#eta;#Delta#theta [mrad]",
+        Tools::eta_bins, Tools::eta_min, Tools::eta_max,
+        Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
+        );
+
     m_highestWeight_vs_eta = new TH2D(
         "highestWeight_vs_eta_"+m_rad_name_trun,
         "Highest PDG Weight vs. Pseudorapidity for "+m_rad_title+";#eta",
@@ -200,8 +237,15 @@ namespace benchmarks {
       m_thetaResid_dist->Fill(   theta_resid_mrad);
       m_thetaResid_vs_p->Fill(   charged_particle_momentum, theta_resid_mrad);
       m_thetaResid_vs_eta->Fill( charged_particle_eta,      theta_resid_mrad);
-      for(const auto& [theta,phi] : cherenkov_pid.getThetaPhiPhotons())
-        m_photonTheta_vs_photonPhi->Fill( phi, theta*1e3); // [rad] -> [mrad]
+      for(const auto& [theta,phi] : cherenkov_pid.getThetaPhiPhotons()){
+        m_photonTheta_vs_photonPhi->Fill( phi, theta*1e3);
+        m_speTheta_dist->Fill(theta*1e3);
+        m_speResid_dist->Fill((theta-theta_exp)*1e3);
+        m_spetheta_vs_p->Fill(charged_particle_momentum,theta*1e3);
+        m_spethetaResid_vs_p->Fill(charged_particle_momentum,(theta-theta_exp)*1e3);
+        m_spetheta_vs_eta->Fill(charged_particle_eta,theta*1e3);
+        m_spethetaResid_vs_eta->Fill(charged_particle_eta,(theta-theta_exp)*1e3);
+      } // [rad] -> [mrad]
       m_mcWavelength_dist->Fill(  Tools::HC / cherenkov_pid.getPhotonEnergy() ); // energy [GeV] -> wavelength [nm]
       m_mcRindex_dist->Fill( mc_rindex);
 
