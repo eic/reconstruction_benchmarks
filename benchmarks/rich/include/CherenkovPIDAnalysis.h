@@ -67,7 +67,7 @@ namespace benchmarks {
       TH2D *m_theta_vs_eta;
       TH2D *m_spetheta_vs_eta;
       TH2D *m_thetaResid_vs_eta;
-      TH2D *m_spehetaResid_vs_eta;
+      TH2D *m_spethetaResid_vs_eta;
       TH2D *m_highestWeight_vs_eta;
 
       // logger
