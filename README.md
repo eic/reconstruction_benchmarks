@@ -11,9 +11,7 @@ Reconstruction Benchmarks for the EIC
 Here we setup to use our local build of the `juggler` library.
 First set some environment variables.
 ```
-export JUGGLER_INSTALL_PREFIX=/usr/local
 export DETECTOR=epic             # epic is the default
-export BEAMLINE_CONFIG=ip6       # ip6 is the default
 ```
 
 

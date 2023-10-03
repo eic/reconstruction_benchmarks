@@ -146,7 +146,6 @@ namespace benchmarks {
         Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
-
     m_highestWeight_vs_eta = new TH2D(
         "highestWeight_vs_eta_"+m_rad_name_trun,
         "Highest PDG Weight vs. Pseudorapidity for "+m_rad_title+";#eta",

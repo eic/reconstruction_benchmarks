@@ -61,6 +61,7 @@ namespace benchmarks {
       TH2D *m_spetheta_vs_p;
       TH2D *m_thetaResid_vs_p;
       TH2D *m_spethetaResid_vs_p;
+      TH2D *m_thetaResid_vs_p;
       TH2D *m_highestWeight_vs_p;
       // - pseudorapidity scans
       TH2D *m_npe_vs_eta;
@@ -68,6 +69,7 @@ namespace benchmarks {
       TH2D *m_spetheta_vs_eta;
       TH2D *m_thetaResid_vs_eta;
       TH2D *m_spethetaResid_vs_eta;
+      TH2D *m_thetaResid_vs_eta;
       TH2D *m_highestWeight_vs_eta;
 
       // logger

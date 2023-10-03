@@ -57,7 +57,7 @@ imcalreco = ImagingPixelReco("imcal_reco",
         outputHitCollection="RecoEcalBarrelImagingHits",
         readoutClass="EcalBarrelImagingHits",
         layerField="layer",
-        sectorField="module",
+        sectorField="sector",
         **daq_setting)
 
 imcalcluster = ImagingTopoCluster("imcal_cluster",

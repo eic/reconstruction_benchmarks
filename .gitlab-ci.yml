@@ -17,9 +17,10 @@ default:
       - .local/root_build
       - results
       - config
-      - juggler.env
+      - .env
+      - summary.txt
     reports:
-      dotenv: juggler.env
+      dotenv: .env
 
 stages:
   - status-pending
@@ -111,6 +112,7 @@ include:
   - local: 'benchmarks/imaging_ecal/config.yml'
   - local: 'benchmarks/imaging_shower_ML/config.yml'
   - local: 'benchmarks/far_forward/config.yml'
+  - local: 'benchmarks/rich/config.yml'
 
 final_report:
   stage: finish
@@ -118,6 +120,7 @@ final_report:
   script:
     # disabled while we address ACTS issues
     #- mkdir -p results/views && cd results/views && bash ../../bin/download_views
+    - find results -print | sort | tee summary.txt
     - echo "It was a success!"
   allow_failure: true
 

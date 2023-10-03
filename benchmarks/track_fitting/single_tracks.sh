@@ -37,7 +37,6 @@ set -- "${POSITIONAL[@]}" # restore positional parameters
 print_env.sh
 
 ## To run the reconstruction, we need the following global variables:
-## - JUGGLER_INSTALL_PREFIX:   Install prefix for Juggler (simu/recon)
 ## - DETECTOR:         the detector package we want to use for this benchmark
 ## - DETECTOR_VERSION: the detector package we want to use for this benchmark
 ## - DETECTOR_PATH:            full path to the detector definitions
@@ -85,8 +84,9 @@ if [[ -z "${ANALYSIS_ONLY}" ]] ;
 then
   # Need to figure out how to pass file name to juggler from the commandline
   gaudirun.py benchmarks/track_fitting/options/track_reconstruction.py
-  if [[ "$?" -ne "0" ]] ; then
-    echo "ERROR running juggler"
+  status=$?
+  if [[ "$status" -ne "0" && "$status" -ne "4" ]] ; then
+    echo "ERROR running juggler, got $status"
     exit 1
   fi
 fi

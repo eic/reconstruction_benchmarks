@@ -19,11 +19,11 @@ detector_version = str(os.environ.get("DETECTOR_VERSION", "main"))
 detector_path = str(os.environ.get("DETECTOR_PATH", "."))
 
 # Detector features that affect reconstruction
-has_ecal_barrel_scfi = False
-if 'epic' in detector_name and 'imaging' in detector_config:
-    has_ecal_barrel_scfi = True
-if 'epic' in detector_name and 'brycecanyon' in detector_config:
-    has_ecal_barrel_scfi = True
+has_ecal_barrel_scfi = True 
+if "epic" in detector_name and "sciglass" in detector_config:
+    has_ecal_barrel_scfi = False
+if 'epic' in detector_name and 'arches' in detector_config:
+    has_ecal_barrel_scfi = False
 
 # input arguments from calibration file
 with open(f'{detector_path}/calibrations/emcal_barrel_calibration.json') as f:
@@ -86,8 +86,8 @@ if has_ecal_barrel_scfi:
         thresholdFactor=5.0,
         readoutClass="EcalBarrelScFiHits",
         layerField="layer",
-        sectorField="module",
-        localDetFields=["system", "module"], # use local coordinates in each module (stave)
+        sectorField="sector",
+        localDetFields=["system", "sector"], # use local coordinates in each sector
         **scfi_barrel_daq)
     algorithms.append(scfi_barrel_reco)
 

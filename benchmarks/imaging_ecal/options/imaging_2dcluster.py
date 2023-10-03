@@ -57,7 +57,7 @@ imcal_barrel_reco = CalHitReco('imcal_barrel_reco',
         outputHitCollection='EcalBarrelImagingHitsReco',
         thresholdFactor=5.0,
         readoutClass='EcalBarrelImagingHits',
-        localDetFields=['system', 'module'], # use local coordinates in each module (stave)
+        localDetFields=['system', 'sector'], # use local coordinates in each sector
         **imcal_barrel_daq)
 
 # merge hits to eta, phi bins
