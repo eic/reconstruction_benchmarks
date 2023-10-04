@@ -183,6 +183,10 @@ for rad in ["Aerogel", "Gas"]:
     hist.Fit("gaus", "", "", resid_mode - nsigma*resid_dev, resid_mode + nsigma*resid_dev)
     if hist.GetFunction("gaus"):
         hist.GetFunction("gaus").SetLineWidth(5)
+        meanV = hist.GetFunction("gaus").GetParameter(1)
+        centralV = hist.GetFunction("gaus").GetParameter(2)
+        if meanV > 0.2*centralV :
+            print("dRICH Warning : residual plot has starnge central value")
     canv.cd(5)
     ana_file.Get(f'{pid_name}/highestWeight_dist_{rad}').Draw()
     canv.cd(6)
@@ -212,6 +216,8 @@ for rad in ["Aerogel", "Gas"]:
     hist = ana_file.Get(f'{pid_name}/thetaResid_vs_eta_{rad}')
     hist.GetYaxis().SetRangeUser(-RESID_MAX, RESID_MAX)
     draw_profile(hist, rad)
+    
+    
 
 # draw CherenkovPID for merged radiators
 pid_name = f'pidMerged'
