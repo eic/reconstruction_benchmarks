@@ -55,6 +55,8 @@ namespace benchmarks {
       TH1D *m_speTheta_dist;
       TH1D *m_speResid_dist;
       TH2D *m_photonTheta_vs_photonPhi;
+      TH2D *m_speTheta_vs_mcWavelength;
+      TH2D *m_speResid_vs_mcWavelength;
       // - momentum scans
       TH2D *m_npe_vs_p;
       TH2D *m_theta_vs_p;

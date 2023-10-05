@@ -57,7 +57,18 @@ namespace benchmarks {
       Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
     );
 
-
+    //truth and reconstruction check
+    m_speTheta_vs_mcWavelength = new TH2D(
+      "speTheta_vs_mcW_"+m_rad_name_trun,
+      "Dependency of SPE Reconstruction with true mc wavelength for "+m_rad_title+";[nm];[mrad]",
+      Tools::n_bins,0,1000,Tools::theta_bins,0,Tools::theta_max
+    );
+    m_speResid_vs_mcWavelength = new TH2D(
+      "speResid_vs_mcW_"+m_rad_name_trun,
+      "Dependency of SPE Residual with true mc wavelength for "+m_rad_title+";[nm];[mrad]",
+      Tools::n_bins,0,1000,Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
+    );
+    
     // truth distributions
     m_mcWavelength_dist = new TH1D(
         "mcWavelength_"+m_rad_name_trun,
@@ -97,13 +108,13 @@ namespace benchmarks {
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
     m_spetheta_vs_p = new TH2D(
-        "theta_vs_p_"+m_rad_name_trun,
+        "spetheta_vs_p_"+m_rad_name_trun,
         "Reconstructed Cherenkov Angle vs. Particle Momentum for "+m_rad_title+";p [GeV];#theta [mrad]",
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::theta_bins, 0, Tools::theta_max
         );
     m_spethetaResid_vs_p = new TH2D(
-        "thetaResid_vs_p_"+m_rad_name_trun,
+        "speResid_vs_p_"+m_rad_name_trun,
         "Reconstructed Cherenkov Angle Residual vs. Particle Momentum for "+m_rad_title+";p [GeV];#Delta#theta [mrad]",
         Tools::momentum_bins, 0, Tools::momentum_max,
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
@@ -135,13 +146,13 @@ namespace benchmarks {
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
         );
     m_spetheta_vs_eta = new TH2D(
-        "theta_vs_eta_"+m_rad_name_trun,
+        "spetheta_vs_eta_"+m_rad_name_trun,
         "Reconstructed SPE Cherenkov Angle vs. Pseudorapidity for "+m_rad_title+";#eta;#theta [mrad]",
         Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::theta_bins, 0, Tools::theta_max
         );
     m_spethetaResid_vs_eta = new TH2D(
-        "thetaResid_vs_eta_"+m_rad_name_trun,
+        "speResid_vs_eta_"+m_rad_name_trun,
         "Reconstructed SPE Cherenkov Angle Residual vs. Pseudorapidity for "+m_rad_title+";#eta;#Delta#theta [mrad]",
         Tools::eta_bins, Tools::eta_min, Tools::eta_max,
         Tools::theta_bins, -Tools::thetaResid_max, Tools::thetaResid_max
@@ -162,6 +173,8 @@ namespace benchmarks {
     format1D(m_theta_dist);
     format1D(m_thetaResid_dist);
     format1D(m_mcWavelength_dist);
+    format1D(m_speTheta_dist);
+    format1D(m_speResid_dist);
     format1D(m_mcRindex_dist);
     format1D(m_highestWeight_dist);
   }
@@ -244,10 +257,11 @@ namespace benchmarks {
         m_spethetaResid_vs_p->Fill(charged_particle_momentum,(theta-theta_exp)*1e3);
         m_spetheta_vs_eta->Fill(charged_particle_eta,theta*1e3);
         m_spethetaResid_vs_eta->Fill(charged_particle_eta,(theta-theta_exp)*1e3);
+	m_speTheta_vs_mcWavelength->Fill(Tools::HC/ cherenkov_pid.getPhotonEnergy(),theta*1e3 );
+	m_speResid_vs_mcWavelength->Fill(Tools::HC/ cherenkov_pid.getPhotonEnergy(),(theta-theta_exp)*1e3 );
       } // [rad] -> [mrad]
       m_mcWavelength_dist->Fill(  Tools::HC / cherenkov_pid.getPhotonEnergy() ); // energy [GeV] -> wavelength [nm]
-      m_mcRindex_dist->Fill( mc_rindex);
-
+      m_mcRindex_dist->Fill( mc_rindex);     
       // find the PDG hypothesis with the highest weight
       float max_weight     = -1000;
       int   pdg_max_weight = 0;
