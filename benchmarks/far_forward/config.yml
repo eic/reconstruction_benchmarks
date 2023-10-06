@@ -17,7 +17,22 @@ ZDC_far_forward:
   stage: run
   needs: ["far_forward:compile"]
   script:
+    - print_env.sh
     - bash benchmarks/far_forward/run_zdc.sh --particle $PARTICLE
+  parallel:
+    matrix:
+      - PARTICLE: ["neutron", "photon"]
+  allow_failure: true
+
+ZDC_sipmontile:
+  extends: .rec_benchmark
+  variables:
+    DETECTOR_CONFIG: epic_zdc_sipm_on_tile_only
+  stage: run
+  needs: ["far_forward:compile"]
+  script:
+    - print_env.sh
+    - bash benchmarks/far_forward/run_zdc_sipmontile.sh --particle $PARTICLE
   parallel:
     matrix:
       - PARTICLE: ["neutron", "photon"]
