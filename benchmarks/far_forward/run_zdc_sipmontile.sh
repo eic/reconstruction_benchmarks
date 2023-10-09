@@ -62,11 +62,11 @@ if [[ ! -n  "${JUGGLER_N_EVENTS}" ]] ; then
 fi
 
 if [[ ! -n  "${E_start}" ]] ; then
-  export E_start=10.0
+  export E_start=20.0
 fi
 
 if [[ ! -n  "${E_end}" ]] ; then
-  export E_end=10.0
+  export E_end=20.0
 fi
 
 #if [[ ! -n "${ZDC_SCI_SAMP_FRAC}" ]] ; then
@@ -86,7 +86,6 @@ export JUGGLER_REC_FILE="rec_${JUGGLER_FILE_NAME_TAG}.root"
 
 export RESULTS_PATH="results/far_forward/zdc_sipmontile/${PARTICLE}"
 export PHYSICS_LIST="FTFP_BERT"
-
 mkdir -p ${RESULTS_PATH}
 
 echo "JUGGLER_N_EVENTS = ${JUGGLER_N_EVENTS}"
@@ -134,6 +133,15 @@ python benchmarks/far_forward/hexplit/hexplit.py ${JUGGLER_REC_FILE} ${HEXPLIT_O
 
 ls $HEXPLIT_OUT_FILE
 
+echo "running inference.py"
+mkdir testdir
+cp ${JUGGLER_REC_FILE} testdir/
+
+python benchmarks/far_forward/pointcloud/
+python inference.py --results model/ --test_dir ../../../testdir/ --num_test_files 1
+cd -
+
+
 echo "Running analysis root scripts"
 root -b -q "benchmarks/far_forward/analysis/analysis_zdc_sipmontile_particles.cxx+(\"${JUGGLER_REC_FILE}\", \"${RESULTS_PATH}\")"
 if [[ "$?" -ne "0" ]] ; then
@@ -141,8 +149,12 @@ if [[ "$?" -ne "0" ]] ; then
   exit 1
 fi
 
-echo "making plots of hexplit residuals"
+echo "making plots of position residuals (hexplit)"
 python benchmarks/far_forward/analysis/make_plots_zdc_sipmontile_hexplit.py $HEXPLIT_OUT_FILE ${RESULTS_PATH}
+
+
+echo "making plots of energy residuals (AI)"
+python benchmarks/far_forward/analysis/make_plots_zdc_sipmontile_ai.py benchmarks/far_forward/pointcloud/model/predictions_appended_model.npz results/far_forward/zdc_sipmontile/${PARTICLE}/
 
 root_filesize=$(stat --format=%s "${JUGGLER_REC_FILE}")
 if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
