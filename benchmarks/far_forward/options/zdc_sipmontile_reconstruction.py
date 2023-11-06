@@ -42,7 +42,7 @@ podout = PodioOutput('out', filename=kwargs['output'])
 # Digitization
 
 ci_zdc_daq = dict(\
-         dynamicRangeADC=200.*MeV,
+         dynamicRangeADC=800.*MeV,
          capacityADC=32768,
          pedestalMean=400,
          pedestalSigma=10)
