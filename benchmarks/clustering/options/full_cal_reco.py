@@ -338,8 +338,6 @@ cb_hcal_reco = CalHitReco("cb_hcal_reco",
         inputHitCollection=cb_hcal_digi.outputHitCollection,
         outputHitCollection="HcalBarrelHitsReco",
         thresholdFactor=5.0,
-        readoutClass="HcalBarrelHits",
-        sectorField="sector",
         samplingFraction=cb_hcal_sf,
         **cb_hcal_daq)
 algs.append(cb_hcal_reco)
