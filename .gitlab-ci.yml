@@ -133,6 +133,7 @@ final_report:
 
 benchmarks:reconstruction:success:
   stage: status-report
+  dependencies: []
   extends: .status
   variables:
     STATE: "success"
@@ -141,6 +142,7 @@ benchmarks:reconstruction:success:
 
 benchmarks:reconstruction:failure:
   stage: status-report
+  dependencies: []
   extends: .status
   variables:
     STATE: "failure"
