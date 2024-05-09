@@ -338,8 +338,6 @@ cb_hcal_reco = CalHitReco("cb_hcal_reco",
         inputHitCollection=cb_hcal_digi.outputHitCollection,
         outputHitCollection="HcalBarrelHitsReco",
         thresholdFactor=5.0,
-        readoutClass="HcalBarrelHits",
-        sectorField="sector",
         samplingFraction=cb_hcal_sf,
         **cb_hcal_daq)
 algs.append(cb_hcal_reco)
@@ -348,8 +346,8 @@ cb_hcal_merger = CalHitsMerger("cb_hcal_merger",
         inputHitCollection=cb_hcal_reco.outputHitCollection,
         outputHitCollection="HcalBarrelHitsRecoXY",
         readoutClass="HcalBarrelHits",
-        fields=["tile"],
-        fieldRefNumbers=[0])
+        fields=[],
+        fieldRefNumbers=[])
 algs.append(cb_hcal_merger)
 
 cb_hcal_cl = IslandCluster("cb_hcal_cl",

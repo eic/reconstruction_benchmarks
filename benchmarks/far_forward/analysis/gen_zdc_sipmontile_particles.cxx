@@ -1,0 +1,97 @@
+//////////////////////////////////////////////////////////////
+// ZDC detector
+// Single Particle dataset
+// J. Kim 09/2021
+//////////////////////////////////////////////////////////////
+#include "HepMC3/GenEvent.h"
+#include "HepMC3/Print.h"
+#include "HepMC3/ReaderAscii.h"
+#include "HepMC3/WriterAscii.h"
+
+#include <TMath.h>
+#include <cmath>
+#include <iostream>
+#include <math.h>
+#include <random>
+#include <TRandom.h>
+#include <Math/Vector3D.h>
+#include <Math/RotationY.h>
+
+using namespace HepMC3;
+
+void gen_zdc_sipmontile_particles(int n_events = 1e6, std::string particle = "neutron", double p_start = 20.0, double p_end = 140.0, const std::string& out_fname = "zdc_neutron.hepmc") {
+  WriterAscii hepmc_output(out_fname);
+  int events_parsed = 0;
+  GenEvent evt(Units::GEV, Units::MM);
+
+  // Random number generator
+  TRandom* r1 = new TRandom();
+
+  // Set crossing angle [rad]
+  double crossing_angle = -0.025;
+
+  // Set polar angle range [rad]
+  double theta_min = 0.0;
+  double theta_max = 0.005;
+
+  for (events_parsed = 0; events_parsed < n_events; events_parsed++) {
+    // FourVector(px,py,pz,e,pdgid,status)
+    // status - type 4 is beam
+    // pdgid 11 - electron
+    // pdgid 2212 - proton
+    GenParticlePtr p1 = std::make_shared<GenParticle>(FourVector(0.0, 0.0, 10.0, 10.0), 11, 4);
+    GenParticlePtr p2 = std::make_shared<GenParticle>(FourVector(0.0, 0.0, 0.0, 0.938), 2212, 4);
+
+    // Define momentum
+    Double_t p_mag    = r1->Uniform(p_start, p_end);
+    Double_t phi      = r1->Uniform(0.0, 2.0 * M_PI);
+    Double_t theta    = acos(r1->Uniform(cos(theta_max), cos(theta_min)));
+    Double_t p0_x     = p_mag * std::cos(phi) * std::sin(theta);
+    Double_t p0_y     = p_mag * std::sin(phi) * std::sin(theta);
+    Double_t p0_z     = p_mag * std::cos(theta);
+
+    // Rotate the vector in Y by crossing angle when particles are being generated
+    ROOT::Math::XYZVector p0{p0_x, p0_y, p0_z};
+    ROOT::Math::RotationY r(crossing_angle);
+    auto p = r * p0;
+    auto px = p.X();
+    auto py = p.Y();
+    auto pz = p.Z();
+
+    // FourVector(px,py,pz,e,pdgid,status)
+    // status - type 1 is final state
+    // pdgid 22 - photon massless
+    // pdgid 2112 - neutron 939.565 MeV/c^2
+    GenParticlePtr p3;
+    if (particle == "neutron") {
+      p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, std::hypot(p_mag, 0.939565)), 2112, 1);
+    } else if (particle == "photon") {
+      p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, p_mag), 22, 1);
+    } else if (particle == "muon") {
+      p3 = std::make_shared<GenParticle>(FourVector(px, py, pz, std::hypot(p_mag, 0.1057)), 13, 1);
+    } else {
+      std::cout << "Particle type " << particle << " not recognized!" << std::endl;
+      exit(-1);
+    }
+
+    // Create vertex
+    GenVertexPtr v1 = std::make_shared<GenVertex>();
+    v1->add_particle_in(p1);
+    v1->add_particle_in(p2);
+    v1->add_particle_out(p3);
+    evt.add_vertex(v1);
+
+    if (events_parsed == 0) {
+      std::cout << "First event: " << std::endl;
+      Print::listing(evt);
+    }
+
+    hepmc_output.write_event(evt);
+    if (events_parsed % 100 == 0) {
+      std::cout << "Event: " << events_parsed << std::endl;
+    }
+    evt.clear();
+  }
+  hepmc_output.close();
+  std::cout << "Events parsed and written: " << events_parsed << std::endl;
+}

@@ -41,6 +41,7 @@ stages:
   - status-report
 
 .status:
+  image: curlimages/curl:latest
   before_script: []
   script:
     - |
@@ -69,12 +70,13 @@ common:setup:
   stage: config
   before_script:
     - |
-      if [[ "${COMMON_BENCH_VERSION}" == "" ]] ; then
+      if [[ -z "${COMMON_BENCH_VERSION}" ]] ; then
         export COMMON_BENCH_VERSION="master" 
       fi
       echo "COMMON_BENCH_VERSION = ${COMMON_BENCH_VERSION}" 
-      git clone -b "${COMMON_BENCH_VERSION}" https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
+      echo "COMMON_BENCH_VERSION=${COMMON_BENCH_VERSION}"  >> .env
   script:
+    - git clone -b "${COMMON_BENCH_VERSION}" https://eicweb.phy.anl.gov/EIC/benchmarks/common_bench.git setup 
     - source setup/bin/env.sh && ./setup/bin/install_common.sh
 
 common:detector:
@@ -131,6 +133,7 @@ final_report:
 
 benchmarks:reconstruction:success:
   stage: status-report
+  dependencies: []
   extends: .status
   variables:
     STATE: "success"
@@ -139,6 +142,7 @@ benchmarks:reconstruction:success:
 
 benchmarks:reconstruction:failure:
   stage: status-report
+  dependencies: []
   extends: .status
   variables:
     STATE: "failure"

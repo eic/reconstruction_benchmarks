@@ -1,6 +1,12 @@
+import os
+
 from Gaudi.Configuration import *
 
 from Configurables import ApplicationMgr, EICDataSvc, PodioOutput, GeoSvc
+try:
+    from Configurables import Jug__Reco__ActsGeoSvc as ActsGeoSvc
+except:
+    from Configurables import ActsGeoSvc
 from GaudiKernel.SystemOfUnits import MeV, GeV, mm, cm, mrad
 
 detector_name = str(os.environ.get("DETECTOR_CONFIG", "epic"))
@@ -13,6 +19,7 @@ output_rec = str(os.environ["JUGGLER_REC_FILE"])
 n_events = int(os.environ["JUGGLER_N_EVENTS"])
 
 geo_service = GeoSvc("GeoSvc", detectors=[compact_path], OutputLevel=WARNING)
+acts_geo_service = ActsGeoSvc("ActsGeoSvc", OutputLevel=WARNING)
 podioevent = EICDataSvc("EventDataSvc", inputs=input_sims, OutputLevel=WARNING)
 
 from Configurables import PodioInput
@@ -26,7 +33,7 @@ from Configurables import Jug__Reco__TrackParamTruthInit as TrackParamTruthInit
 
 from Configurables import Jug__Reco__FarForwardParticles as FarForwardParticles
 
-from Configurables import Jug__Reco__TrackFindingAlgorithm as TrackFindingAlgorithm
+from Configurables import Jug__Reco__CKFTracking as CKFTracking
 from Configurables import Jug__Reco__ParticlesFromTrackFit as ParticlesFromTrackFit
 
 from Configurables import Jug__Reco__TrackerHitReconstruction as TrackerHitReconstruction
@@ -122,7 +129,7 @@ truth_trk_init = TrackParamTruthInit("truth_trk_init",
 algorithms.append(truth_trk_init)
 
 # Tracking algorithms
-trk_find_alg = TrackFindingAlgorithm("trk_find_alg",
+trk_find_alg = CKFTracking("trk_find_alg",
         inputSourceLinks = sourcelinker.outputSourceLinks,
         inputMeasurements = sourcelinker.outputMeasurements,
         inputInitialTrackParameters= truth_trk_init.outputInitialTrackParameters,
@@ -153,7 +160,7 @@ ApplicationMgr(
     TopAlg = algorithms,
     EvtSel = 'NONE',
     EvtMax = n_events,
-    ExtSvc = [podioevent, geo_service],
+    ExtSvc = [podioevent, geo_service, acts_geo_service],
     OutputLevel=WARNING
  )
 
