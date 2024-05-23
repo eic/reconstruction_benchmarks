@@ -120,7 +120,8 @@ int rec_multiple_tracks(const char* fname = "topside/rec_multiple_tracks.root")
   if (podioBuildVersion == "0.16") {
     df0 = df0.Define("zTrackSegments", z_segments, {"HcalEndcapNTrackSegments", "HcalEndcapNTrackSegments_0"});
   }
-  if (podioBuildVersion == "0.17") {
+  if (podioBuildVersion == "0.17" ||
+      podioBuildVersion == "0.99") {
     df0 = df0.Define("zTrackSegments", z_segments, {"HcalEndcapNTrackSegments", "_HcalEndcapNTrackSegments_points"});
   }
 
