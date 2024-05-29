@@ -18,8 +18,8 @@ set(algo_exe benchmark_${det_name}_reconstruction)
 add_executable(${algo_exe} ${algo_exe_source})
 
 # linking
-target_link_libraries(${algo_exe}
-  ${algo_lib}
+target_link_libraries(${algo_lib}
+  PUBLIC
   ROOT::Core
   ROOT::Hist
   podio::podio
@@ -27,6 +27,10 @@ target_link_libraries(${algo_exe}
   EDM4EIC::edm4eic
   EDM4HEP::edm4hep
   spdlog::spdlog
+  )
+target_link_libraries(${algo_exe}
+  PRIVATE
+  ${algo_lib}
   )
 
 # installation
