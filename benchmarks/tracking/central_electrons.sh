@@ -126,6 +126,3 @@ if [[ "${JUGGLER_N_EVENTS}" -lt "500" ]] ; then
     cp ${JUGGLER_REC_FILE} results/.
   fi
 fi
-
-cp tracking_geometry.obj results/.
-
