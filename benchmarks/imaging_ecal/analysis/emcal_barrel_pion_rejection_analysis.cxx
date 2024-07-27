@@ -15,8 +15,8 @@
 #include "edm4eic/CalorimeterHitData.h"
 #include "edm4eic/ClusterCollection.h"
 #include "edm4eic/ClusterData.h"
-#include "edm4eic/RawCalorimeterHitCollection.h"
-#include "edm4eic/RawCalorimeterHitData.h"
+#include "edm4hep/RawCalorimeterHitCollection.h"
+#include "edm4hep/RawCalorimeterHitData.h"
 
 #include "common_bench/benchmark.h"
 #include "common_bench/mt.h"
