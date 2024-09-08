@@ -204,9 +204,9 @@ if __name__ == '__main__':
                 'momentum.x', 'momentum.y', 'momentum.z',
                 'mass'
                 ])
+        dfm.loc[:, 'event'] = mevs
         # select incident particles
         dfm = dfm[dfm['generatorStatus'].isin([0, 1])]
-        dfm.loc[:, 'event'] = mevs
         # NOTE: assumed single particles
         dfm = dfm.groupby('event').first()
         # True momentum

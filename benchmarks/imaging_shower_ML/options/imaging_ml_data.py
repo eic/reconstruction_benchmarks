@@ -27,6 +27,7 @@ if kwargs['nev'] < 1:
 print(kwargs)
 # get sampling fraction from system environment variable, 1.0 by default
 sf = float(os.environ.get('JUGGLER_SAMP_FRAC', '1.0'))
+print(kwargs['compact'])
 
 geo_service  = GeoSvc('GeoSvc', detectors=[f.strip() for f in kwargs['compact'].split(',')])
 podev = EICDataSvc('EventDataSvc', inputs=[f.strip() for f in kwargs['input'].split(',')])
@@ -103,8 +104,8 @@ becal_scfi_reco = CalHitReco('becal_scfi_reco',
         thresholdFactor=5.0,
         readoutClass='EcalBarrelScFiHits',
         layerField='layer',
-        sectorField='module',
-        localDetFields=['system', 'module'], # use local coordinates in each module (stave)
+        sectorField='sector',
+        localDetFields=['system', 'sector'], # use local coordinates in each module (stave)
         **becal_scfi_daq)
 
 # merge hits in different layer (projection to local x-y plane)
