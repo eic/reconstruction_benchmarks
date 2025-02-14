@@ -206,7 +206,7 @@ output_collections = [
 ]
 recon_cmd = [
   'eicrecon',
-  "-Ppodio:output_include_collections=\"#{output_collections.join ','}\"",
+  "-Ppodio:output_collections=\"#{output_collections.join ','}\"",
   '-Pjana:nevents="0"',
   '-Pjana:debug_plugin_loading="1"',
   '-Pacts:MaterialMap="calibrations/materials-map.cbor"',
