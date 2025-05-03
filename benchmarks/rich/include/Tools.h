@@ -17,6 +17,7 @@
 #include <Evaluator/DD4hepUnits.h>
 
 // data model
+#include <edm4hep/EDM4hepVersion.h>
 #include <edm4hep/SimTrackerHitCollection.h>
 #include <edm4hep/utils/kinematics.h>
 
@@ -67,7 +68,11 @@ namespace benchmarks {
       // -------------------------------------------------------------------------------------
       // get photon wavelength
       static double GetPhotonWavelength(const edm4hep::SimTrackerHit& hit, std::shared_ptr<spdlog::logger> log) {
+#if EDM4HEP_BUILD_VERSION >= EDM4HEP_VERSION(0, 99, 0)
+        auto phot = hit.getParticle();
+#else
         auto phot = hit.getMCParticle();
+#endif
         if(!phot.isAvailable()) {
           log->error("no MCParticle in hit");
           return -1.0;

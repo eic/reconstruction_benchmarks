@@ -8,7 +8,12 @@
 
 #include <TFile.h>
 
+#include <podio/podioVersion.h>
+#if podio_VERSION >= PODIO_VERSION(0, 99, 0)
+#include <podio/ROOTReader.h>
+#else
 #include <podio/ROOTFrameReader.h>
+#endif
 #include <podio/Frame.h>
 
 #include "SimHitAnalysis.h"
@@ -264,7 +269,11 @@ int main(int argc, char** argv) {
   // -------------------------------------------------------------
 
   // open the input files
+#if podio_VERSION >= PODIO_VERSION(0, 99, 0)
+  podio::ROOTReader podioReader;
+#else
   podio::ROOTFrameReader podioReader;
+#endif
   m_log->warn("podio::ROOTFrameReader cannot yet support multiple files; reading only the first");
   // podioReader.openFiles(rec_files);
   podioReader.openFile(rec_files.front());
