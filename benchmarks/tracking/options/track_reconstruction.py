@@ -188,9 +188,10 @@ algorithms.append(trk_hit_col)
 sourcelinker = TrackerSourceLinker(
     "sourcelinker",
     inputHitCollection=trk_hit_col.trackingHits,
-    outputSourceLinks="TrackSourceLinks",
     outputMeasurements="TrackMeasurements",
 )
+if "outputSourceLinks" in sourcelinker.getProperties():
+    sourcelinker.outputSourceLinks="TrackSourceLinks"
 algorithms.append(sourcelinker)
 
 ## Track param init
@@ -204,11 +205,12 @@ algorithms.append(truth_trk_init)
 # Tracking algorithms
 trk_find_alg = CKFTracking(
     "trk_find_alg",
-    inputSourceLinks=sourcelinker.outputSourceLinks,
     inputMeasurements=sourcelinker.outputMeasurements,
     inputInitialTrackParameters="InitTrackParams",
     outputTrajectories="trajectories",
 )
+if "inputSourceLinks" in trk_find_alg.getProperties():
+    trk_find_alg.inputSourceLinks=sourcelinker.outputSourceLinks
 algorithms.append(trk_find_alg)
 
 parts_from_fit = ParticlesFromTrackFit(
