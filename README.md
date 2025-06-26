@@ -53,15 +53,6 @@ Located in `tracking` directory.
 Todo: 
 - Endcap electron tracks.
 - TOF PID with UFSD
-
-### RICH
-
-Located in `rich` directory.
-- PID of forward hadrons -- kaons/pions/protons (`rich/forward_hadrons.sh`)
-
-Todo:
-- detailed K/pi separation
- 
  
 ## Adding new benchmarks
 
