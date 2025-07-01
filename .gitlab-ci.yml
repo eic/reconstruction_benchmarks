@@ -55,6 +55,10 @@ stages:
               "description":"'"${DESCRIPTION} $(TZ=America/New_York date)"'",
               "context":"eicweb/reconstruction_benchmarks ('"${BENCHMARKS_TAG}"', '"$DETECTOR_CONFIG"')"
             }' ;
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
 
 benchmarks:reconstruction:pending:
   stage: status-pending
@@ -85,6 +89,10 @@ common:setup:
     - ["common:setup"]
   before_script:
     - source .local/bin/env.sh
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
 
 .rec_benchmark:
   needs:
@@ -121,6 +129,10 @@ final_report:
     - find results -print | sort | tee summary.txt
     - echo "It was a success!"
   allow_failure: true
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
 
 benchmarks:reconstruction:success:
   stage: status-report
