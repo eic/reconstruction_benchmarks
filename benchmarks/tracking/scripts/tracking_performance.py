@@ -173,7 +173,7 @@ if __name__ == '__main__':
     ax.set_ylim(0., 1.1)
     ax.set_xlim(-4.5, 4.5)
     ax.set_ylabel('Tracking Efficiency', fontsize=20)
-    ax.set_xlabel('$\eta$', fontsize=20)
+    ax.set_xlabel(r'$\eta$', fontsize=20)
 
     # momentum resolution
     ax = axs.flat[1]
