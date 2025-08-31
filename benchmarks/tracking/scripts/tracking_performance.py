@@ -93,6 +93,9 @@ def thrown_particles_figure(rdf, save, mcbranch="MCParticles"):
         ('pt', r'$P_T$ (GeV)', 'Counts', 50),
     ]
     for ax, (col, xlabel, ylabel, bins) in zip(axs.flat[1:], plots):
+        # Check if there is more than one unique value to plot
+        if dft[col].nunique() <= 1:
+            bins=1
         ax.hist(dft[col].values, bins=bins, align='left', ec='k')
         ax.tick_params(labelsize=22, direction='in', which='both')
         ax.grid(linestyle=':', which='both')
