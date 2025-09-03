@@ -35,7 +35,10 @@ def flatten_collection(rdf, collection, cols=None):
     # flatten the data, add an event id to identify clusters from different events
     evns = []
     for i, vec in enumerate(data[cols[0]]):
-        evns += [i]*vec.size()
+        if isinstance(vec, np.ndarray):
+            evns += [i]*vec.size
+        else:
+            evns += [i]*vec.size()
     for n, vals in data.items():
         # make sure ints are not converted to floats
         typename = vals[0].__class__.__name__.lower()
