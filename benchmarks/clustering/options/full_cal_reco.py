@@ -156,21 +156,9 @@ ci_ecal_reco = CalHitReco("ci_ecal_reco",
         **ci_ecal_daq)
 algs.append(ci_ecal_reco)
 
-# merge hits in different layer (projection to local x-y plane)
-ci_ecal_merger = CalHitsMerger("ci_ecal_merger",
-        # OutputLevel=DEBUG,
-        inputHitCollection=ci_ecal_reco.outputHitCollection,
-        outputHitCollection="EcalEndcapPHitsRecoXY",
-        # fields=["layer", "slice"],
-        # fieldRefNumbers=[1, 0],
-        fields=["fiber_x", "fiber_y"],
-        fieldRefNumbers=[1, 1],
-        readoutClass="EcalEndcapPHits")
-algs.append(ci_ecal_merger)
-
 ci_ecal_cl = IslandCluster("ci_ecal_cl",
         # OutputLevel=DEBUG,
-        inputHitCollection=ci_ecal_merger.inputHitCollection,
+        inputHitCollection=ci_ecal_reco.outputHitCollection,
         outputProtoClusterCollection="EcalEndcapPProtoClusters",
         splitCluster=False,
         minClusterCenterEdep=10.*MeV,
